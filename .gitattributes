@@ -1,0 +1,20 @@
+# Fins de ligne : les fichiers exécutés dans des conteneurs Linux gardent LF,
+# quel que soit le système de la personne qui les modifie.
+* text=auto
+
+*.sh        text eol=lf
+mvnw        text eol=lf
+Dockerfile  text eol=lf
+*.template  text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+
+# Scripts Windows
+*.cmd       text eol=crlf
+
+# Binaires
+*.ico       binary
+*.png       binary
+*.jpg       binary
+*.svg       binary
+*.pdf       binary

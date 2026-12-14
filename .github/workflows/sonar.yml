@@ -1,0 +1,40 @@
+# Qualité du code avec SonarQube Cloud : analyse de TOUT le dépôt (un seul projet),
+# puis attente du verdict de la Quality Gate (le job échoue si elle n'est pas respectée).
+# Configuration : sonar-project.properties (racine). Jeton : secret GitHub SONAR_TOKEN.
+#
+# Les étapes de compilation et de tests (couverture) seront ajoutées avant
+# l'analyse quand le code existera.
+name: Qualité (Sonar)
+
+on:
+  # Appelé par le chef d'orchestre pipeline.yml
+  workflow_call:
+    secrets:
+      SONAR_TOKEN:
+        required: true
+  workflow_dispatch: # lancement manuel depuis l'onglet Actions
+
+permissions:
+  contents: read
+
+jobs:
+  sonar:
+    name: Analyse SonarQube Cloud
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      # Historique complet : Sonar distingue le « nouveau code » de l'existant
+      - name: Récupérer le code et l'historique
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Analyse SonarQube Cloud et Quality Gate
+        uses: SonarSource/sonarqube-scan-action@v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
