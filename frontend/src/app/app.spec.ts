@@ -1,0 +1,32 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { App } from './app';
+import { SessionService } from './core/auth/session.service';
+import { CompteurNotificationsService } from './core/notifications/compteur-notifications.service';
+
+describe('App', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        provideRouter([]),
+        {
+          provide: SessionService,
+          useValue: { connecte: signal(false), pseudo: signal(''), estModerateur: signal(false) },
+        },
+        { provide: CompteurNotificationsService, useValue: { nonLues: signal(0) } },
+      ],
+    });
+  });
+
+  it('propose un lien d’évitement vers le contenu principal', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(page.querySelector('a.lien-evitement')?.getAttribute('href')).toBe('#contenu');
+    expect(page.querySelector('main#contenu')).not.toBeNull();
+  });
+});

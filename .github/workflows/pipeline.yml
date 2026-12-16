@@ -6,11 +6,12 @@
 #     au « nouveau code » des pull requests suivantes.
 #
 #   ci-troc ──────────┐
-#   ci-notifications ─┼──► sonar  (Sonar reprend le build et la couverture des tests)
-#   ci-gateway ───────┘
+#   ci-notifications ─┤
+#   ci-gateway ───────┼──► sonar  (Sonar reprend le build et la couverture des tests)
+#   ci-frontend ──────┘
 #   securite                      (en parallèle : Gitleaks, Trivy, CodeQL)
 #
-# Les étapes suivantes (front, images, déploiement)
+# Les étapes suivantes (images, déploiement)
 # seront ajoutées ici, chacune dans son propre workflow réutilisable.
 # =============================================================================
 name: Pipeline
@@ -47,6 +48,11 @@ jobs:
     name: CI gateway
     uses: ./.github/workflows/ci-gateway.yml
 
+  # Front Angular : tests, couverture et compilation de production
+  ci-frontend:
+    name: CI frontend
+    uses: ./.github/workflows/ci-frontend.yml
+
   # Secrets, dépendances vulnérables, analyse statique : bloquants
   securite:
     name: Sécurité
@@ -59,7 +65,7 @@ jobs:
   # Après les tests, dont elle réutilise le build et la couverture.
   sonar:
     name: Qualité (Sonar)
-    needs: [ci-troc, ci-notifications, ci-gateway]
+    needs: [ci-troc, ci-notifications, ci-gateway, ci-frontend]
     uses: ./.github/workflows/sonar.yml
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

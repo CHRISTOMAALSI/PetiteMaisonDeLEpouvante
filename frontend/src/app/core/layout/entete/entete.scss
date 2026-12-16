@@ -1,0 +1,81 @@
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 1rem 1.5rem;
+  background: var(--couleur-fond-entete);
+  border-bottom: 2px solid var(--couleur-primaire);
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  color: var(--couleur-texte);
+  text-decoration: none;
+}
+
+.logo-nom {
+  font-family: var(--police-titres);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--couleur-accent);
+}
+
+.logo-devise {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--couleur-aide);
+}
+
+nav ul {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav a {
+  color: var(--couleur-texte);
+  text-decoration: none;
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+
+  &.actif {
+    border-bottom-color: var(--couleur-accent);
+  }
+
+  &:hover {
+    color: var(--couleur-accent);
+  }
+}
+
+.badge {
+  display: inline-block;
+  min-width: 1.4rem;
+  margin-left: 0.25rem;
+  padding: 0 0.4rem;
+  border-radius: 1rem;
+  background: var(--couleur-primaire);
+  color: var(--couleur-texte-inverse);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.compte {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.role {
+  margin-left: 0.35rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--couleur-accent);
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--couleur-accent);
+}

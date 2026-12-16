@@ -1,0 +1,18 @@
+.meta {
+  color: var(--couleur-aide);
+}
+
+.description {
+  white-space: pre-line;
+}
+
+.moderation {
+  margin-top: 2.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--couleur-erreur);
+  border-radius: 0.5rem;
+
+  textarea {
+    width: 100%;
+  }
+}
