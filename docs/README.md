@@ -8,7 +8,7 @@ Documentation du processus de développement et de la V1 de la plateforme. Elle 
 | --- | --- |
 | [Indicateurs qualité](1-processus/indicateurs-qualite.md) | Les 4 indicateurs (ISO/IEC 25010), leurs seuils, leurs outils, et comment ils évitent l'accumulation de dette technique |
 | [Cycle DevSecOps et CI/CD](1-processus/devsecops-cicd.md) | Mesures de sécurité par étape, schéma du pipeline, déploiement GitOps (Argo CD), tests automatisés, correspondance outils et indicateurs |
-| Compétences et formation | *à venir* : cartographie des compétences, recrutements, action de formation |
+| [Compétences et formation](1-processus/competences-formation.md) | Cartographie des compétences, recrutements, rôles transverses, formation à la sécurité applicative, montée en compétences au quotidien |
 
 ## 2. Développement et déploiement (POC)
 
