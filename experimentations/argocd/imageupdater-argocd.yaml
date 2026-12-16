@@ -1,0 +1,22 @@
+# T3.1 : Argo CD Image Updater, méthode d'écriture « argocd ».
+# Surveille le registre et met à jour l'Application « demo » directement dans le
+# cluster, sans rien écrire dans Git.
+#
+#   kubectl apply -f imageupdater-argocd.yaml
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: demo
+  namespace: argocd
+spec:
+  writeBackConfig:
+    method: argocd
+  applicationRefs:
+    - namePattern: demo
+      images:
+        - alias: podinfo
+          imageName: ghcr.io/stefanprodan/podinfo
+          commonUpdateSettings:
+            # Versionnage sémantique, limité aux correctifs de la 6.5
+            updateStrategy: semver
+            allowTags: "regexp:^6\\.5\\.[0-9]+$"
