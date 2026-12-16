@@ -35,6 +35,12 @@ jobs:
           name: build-troc
           path: services/troc/target/
 
+      - name: Récupérer le build et la couverture du service notifications
+        uses: actions/download-artifact@v8
+        with:
+          name: build-notifications
+          path: services/notifications/target/
+
       - name: Récupérer le build et la couverture de la gateway
         uses: actions/download-artifact@v8
         with:
@@ -50,9 +56,19 @@ jobs:
           java-version: "25"
           cache: maven
 
+      # Distribution Maven téléchargée par ./mvnw : gardée en cache entre les exécutions.
+      # Sans cela, chaque job la retélécharge sur Maven Central, qui refuse parfois les
+      # rafales venant des runners partagés (échec du job avant même la compilation).
+      - name: Mettre en cache Maven (distribution du wrapper)
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('**/.mvn/wrapper/maven-wrapper.properties') }}
+
       - name: Préparer les librairies Java
         run: |
           (cd services/troc && ./mvnw -B -q dependency:resolve)
+          (cd services/notifications && ./mvnw -B -q dependency:resolve)
           (cd gateway && ./mvnw -B -q dependency:resolve)
           echo "CACHE_MAVEN=$HOME/.m2/repository" >> "$GITHUB_ENV"
 

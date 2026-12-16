@@ -23,6 +23,13 @@ spring:
                 - Path=/api/troc/**
               filters:
                 - StripPrefix=1
+            # /api/notifications/mes-notifications  ->  http://<service notifications>/notifications/mes-notifications
+            - id: notifications
+              uri: ${petitemaison.services.notifications}
+              predicates:
+                - Path=/api/notifications/**
+              filters:
+                - StripPrefix=1
 
   security:
     oauth2:
@@ -37,6 +44,7 @@ petitemaison:
   # Adresses des services métier (surchargées par environnement)
   services:
     troc: http://localhost:8081
+    notifications: http://localhost:8082
   securite:
     # audience exigée dans le JWT (claim « aud ») : le token doit être destiné à notre API
     audience: petitemaison-api

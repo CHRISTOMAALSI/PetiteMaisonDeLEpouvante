@@ -34,6 +34,8 @@ class RoutageSecuriteTest {
     @DynamicPropertySource
     static void adresseDuFauxService(DynamicPropertyRegistry registry) {
         registry.add("petitemaison.services.troc", () -> FauxService.adresse(FAUX_TROC));
+        // Le même faux service joue aussi le rôle du service notifications
+        registry.add("petitemaison.services.notifications", () -> FauxService.adresse(FAUX_TROC));
     }
 
     @BeforeEach
@@ -86,6 +88,20 @@ class RoutageSecuriteTest {
                 .jsonPath("$.methode").isEqualTo("POST")
                 .jsonPath("$.cheminRecu").isEqualTo("/troc/annonces/42/retrait")
                 .jsonPath("$.authorizationRecu").isEqualTo("Bearer jeton-lucie");
+    }
+
+    @Test
+    void lesNotificationsExigentUnJetonEtSontRouteesVersLeService() {
+        client.get().uri("/api/notifications/mes-notifications").exchange()
+                .expectStatus().isUnauthorized();
+
+        client.put().uri("/api/notifications/centres-interet")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer jeton-victor").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.methode").isEqualTo("PUT")
+                .jsonPath("$.cheminRecu").isEqualTo("/notifications/centres-interet")
+                .jsonPath("$.authorizationRecu").isEqualTo("Bearer jeton-victor");
     }
 
     @Test
