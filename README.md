@@ -117,6 +117,21 @@ Comptes de démonstration (realm Keycloak) : `lucie` et `victor` (membres), `mod
 
 La connexion passe par Keycloak (OpenID Connect, Authorization Code + PKCE). Le jeton est renouvelé automatiquement et n'est ajouté qu'aux appels vers l'API. L'en-tête affiche le nombre de notifications non lues, rafraîchi toutes les 30 secondes. Les rôles ne servent qu'à l'affichage : chaque droit est vérifié par le serveur.
 
+### Application complète en conteneurs
+
+Chaque composant a son image (`Dockerfile` dans son dossier) : construction en deux étapes, image d'exécution minimale (JRE ou nginx, sans outil de compilation), utilisateur non root, contrôle de santé. Le front est servi par nginx avec des en-têtes de sécurité (CSP stricte, page non intégrable dans un autre site) ; son `config.json` est généré au démarrage à partir de variables d'environnement, si bien que la même image sert tous les environnements.
+
+```bash
+cd docker
+docker compose --profile application up -d --build --wait   # socle + services + gateway + front
+../scripts/test-fumee.sh                                     # contrôles de bout en bout
+docker compose --profile application down                    # arrêter (les données sont conservées)
+```
+
+Front : http://localhost:4200 · API : http://localhost:8080/api. Les services troc et notifications ne sont pas publiés sur le poste : on ne les joint que par la gateway. Sans `--profile application`, seul le socle démarre (pour lancer les services depuis l'IDE).
+
+Le test de fumée vérifie le front et ses en-têtes de sécurité, l'accès public, le refus sans jeton, l'isolement des services, puis un parcours complet : abonnement de victor, publication par lucie, notification de victor via Kafka, refus du retrait par un membre et retrait par le modérateur.
+
 ## Organisation du dépôt
 
 ### Branches
@@ -138,6 +153,7 @@ Le chef d'orchestre `.github/workflows/pipeline.yml` tourne sur chaque pull requ
 | `ci-notifications.yml` | Compilation, tests unitaires, d'intégration et d'acceptation (PostgreSQL et Kafka via Testcontainers), couverture JaCoCo |
 | `ci-gateway.yml` | Compilation, tests de routage, sécurité, CORS et limitation de débit (avec un faux service), couverture JaCoCo |
 | `ci-frontend.yml` | Tests unitaires du front (Vitest) avec couverture, compilation de production |
+| `images.yml` | Après tous les autres contrôles : construction des 4 images, scan Trivy (bloquant), démarrage de toute l'application et test de fumée. Après fusion sur `main`, publication sur ghcr.io (`ghcr.io/christomaalsi/petitemaison-<composant>`, tags `sha-<commit>` et `latest`) |
 | `securite.yml` | Secrets dans tout l'historique (Gitleaks), dépendances vulnérables Maven et npm (Trivy), analyse statique du code Java, TypeScript et des workflows (CodeQL) |
 | `sonar.yml` | Analyse SonarQube Cloud et Quality Gate, avec le build et la couverture des CI des composants (les tests ne tournent qu'une fois) |
 

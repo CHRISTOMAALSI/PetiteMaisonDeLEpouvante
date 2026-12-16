@@ -7,12 +7,12 @@
 #
 #   ci-troc ──────────┐
 #   ci-notifications ─┤
-#   ci-gateway ───────┼──► sonar  (Sonar reprend le build et la couverture des tests)
-#   ci-frontend ──────┘
-#   securite                      (en parallèle : Gitleaks, Trivy, CodeQL)
+#   ci-gateway ───────┼──► sonar ──┐   (Sonar reprend le build et la couverture des tests)
+#   ci-frontend ──────┘            ├──► images  (build, scan, test de fumée ;
+#   securite ──────────────────────┘             publication sur ghcr.io au push sur main)
+#   (Gitleaks, Trivy, CodeQL)
 #
-# Les étapes suivantes (images, déploiement)
-# seront ajoutées ici, chacune dans son propre workflow réutilisable.
+# Le déploiement (Argo CD) suit les images publiées : il n'est pas lancé par la CI.
 # =============================================================================
 name: Pipeline
 
@@ -69,3 +69,12 @@ jobs:
     uses: ./.github/workflows/sonar.yml
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  # Images Docker : seulement si tout le reste est vert. Publication au push sur main.
+  images:
+    name: Images
+    needs: [sonar, securite]
+    uses: ./.github/workflows/images.yml
+    permissions:
+      contents: read
+      packages: write # publier sur ghcr.io (au push sur main uniquement)
