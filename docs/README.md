@@ -12,7 +12,11 @@ Documentation du processus de développement et de la V1 de la plateforme. Elle 
 
 ## 2. Développement et déploiement (POC)
 
-*À venir* : exigences et backlog, architecture technique, expérimentations en bac à sable.
+| Document | Contenu |
+| --- | --- |
+| [Exigences et backlog](2-realisation/exigences-backlog.md) | Exigences de la plateforme, périmètre du prototype, backlog de l'incrément 1 (troc et notifications) avec ses critères d'acceptation |
+| [Architecture technique](2-realisation/architecture.md) | Schéma du prototype, parcours publication → notification, choix techniques justifiés, sécurité par couche, architecture cible |
+| [Expérimentation en bac à sable : Argo CD](2-realisation/experimentation-argocd.md) | Protocole, environnement, étapes pour reproduire, résultats mesurés, difficultés, limites, conclusion |
 
 ## 3. Plan de remédiation
 
@@ -20,4 +24,8 @@ Documentation du processus de développement et de la V1 de la plateforme. Elle 
 
 ## Décisions techniques
 
-*À venir* : choix techniques justifiés, au format ADR (Architecture Decision Record), dans [decisions/](decisions/).
+Choix techniques justifiés, au format ADR (Architecture Decision Record) :
+
+| ADR | Décision |
+| --- | --- |
+| [001](decisions/001-deploiement-argocd-image-updater.md) | Déploiement continu par Argo CD et Image Updater en mode pull request |

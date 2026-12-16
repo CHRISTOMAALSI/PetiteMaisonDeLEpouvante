@@ -64,30 +64,32 @@ flowchart TB
     subgraph livraison ["Après fusion dans main"]
         direction LR
         sonarmain["Analyse SonarCloud<br/>de référence"]
-        publish["Build, scan et publication<br/>des images sur ghcr.io<br/>tag = SHA du commit"]
+        publish["Build, scan et publication<br/>des images sur ghcr.io"]
     end
     main --> livraison
 
     subgraph cluster ["Cluster Kubernetes (Minikube)"]
         direction TB
-        argo["Argo CD<br/>surveille le dépôt<br/>et le registre"] --> app["Application déployée<br/>Ingress HTTPS"]
+        iu["Argo CD Image Updater<br/>surveille le registre"]
+        argo["Argo CD<br/>surveille le dépôt"] --> app["Application déployée<br/>Ingress HTTPS"]
         app --> obs["Observabilité<br/>Prometheus · Grafana · Loki"]
     end
 
-    publish -. "nouvelle image" .-> argo
+    publish -. "nouvelle image" .-> iu
+    iu -- "pull request : nouveau tag<br/>(CI, relecture, fusion)" --> main
     main -. "manifestes k8s/" .-> argo
 ```
 
 ### Mise à jour de la version déployée
 
-Argo CD détecte seul un changement de manifestes. En revanche, il faut un mécanisme pour qu'une **nouvelle image** se traduise par un déploiement. Deux solutions seront comparées pendant l'expérimentation en bac à sable :
+Argo CD déploie ce que décrivent les manifestes de `main`. Pour qu'une **nouvelle image** soit déployée, son tag doit donc être écrit dans Git. C'est le rôle d'**Argo CD Image Updater**, en mode pull request :
 
-| Solution | Principe | Point d'attention |
-| --- | --- | --- |
-| Argo CD Image Updater | Surveille le registre et met à jour l'application quand une nouvelle image est publiée | S'il écrit le nouveau tag dans Git, il doit pouvoir pousser sur un dépôt dont `main` est protégée |
-| Dépôt de configuration séparé | La CI met à jour le tag de l'image dans un second dépôt, consacré au déploiement, que surveille Argo CD | Un dépôt de plus à gérer, mais une séparation nette entre le code et l'état du cluster |
+1. la CI publie une nouvelle image sur ghcr.io ;
+2. Image Updater la détecte et ouvre une pull request qui met à jour le tag dans le `kustomization.yaml` concerné ;
+3. la pull request suit le circuit habituel : CI, Quality Gate, relecture ;
+4. après sa fusion par un humain, Argo CD déploie la nouvelle version.
 
-Le choix sera consigné dans un ADR.
+Ce choix a été fait à l'issue de l'[expérimentation en bac à sable](../2-realisation/experimentation-argocd.md), qui a aussi testé et rejeté la mise à jour directe dans le cluster et le dépôt de configuration séparé. Il est consigné dans l'[ADR 001](../decisions/001-deploiement-argocd-image-updater.md).
 
 ### Circuit des branches
 
@@ -95,7 +97,8 @@ Le choix sera consigné dans un ADR.
 | --- | --- | --- | --- |
 | branche de travail → `dev` | Tous | Construites et testées, non publiées | Non |
 | `dev` → `main` | Tous | Construites et testées, non publiées | Non |
-| Fusion dans `main` | Analyse Sonar de référence | **Publiées** | **Oui**, par Argo CD |
+| Fusion dans `main` | Analyse Sonar de référence | **Publiées** | Pull request ouverte par Image Updater |
+| Fusion de la pull request d'Image Updater | Tous (sur la pull request) | Inchangées | **Oui**, par Argo CD |
 
 La branche `main` est protégée par un ruleset GitHub : modification uniquement par pull request, contrôles obligatoires, pas de push forcé, aucun contournement possible.
 
@@ -108,7 +111,7 @@ La branche `main` est protégée par un ruleset GitHub : modification uniquement
 | Tests par composant | À ajouter avec le premier service |
 | Sécurité (Gitleaks, Trivy, CodeQL) | À ajouter |
 | Images (build, scan, bout en bout, publication) | À ajouter avec le premier service |
-| Déploiement GitOps par Argo CD | À mettre en place avec le cluster |
+| Déploiement GitOps par Argo CD et Image Updater | ✅ Validé en bac à sable · à mettre en place avec le cluster du projet |
 
 ## Les tests automatisés
 
