@@ -33,6 +33,15 @@ jobs:
           java-version: "25"
           cache: maven # réutilise les dépendances téléchargées aux exécutions précédentes
 
+      # Distribution Maven téléchargée par ./mvnw : gardée en cache entre les exécutions.
+      # Sans cela, chaque job la retélécharge sur Maven Central, qui refuse parfois les
+      # rafales venant des runners partagés (échec du job avant même la compilation).
+      - name: Mettre en cache Maven (distribution du wrapper)
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('**/.mvn/wrapper/maven-wrapper.properties') }}
+
       # Testcontainers lance un PostgreSQL et un Kafka éphémères : Docker est disponible sur ubuntu-latest
       - name: Compiler et lancer les tests
         run: ./mvnw -B verify

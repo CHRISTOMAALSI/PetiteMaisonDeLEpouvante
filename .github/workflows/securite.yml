@@ -57,6 +57,15 @@ jobs:
           java-version: "25"
           cache: maven
 
+      # Distribution Maven téléchargée par ./mvnw : gardée en cache entre les exécutions.
+      # Sans cela, chaque job la retélécharge sur Maven Central, qui refuse parfois les
+      # rafales venant des runners partagés (échec du job avant même la compilation).
+      - name: Mettre en cache Maven (distribution du wrapper)
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('**/.mvn/wrapper/maven-wrapper.properties') }}
+
       # Trivy lit le cache Maven local au lieu d'interroger Maven Central
       # (qui bloque les rafales de requêtes : erreur 429).
       - name: Télécharger les dépendances Java dans le cache Maven
