@@ -1,0 +1,45 @@
+<p><a routerLink="/annonces">← Toutes les annonces</a></p>
+
+@if (erreur(); as message) {
+  <h1>Annonce indisponible</h1>
+  <p class="message erreur" role="alert">{{ message }}</p>
+} @else if (annonce(); as a) {
+  <article>
+    <h1>{{ a.titre }}</h1>
+    <p class="etiquettes">
+      <span class="etiquette">{{ libelle(a.categorie) }}</span>
+      <span class="etiquette type">{{ a.type === 'DON' ? 'Don' : 'Échange' }}</span>
+    </p>
+    <p class="meta">Publiée par <strong>{{ a.auteur }}</strong> le {{ a.datePublication | date: "d MMMM y 'à' HH:mm" }}</p>
+
+    <h2>Description</h2>
+    <p class="description">{{ a.description }}</p>
+
+    @if (a.type === 'ECHANGE' && a.recherche) {
+      <h2>Recherché en échange</h2>
+      <p>{{ a.recherche }}</p>
+    }
+  </article>
+
+  @if (session.estModerateur()) {
+    <section class="moderation" aria-labelledby="titre-moderation">
+      <h2 id="titre-moderation">Modération</h2>
+      <form [formGroup]="formulaireRetrait" (ngSubmit)="retirer()" novalidate>
+        <label for="motif">Motif du retrait</label>
+        <p id="aide-motif" class="aide">Entre 10 et 500 caractères. Il est conservé pour la traçabilité.</p>
+        <textarea id="motif" rows="3" formControlName="motif" aria-describedby="aide-motif erreur-motif"
+                  [attr.aria-invalid]="motif.touched && motif.invalid"></textarea>
+        <p id="erreur-motif" class="erreur-champ" aria-live="polite">
+          @if (motif.touched && motif.invalid) {
+            Indiquez un motif de 10 à 500 caractères.
+          } @else if (erreurRetrait(); as message) {
+            {{ message }}
+          }
+        </p>
+        <button type="submit" class="bouton danger" [disabled]="envoiEnCours()">Retirer l'annonce</button>
+      </form>
+    </section>
+  }
+} @else {
+  <p aria-live="polite">Chargement de l'annonce…</p>
+}

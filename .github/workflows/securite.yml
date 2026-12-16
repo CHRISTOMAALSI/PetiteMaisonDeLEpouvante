@@ -117,7 +117,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        langage: [java-kotlin, actions]
+        langage: [java-kotlin, javascript-typescript, actions]
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v7

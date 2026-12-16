@@ -95,6 +95,28 @@ curl -s -X POST http://localhost:8080/api/troc/annonces \
        "categorie":"FIGURINES","type":"ECHANGE","recherche":"Une figurine Leatherface"}'
 ```
 
+### Front Angular
+
+Prérequis : Node.js 26. Les trois services et la gateway doivent tourner.
+
+```bash
+cd frontend
+npm ci                                  # installe les versions exactes du package-lock.json
+npx ng serve                            # http://localhost:4200
+npx ng test --watch=false --coverage    # tests unitaires (Vitest) + couverture (coverage/frontend)
+```
+
+Comptes de démonstration (realm Keycloak) : `lucie` et `victor` (membres), `moderateur` (membre et modérateur). Les adresses de l'API et de Keycloak sont lues au démarrage dans `public/config.json` : la même image servira tous les environnements.
+
+| Écran | Accès | User story |
+| --- | --- | --- |
+| Annonces : liste filtrable par catégorie, puis détail | Public | US1 |
+| Publier : formulaire, avec les refus du serveur affichés sous chaque champ | Membre connecté | US2 |
+| Détail d'une annonce : bloc « Modération » pour retirer l'annonce avec un motif | Modérateur | US3 |
+| Mon espace : centres d'intérêt, notifications (lien vers l'annonce, marquer comme lue) | Membre connecté | US4, US5 |
+
+La connexion passe par Keycloak (OpenID Connect, Authorization Code + PKCE). Le jeton est renouvelé automatiquement et n'est ajouté qu'aux appels vers l'API. L'en-tête affiche le nombre de notifications non lues, rafraîchi toutes les 30 secondes. Les rôles ne servent qu'à l'affichage : chaque droit est vérifié par le serveur.
+
 ## Organisation du dépôt
 
 ### Branches
@@ -115,7 +137,8 @@ Le chef d'orchestre `.github/workflows/pipeline.yml` tourne sur chaque pull requ
 | `ci-troc.yml` | Compilation, tests unitaires, d'intégration et d'acceptation (PostgreSQL via Testcontainers), couverture JaCoCo |
 | `ci-notifications.yml` | Compilation, tests unitaires, d'intégration et d'acceptation (PostgreSQL et Kafka via Testcontainers), couverture JaCoCo |
 | `ci-gateway.yml` | Compilation, tests de routage, sécurité, CORS et limitation de débit (avec un faux service), couverture JaCoCo |
-| `securite.yml` | Secrets dans tout l'historique (Gitleaks), dépendances vulnérables (Trivy), analyse statique du code Java et des workflows (CodeQL) |
+| `ci-frontend.yml` | Tests unitaires du front (Vitest) avec couverture, compilation de production |
+| `securite.yml` | Secrets dans tout l'historique (Gitleaks), dépendances vulnérables Maven et npm (Trivy), analyse statique du code Java, TypeScript et des workflows (CodeQL) |
 | `sonar.yml` | Analyse SonarQube Cloud et Quality Gate, avec le build et la couverture des CI des composants (les tests ne tournent qu'une fois) |
 
 L'analyse Sonar du push sur `main` sert de référence au « nouveau code ». Configuration : `sonar-project.properties`. Le jeton d'accès est un secret GitHub (`SONAR_TOKEN`), jamais écrit dans le dépôt. `securite.yml` tourne aussi chaque lundi, car de nouvelles failles sont publiées même quand le code ne change pas.

@@ -1,0 +1,46 @@
+<header class="entete">
+  <a routerLink="/annonces" class="logo">
+    <span class="logo-nom">La Petite Maison de l'Épouvante</span>
+    <span class="logo-devise">Le lieu de rêve pour frissonner</span>
+  </a>
+
+  <nav aria-label="Navigation principale">
+    <ul>
+      <li>
+        <a routerLink="/annonces" routerLinkActive="actif" ariaCurrentWhenActive="page">Annonces</a>
+      </li>
+      @if (session.connecte()) {
+        <li>
+          <a routerLink="/publier" routerLinkActive="actif" ariaCurrentWhenActive="page">Publier</a>
+        </li>
+        <li>
+          <a routerLink="/mon-espace" routerLinkActive="actif" ariaCurrentWhenActive="page">
+            Mon espace
+            @if (compteur.nonLues() > 0) {
+              <span class="badge">
+                {{ compteur.nonLues() }}
+                <span class="visuellement-cache">
+                  notification{{ compteur.nonLues() > 1 ? 's' : '' }} non lue{{ compteur.nonLues() > 1 ? 's' : '' }}
+                </span>
+              </span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="compte">
+    @if (session.connecte()) {
+      <span class="bonjour">
+        Bonjour <strong>{{ session.pseudo() }}</strong>
+        @if (session.estModerateur()) {
+          <span class="role">modérateur</span>
+        }
+      </span>
+      <button type="button" class="bouton secondaire" (click)="session.seDeconnecter()">Se déconnecter</button>
+    } @else {
+      <button type="button" class="bouton" (click)="session.seConnecter()">Se connecter</button>
+    }
+  </div>
+</header>

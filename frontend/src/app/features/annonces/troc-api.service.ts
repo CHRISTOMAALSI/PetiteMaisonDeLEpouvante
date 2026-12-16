@@ -1,0 +1,37 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { APP_CONFIG } from '../../core/config/app-config';
+import { Annonce, Categorie, NouvelleAnnonce, Page } from '../../shared/modeles';
+
+/** Appels au service troc, via la gateway. Le jeton est ajouté par l'intercepteur. */
+@Injectable({ providedIn: 'root' })
+export class TrocApiService {
+  private readonly http = inject(HttpClient);
+  private readonly url = `${inject(APP_CONFIG).apiUrl}/troc`;
+
+  categories(): Observable<Categorie[]> {
+    return this.http.get<Categorie[]>(`${this.url}/categories`);
+  }
+
+  annonces(categorie: string | null, page: number): Observable<Page<Annonce>> {
+    let params = new HttpParams().set('page', page);
+    if (categorie) {
+      params = params.set('categorie', categorie);
+    }
+    return this.http.get<Page<Annonce>>(`${this.url}/annonces`, { params });
+  }
+
+  annonce(id: string): Observable<Annonce> {
+    return this.http.get<Annonce>(`${this.url}/annonces/${encodeURIComponent(id)}`);
+  }
+
+  publier(annonce: NouvelleAnnonce): Observable<Annonce> {
+    return this.http.post<Annonce>(`${this.url}/annonces`, annonce);
+  }
+
+  retirer(id: string, motif: string): Observable<void> {
+    return this.http.post<void>(`${this.url}/annonces/${encodeURIComponent(id)}/retrait`, { motif });
+  }
+}

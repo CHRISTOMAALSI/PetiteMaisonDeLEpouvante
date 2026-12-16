@@ -47,6 +47,12 @@ jobs:
           name: build-gateway
           path: gateway/target/
 
+      - name: Récupérer la couverture du front
+        uses: actions/download-artifact@v8
+        with:
+          name: couverture-frontend
+          path: frontend/coverage/frontend/
+
       # Librairies Java (sonar.java.libraries) : lues dans le cache Maven rempli par les CI
       # des composants, sans nouveau téléchargement (Maven Central limite les rafales : erreur 429)
       - name: Installer Java 25

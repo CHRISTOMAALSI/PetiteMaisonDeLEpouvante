@@ -1,0 +1,56 @@
+<h1>Publier une annonce</h1>
+<p class="aide">
+  Proposez un objet à échanger ou à donner. Pour votre sécurité, n'indiquez ni email, ni téléphone,
+  ni lien : les échanges passent par la plateforme.
+</p>
+
+<form [formGroup]="formulaire" (ngSubmit)="publier()" novalidate class="formulaire">
+  <div aria-live="assertive">
+    @if (erreurGenerale(); as message) {
+      <p class="message erreur" role="alert">{{ message }}</p>
+    }
+  </div>
+
+  <div class="champ">
+    <label for="titre">Titre</label>
+    <input id="titre" type="text" formControlName="titre" maxlength="100" aria-describedby="erreur-titre"
+           [attr.aria-invalid]="!!erreur('titre')" />
+    <p id="erreur-titre" class="erreur-champ">{{ erreur('titre') }}</p>
+  </div>
+
+  <div class="champ">
+    <label for="description">Description</label>
+    <textarea id="description" rows="5" formControlName="description" maxlength="2000"
+              aria-describedby="erreur-description" [attr.aria-invalid]="!!erreur('description')"></textarea>
+    <p id="erreur-description" class="erreur-champ">{{ erreur('description') }}</p>
+  </div>
+
+  <div class="champ">
+    <label for="categorie">Catégorie</label>
+    <select id="categorie" formControlName="categorie" aria-describedby="erreur-categorie"
+            [attr.aria-invalid]="!!erreur('categorie')">
+      <option value="" disabled>Choisir une catégorie</option>
+      @for (c of categories(); track c.code) {
+        <option [value]="c.code">{{ c.libelle }}</option>
+      }
+    </select>
+    <p id="erreur-categorie" class="erreur-champ">{{ erreur('categorie') }}</p>
+  </div>
+
+  <fieldset class="champ">
+    <legend>Type d'annonce</legend>
+    <label class="choix"><input type="radio" formControlName="type" value="ECHANGE" /> Échange</label>
+    <label class="choix"><input type="radio" formControlName="type" value="DON" /> Don</label>
+  </fieldset>
+
+  @if (estEchange()) {
+    <div class="champ">
+      <label for="recherche">Recherché en échange <span class="aide">(facultatif)</span></label>
+      <input id="recherche" type="text" formControlName="recherche" maxlength="200"
+             aria-describedby="erreur-recherche" [attr.aria-invalid]="!!erreur('recherche')" />
+      <p id="erreur-recherche" class="erreur-champ">{{ erreur('recherche') }}</p>
+    </div>
+  }
+
+  <button type="submit" class="bouton" [disabled]="envoiEnCours()">Publier l'annonce</button>
+</form>

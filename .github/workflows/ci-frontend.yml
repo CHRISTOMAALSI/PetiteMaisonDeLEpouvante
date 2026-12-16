@@ -1,0 +1,54 @@
+# CI du front Angular : installe les dépendances, lance les tests unitaires avec la couverture
+# et vérifie la compilation de production.
+# Le rapport de couverture est transmis à Sonar : les tests ne tournent qu'une fois par pipeline.
+name: CI frontend
+
+on:
+  # Appelé par le chef d'orchestre pipeline.yml
+  workflow_call:
+  workflow_dispatch: # lancement manuel depuis l'onglet Actions
+
+# Moindre privilège : le workflow ne peut que lire le dépôt
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests et build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm # réutilise les paquets téléchargés aux exécutions précédentes
+          cache-dependency-path: frontend/package-lock.json
+
+      # npm ci : installe exactement les versions du package-lock.json (échoue s'il n'est pas à jour)
+      - name: Installer les dépendances
+        run: npm ci --no-audit --no-fund
+
+      - name: Lancer les tests unitaires (avec couverture)
+        run: npx ng test --watch=false --coverage
+
+      - name: Compiler pour la production
+        run: npx ng build --configuration production
+
+      # Sonar analyse depuis la racine du dépôt : chemins du rapport rendus relatifs à la racine
+      - name: Transmettre la couverture à Sonar
+        run: sed -i 's#^SF:src/#SF:frontend/src/#' coverage/frontend/lcov.info
+
+      - name: Envoyer le rapport de couverture
+        uses: actions/upload-artifact@v7
+        with:
+          name: couverture-frontend
+          path: frontend/coverage/frontend/lcov.info
+          retention-days: 1
