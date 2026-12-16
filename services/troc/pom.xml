@@ -133,6 +133,28 @@
 		</dependency>
 	</dependencies>
 
+	<!--
+		Versions corrigées de librairies de compression embarquées par kafka-clients 4.4.0
+		(failles graves relevées par Trivy). À retirer quand Spring Boot apportera un
+		kafka-clients qui les inclut : vérifier avec ./mvnw dependency:tree.
+	-->
+	<dependencyManagement>
+		<dependencies>
+			<!-- CVE-2026-106451 : exécution de code via un fichier temporaire non sécurisé -->
+			<dependency>
+				<groupId>at.yawk.lz4</groupId>
+				<artifactId>lz4-java</artifactId>
+				<version>1.11.4</version>
+			</dependency>
+			<!-- CVE-2026-108106 et CVE-2026-93451 : déni de service et dépassement de tampon -->
+			<dependency>
+				<groupId>org.xerial.snappy</groupId>
+				<artifactId>snappy-java</artifactId>
+				<version>1.1.10.9</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
 	<build>
 		<plugins>
 			<plugin>
