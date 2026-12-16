@@ -2,6 +2,8 @@ package com.petitemaison.troc.unit;
 
 import com.petitemaison.troc.dto.AnnonceRequest;
 import com.petitemaison.troc.dto.AnnonceResponse;
+import com.petitemaison.troc.evenement.AnnoncePubliee;
+import com.petitemaison.troc.evenement.Outbox;
 import com.petitemaison.troc.exception.AnnonceIntrouvableException;
 import com.petitemaison.troc.model.Annonce;
 import com.petitemaison.troc.model.Categorie;
@@ -37,12 +39,14 @@ class AnnonceServiceTest {
     private static final Instant MAINTENANT = Instant.parse("2026-10-31T20:00:00Z");
 
     private AnnonceRepository repository;
+    private Outbox outbox;
     private AnnonceService service;
 
     @BeforeEach
     void preparer() {
         repository = mock(AnnonceRepository.class);
-        service = new AnnonceService(repository, Clock.fixed(MAINTENANT, ZoneOffset.UTC));
+        outbox = mock(Outbox.class);
+        service = new AnnonceService(repository, outbox, Clock.fixed(MAINTENANT, ZoneOffset.UTC));
     }
 
     @Test
@@ -58,6 +62,25 @@ class AnnonceServiceTest {
         assertThat(reponse.recherche()).isNull();
         assertThat(reponse.auteur()).isEqualTo("lucie");
         assertThat(reponse.datePublication()).isEqualTo(MAINTENANT);
+    }
+
+    @Test
+    void publierEnregistreLEvenementAnnoncePublieeDansLOutbox() {
+        when(repository.save(any(Annonce.class))).thenAnswer(appel -> appel.getArgument(0));
+        AnnonceRequest demande = new AnnonceRequest("Figurine Chucky", "Poupée de collection, 30 cm",
+                Categorie.FIGURINES, TypeAnnonce.ECHANGE, "Une figurine Annabelle");
+
+        AnnonceResponse reponse = service.publier(demande, "id-lucie", "lucie");
+
+        ArgumentCaptor<AnnoncePubliee> evenement = ArgumentCaptor.forClass(AnnoncePubliee.class);
+        verify(outbox).annoncePubliee(evenement.capture(), eq(MAINTENANT));
+        assertThat(evenement.getValue().annonceId()).isEqualTo(reponse.id());
+        assertThat(evenement.getValue().evenementId()).isNotNull().isNotEqualTo(reponse.id());
+        assertThat(evenement.getValue().titre()).isEqualTo("Figurine Chucky");
+        assertThat(evenement.getValue().categorie()).isEqualTo(Categorie.FIGURINES);
+        assertThat(evenement.getValue().type()).isEqualTo(TypeAnnonce.ECHANGE);
+        assertThat(evenement.getValue().auteurId()).isEqualTo("id-lucie");
+        assertThat(evenement.getValue().date()).isEqualTo(MAINTENANT);
     }
 
     @Test

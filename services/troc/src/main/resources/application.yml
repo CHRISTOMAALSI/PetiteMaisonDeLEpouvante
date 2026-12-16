@@ -31,6 +31,22 @@ spring:
   flyway:
     locations: classpath:db/migration
 
+  kafka:
+    # Kafka de docker-compose, publié sur ce PC
+    bootstrap-servers: localhost:9095
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # Message confirmé seulement une fois écrit par le broker ; jamais en double
+      # à cause d'une nouvelle tentative réseau (producteur idempotent)
+      acks: all
+      properties:
+        enable.idempotence: true
+        # Kafka arrêté : abandon rapide, l'outbox réessaiera (sinon blocage d'une minute)
+        max.block.ms: 5000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 8000
+
   mvc:
     problemdetails:
       enabled: true             # erreurs au format standard RFC 9457
@@ -45,6 +61,8 @@ spring:
           jwk-set-uri: http://localhost:8280/realms/petitemaison/protocol/openid-connect/certs
 
 petitemaison:
+  outbox:
+    intervalle-ms: 2000         # publication des événements en attente toutes les 2 s
   securite:
     # audience exigée dans le JWT (claim « aud ») : le token doit être destiné à notre API
     audience: petitemaison-api
