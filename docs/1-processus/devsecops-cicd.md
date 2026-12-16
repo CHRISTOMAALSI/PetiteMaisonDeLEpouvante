@@ -1,0 +1,140 @@
+# Cycle DevSecOps et chaîne CI/CD
+
+## Principe
+
+En DevSecOps, la sécurité n'est pas une phase de contrôle placée en fin de projet : chaque étape du cycle de développement porte ses propres mesures de sécurité (approche *shift left*). Une faille détectée pendant le développement coûte beaucoup moins cher qu'une faille découverte en production, et l'équipe n'a pas à choisir entre livrer vite et livrer sûr : les contrôles sont automatisés dans la chaîne de livraison.
+
+## Le cycle de vie
+
+```mermaid
+flowchart LR
+    P["1. Planifier"] --> C["2. Coder"] --> B["3. Construire"] --> T["4. Tester"]
+    T --> L["5. Livrer"] --> D["6. Déployer"] --> E["7. Exploiter"] --> S["8. Surveiller"]
+    S -- "retours, incidents, métriques" --> P
+```
+
+Le cycle est itératif : chaque itération (sprint de deux semaines) parcourt l'ensemble des étapes. Les retours de la surveillance (incidents, alertes, résultats des tests de charge, nouvelles vulnérabilités) alimentent la planification de l'itération suivante.
+
+## Mesures de sécurité par étape
+
+| Étape | Activités | Mesures de sécurité | Outils | Prévu en V1 |
+| --- | --- | --- | --- | --- |
+| **1. Planifier** | Backlog, user stories, critères d'acceptation | Exigences de sécurité écrites comme critères d'acceptation (rôles requis, données refusées) · analyse de menaces STRIDE sur les flux sensibles (authentification, échanges entre membres, paiement) · référentiel OWASP ASVS niveau 2 | GitHub Issues, ADR | ✅ |
+| **2. Coder** | Développement sur une branche de travail, pull request vers `dev` | Revue de code par pull request · analyse dans l'IDE · aucun secret dans le code (variables d'environnement, fichier `.env` ignoré par Git) · validation des entrées côté serveur | SonarQube for IDE, Git | ✅ |
+| **3. Construire** | Compilation, construction des images Docker | Dépendances aux versions figées · images construites en plusieurs étapes, minimales, exécutées par un utilisateur non root · analyse des dépendances | Maven, npm, Docker, Trivy | ✅ |
+| **4. Tester** | Tests automatisés, analyses de code | Analyse statique du code (SAST) · détection de secrets dans l'historique · tests des règles d'autorisation (accès refusé sans jeton, avec un mauvais rôle) · analyse dynamique (DAST) | JUnit 5, Testcontainers, Vitest, CodeQL, SonarCloud, Gitleaks, OWASP ZAP | ✅ sauf DAST |
+| **5. Livrer** | Publication des images | Analyse des images (vulnérabilités du système et des librairies) · publication uniquement si tous les contrôles sont verts · images identifiées par le commit (traçabilité) | Trivy, GitHub Container Registry | ✅ |
+| **6. Déployer** | Synchronisation du cluster avec le dépôt Git | Déploiement uniquement depuis `main` (protégée) · aucune intervention manuelle sur le cluster · TLS sur l'Ingress · secrets Kubernetes · comptes de service à droits minimaux | Argo CD, Kubernetes (Minikube), cert-manager | ✅ |
+| **7. Exploiter** | Fonctionnement de la plateforme | Authentification centralisée OpenID Connect · jeton JWT vérifié par la gateway **et** par chaque service · rôles · limitation du débit des requêtes | Keycloak, Spring Cloud Gateway, Spring Security | ✅ |
+| **8. Surveiller** | Métriques, journaux, alertes | Alertes sur les erreurs et les temps de réponse · journaux centralisés · analyse hebdomadaire des nouvelles vulnérabilités | Prometheus, Grafana, Loki, Alertmanager | ✅ |
+
+## La chaîne CI/CD
+
+### Principe de fonctionnement
+
+- **Intégration continue (CI)** : chaque pull request vers `dev` ou `main` déclenche **l'ensemble** des contrôles. Un seul workflow, `pipeline.yml`, sert de chef d'orchestre : il appelle les autres workflows dans un ordre garanti. Une étape ne démarre que si les précédentes ont réussi.
+- **Livraison continue** : après la fusion dans `main`, les images sont construites, analysées puis publiées sur GitHub Container Registry, identifiées par le commit.
+- **Déploiement continu (GitOps)** : Argo CD, installé **dans** le cluster, surveille le dépôt Git. Quand l'état décrit dans le dépôt change, il l'applique au cluster. Le dépôt Git est l'unique source de vérité : le cluster n'est jamais modifié à la main.
+
+Le modèle GitOps est retenu parce que GitHub Actions ne peut pas joindre un cluster local (Minikube). Il est aussi plus sûr qu'un déploiement poussé par la CI : le cluster va chercher les changements, et aucun accès au cluster n'est donné à la CI.
+
+### Schéma détaillé
+
+```mermaid
+flowchart TB
+    dev(["Développeur"]) -- "pull request vers dev ou main" --> pipeline
+
+    subgraph pipeline ["Pipeline : à chaque pull request (contrôles obligatoires)"]
+        direction TB
+        subgraph etape1 ["① Contrôles en parallèle"]
+            direction LR
+            tests["Tests par composant<br/>unitaires · intégration · acceptation<br/>JUnit 5, Testcontainers, Vitest<br/>couverture JaCoCo / Vitest"]
+            secu["Sécurité<br/>Gitleaks : secrets<br/>Trivy : dépendances<br/>CodeQL : SAST"]
+            sonar["Qualité SonarCloud<br/>dette, duplication,<br/>couverture, hotspots<br/>Quality Gate bloquante"]
+        end
+        subgraph etape2 ["② Images (si ① est vert)"]
+            direction LR
+            build["Build des images<br/>Docker multi-étapes,<br/>non root"] --> scan["Scan Trivy<br/>des images"] --> e2e["Test de bout en bout<br/>Docker Compose<br/>+ smoke test"]
+        end
+        etape1 --> etape2
+    end
+
+    pipeline -- "tout est vert : fusion autorisée" --> main[("Branche main<br/>protégée")]
+
+    subgraph livraison ["Après fusion dans main"]
+        direction LR
+        sonarmain["Analyse SonarCloud<br/>de référence"]
+        publish["Build, scan et publication<br/>des images sur ghcr.io<br/>tag = SHA du commit"]
+    end
+    main --> livraison
+
+    subgraph cluster ["Cluster Kubernetes (Minikube)"]
+        direction TB
+        argo["Argo CD<br/>surveille le dépôt<br/>et le registre"] --> app["Application déployée<br/>Ingress HTTPS"]
+        app --> obs["Observabilité<br/>Prometheus · Grafana · Loki"]
+    end
+
+    publish -. "nouvelle image" .-> argo
+    main -. "manifestes k8s/" .-> argo
+```
+
+### Mise à jour de la version déployée
+
+Argo CD détecte seul un changement de manifestes. En revanche, il faut un mécanisme pour qu'une **nouvelle image** se traduise par un déploiement. Deux solutions seront comparées pendant l'expérimentation en bac à sable :
+
+| Solution | Principe | Point d'attention |
+| --- | --- | --- |
+| Argo CD Image Updater | Surveille le registre et met à jour l'application quand une nouvelle image est publiée | S'il écrit le nouveau tag dans Git, il doit pouvoir pousser sur un dépôt dont `main` est protégée |
+| Dépôt de configuration séparé | La CI met à jour le tag de l'image dans un second dépôt, consacré au déploiement, que surveille Argo CD | Un dépôt de plus à gérer, mais une séparation nette entre le code et l'état du cluster |
+
+Le choix sera consigné dans un ADR.
+
+### Circuit des branches
+
+| Pull request | Contrôles | Images | Déploiement |
+| --- | --- | --- | --- |
+| branche de travail → `dev` | Tous | Construites et testées, non publiées | Non |
+| `dev` → `main` | Tous | Construites et testées, non publiées | Non |
+| Fusion dans `main` | Analyse Sonar de référence | **Publiées** | **Oui**, par Argo CD |
+
+La branche `main` est protégée par un ruleset GitHub : modification uniquement par pull request, contrôles obligatoires, pas de push forcé, aucun contournement possible.
+
+### Réalisé et restant à faire
+
+| Élément | État |
+| --- | --- |
+| Chef d'orchestre `pipeline.yml`, protection de `main` | ✅ En place |
+| Qualité SonarCloud avec Quality Gate bloquante | ✅ En place |
+| Tests par composant | À ajouter avec le premier service |
+| Sécurité (Gitleaks, Trivy, CodeQL) | À ajouter |
+| Images (build, scan, bout en bout, publication) | À ajouter avec le premier service |
+| Déploiement GitOps par Argo CD | À mettre en place avec le cluster |
+
+## Les tests automatisés
+
+| Type | Ce qui est vérifié | Outils | Quand |
+| --- | --- | --- | --- |
+| **Unitaires** | La logique métier d'une classe, isolée de ses dépendances (règles de gestion, validations) | JUnit 5, Mockito, AssertJ · Vitest (front) | Chaque pull request |
+| **Intégration** | Un service complet avec ses vraies dépendances : API REST, base PostgreSQL, Kafka, sécurité (jeton absent, rôle insuffisant) | Spring Boot Test, Testcontainers | Chaque pull request |
+| **Acceptation** | Un test par critère d'acceptation des user stories, écrit au format *Étant donné / Quand / Alors* | JUnit 5, REST Assured | Chaque pull request |
+| **Bout en bout (smoke)** | Les composants ensemble, depuis les images construites : disponibilité, parcours authentifié Keycloak → gateway → service → base | Docker Compose, script `curl` / `jq` | Chaque pull request (étape Images) |
+| **Sécurité statique** | Failles dans le code (injections, mauvaise configuration), secrets, dépendances et images vulnérables | CodeQL, SonarCloud, Gitleaks, Trivy | Chaque pull request + chaque semaine |
+| **Sécurité dynamique** | Failles visibles depuis l'extérieur sur l'application en fonctionnement (en-têtes, cookies, injections) | OWASP ZAP (baseline) | Cible : à intégrer après la V1 |
+| **Charge** | Temps de réponse et taux d'erreur quand le nombre d'utilisateurs augmente, point de rupture | k6 | Campagnes ponctuelles, en démonstration |
+
+**k6** est retenu pour les tests de charge plutôt que JMeter : les scénarios s'écrivent en code (versionnés et relus comme le reste), et les seuils de l'indicateur I4 s'y déclarent directement (`p(95)<500`, taux d'erreur `<1%`). Le test échoue automatiquement s'ils ne sont pas respectés.
+
+## Correspondance entre outils et indicateurs
+
+| Outil | I1 Maintenabilité | I2 Tests | I3 Sécurité | I4 Performance | Restitution |
+| --- | :---: | :---: | :---: | :---: | --- |
+| SonarCloud | ● | ● | ● | | Commentaire sur la PR, tableau de bord, Quality Gate |
+| JUnit 5, Testcontainers, REST Assured | | ● | | | Résultat des tests dans la PR |
+| JaCoCo, Vitest (couverture) | | ● | | | Rapport transmis à SonarCloud |
+| CodeQL | | | ● | | Onglet *Security* de GitHub |
+| Trivy | | | ● | | Onglet *Security*, échec du job |
+| Gitleaks | | | ● | | Échec du job |
+| k6 | | | | ● | Rapport du test, seuils p95 et erreurs |
+| Prometheus, Grafana, Alertmanager | | | | ● | Tableaux de bord, alertes |
+
+Chaque indicateur bloquant (I1 à I3) est donc mesuré par au moins un outil exécuté **à chaque pull request**, et son résultat apparaît directement dans la pull request. La décision de fusionner s'appuie sur des mesures, pas sur une impression.
