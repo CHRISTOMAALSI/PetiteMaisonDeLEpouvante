@@ -1,0 +1,33 @@
+# T3.2 : Argo CD Image Updater, méthode d'écriture « git » en mode pull request.
+# Quand une nouvelle version est publiée, Image Updater pousse le nouveau tag sur
+# une branche image-updater-..., puis ouvre une pull request vers sandbox/argocd.
+# Rien n'est déployé tant qu'un humain n'a pas fusionné la pull request : Git reste
+# la source de vérité, et le circuit de validation est respecté.
+#
+# Prérequis : secret git-creds (jeton GitHub à portée limitée), voir le protocole.
+#
+#   kubectl apply -f imageupdater-git-pr.yaml
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: demo-pr
+  namespace: argocd
+spec:
+  writeBackConfig:
+    method: git:secret:git-creds
+    gitConfig:
+      branch: sandbox/argocd
+      # Le nouveau tag est écrit dans le kustomization.yaml de l'application
+      writeBackTarget: kustomization
+      pullRequest:
+        github: {}
+        labels:
+          - image-update
+  applicationRefs:
+    - namePattern: demo
+      images:
+        - alias: podinfo
+          imageName: ghcr.io/stefanprodan/podinfo
+          commonUpdateSettings:
+            updateStrategy: semver
+            allowTags: "regexp:^6\\.5\\.[0-9]+$"
