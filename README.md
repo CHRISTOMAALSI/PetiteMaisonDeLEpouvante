@@ -60,6 +60,15 @@ cd gateway && ./mvnw verify                # depuis la racine du dépôt
 
 Le front et les clients passent **uniquement par la gateway** (`http://localhost:8080/api/...`). Elle vérifie le jeton (signature, dates, émetteur, audience), applique le CORS et limite le débit : 20 requêtes en rafale puis 10 par seconde, par utilisateur connecté ou, à défaut, par adresse IP. Au-delà, elle répond 429 avec l'en-tête `Retry-After`. Les rôles sont vérifiés par le service.
 
+Chaque annonce publiée émet l'événement `AnnoncePubliee` sur le topic Kafka `troc.annonces`. L'événement est d'abord enregistré dans la même transaction que l'annonce (table outbox), puis publié toutes les 2 secondes : si Kafka est arrêté, la publication de l'annonce réussit quand même, et l'événement part au retour de Kafka. La jauge `petitemaison_outbox_en_attente` (port technique 8091) indique le nombre d'événements en attente. Pour le vérifier :
+
+```bash
+docker stop petitemaison-kafka     # publier une annonce : elle est créée, la jauge passe à 1
+docker start petitemaison-kafka    # quelques secondes plus tard, la jauge revient à 0
+docker exec petitemaison-kafka /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server kafka:9092 --topic troc.annonces --from-beginning --timeout-ms 5000
+```
+
 | Méthode et chemin (via la gateway) | Accès | User story |
 | --- | --- | --- |
 | `GET /api/troc/annonces?categorie=&page=&taille=` | Public | US1 |

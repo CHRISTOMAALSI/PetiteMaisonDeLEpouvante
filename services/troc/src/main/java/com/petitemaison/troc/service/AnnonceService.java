@@ -3,6 +3,8 @@ package com.petitemaison.troc.service;
 import com.petitemaison.troc.dto.AnnonceRequest;
 import com.petitemaison.troc.dto.AnnonceResponse;
 import com.petitemaison.troc.dto.PageResponse;
+import com.petitemaison.troc.evenement.AnnoncePubliee;
+import com.petitemaison.troc.evenement.Outbox;
 import com.petitemaison.troc.exception.AnnonceIntrouvableException;
 import com.petitemaison.troc.model.Annonce;
 import com.petitemaison.troc.model.Categorie;
@@ -24,10 +26,12 @@ public class AnnonceService {
     public static final int TAILLE_MAX = 50;
 
     private final AnnonceRepository repository;
+    private final Outbox outbox;
     private final Clock horloge;
 
-    public AnnonceService(AnnonceRepository repository, Clock horloge) {
+    public AnnonceService(AnnonceRepository repository, Outbox outbox, Clock horloge) {
         this.repository = repository;
+        this.outbox = outbox;
         this.horloge = horloge;
     }
 
@@ -51,14 +55,19 @@ public class AnnonceService {
                 .orElseThrow(() -> new AnnonceIntrouvableException(id));
     }
 
-    /** CA2.1 : l'auteur est celui du JWT. */
+    /**
+     * CA2.1 : l'auteur est celui du JWT.
+     * CA2.5 : l'événement AnnoncePubliee est enregistré dans la même transaction (outbox).
+     */
     @Transactional
     public AnnonceResponse publier(AnnonceRequest demande, String auteurId, String auteurPseudo) {
         String recherche = demande.recherche() == null || demande.recherche().isBlank()
                 ? null : demande.recherche().strip();
-        Annonce annonce = Annonce.publier(demande.titre().strip(), demande.description().strip(),
-                demande.categorie(), demande.type(), recherche, auteurId, auteurPseudo, maintenant());
-        return AnnonceResponse.depuis(repository.save(annonce));
+        Instant maintenant = maintenant();
+        Annonce annonce = repository.save(Annonce.publier(demande.titre().strip(), demande.description().strip(),
+                demande.categorie(), demande.type(), recherche, auteurId, auteurPseudo, maintenant));
+        outbox.annoncePubliee(AnnoncePubliee.depuis(annonce), maintenant);
+        return AnnonceResponse.depuis(annonce);
     }
 
     /** CA3.1 et CA3.3 : retrait tracé ; inexistante ou déjà retirée = 404. */
