@@ -1,0 +1,63 @@
+# Configuration commune + profil local (service lancé avec ./mvnw spring-boot:run)
+server:
+  port: 8081
+
+spring:
+  application:
+    name: troc
+  config:
+    # En local, on réutilise les mots de passe de docker/.env (jamais commité).
+    import: optional:file:../../docker/.env[.properties]
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/troc
+    username: troc
+    password: ${TROC_DB_PASSWORD}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate        # le schéma appartient à Flyway, Hibernate ne fait que vérifier
+
+  flyway:
+    locations: classpath:db/migration
+
+  mvc:
+    problemdetails:
+      enabled: true             # erreurs au format standard RFC 9457
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # issuer attendu dans le JWT (adresse publique de Keycloak)
+          issuer-uri: http://localhost:8280/realms/petitemaison
+          # où récupérer les clés publiques pour vérifier la signature
+          jwk-set-uri: http://localhost:8280/realms/petitemaison/protocol/openid-connect/certs
+
+petitemaison:
+  securite:
+    # audience exigée dans le JWT (claim « aud ») : le token doit être destiné à notre API
+    audience: petitemaison-api
+
+management:
+  # Port technique, séparé de l'API (8081) : santé et métriques n'y passent jamais.
+  # Kubernetes (sondes) et Prometheus l'utilisent ; aucun Ingress n'y mène.
+  server:
+    port: 8091
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    # Nom du service ajouté à toutes les métriques, pour les distinguer dans Grafana
+    tags:
+      application: ${spring.application.name}
+    # Histogramme des temps de réponse HTTP : percentiles (p95, p99) calculables dans Prometheus
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  endpoint:
+    health:
+      probes:
+        enabled: true           # /actuator/health/liveness et /readiness (Kubernetes)
