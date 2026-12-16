@@ -11,7 +11,7 @@ import org.springframework.http.MediaType;
 
 import java.util.UUID;
 
-import static com.petitemaison.troc.JetonsDeTest.membre;
+import static com.petitemaison.troc.JetonsSimules.membre;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;

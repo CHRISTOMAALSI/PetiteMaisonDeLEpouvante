@@ -47,6 +47,14 @@ class SansCoordonneesValidatorTest {
     }
 
     @org.junit.jupiter.api.Test
+    void unFauxEmailTresLongEstAnalyseRapidement() {
+        // Pièges propres à l'email : longue partie locale, nombreux « @ », domaine sans point
+        String piege = "a".repeat(100_000) + " @ " + "b-".repeat(50_000) + "x@".repeat(50_000);
+        org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(java.time.Duration.ofSeconds(1),
+                () -> validateur.isValid(piege, null));
+    }
+
+    @org.junit.jupiter.api.Test
     void uneValeurAbsenteEstLaisseeANotBlank() {
         assertThat(validateur.isValid(null, null)).isTrue();
     }
