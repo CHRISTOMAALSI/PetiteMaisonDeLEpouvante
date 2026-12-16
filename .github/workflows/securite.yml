@@ -60,8 +60,12 @@ jobs:
       # Trivy lit le cache Maven local au lieu d'interroger Maven Central
       # (qui bloque les rafales de requêtes : erreur 429).
       - name: Télécharger les dépendances Java dans le cache Maven
-        run: (cd services/troc && ./mvnw -B -q dependency:resolve)
+        run: |
+          (cd services/troc && ./mvnw -B -q dependency:resolve)
+          (cd gateway && ./mvnw -B -q dependency:resolve)
 
+      # Image Trivy officielle, téléchargée depuis le registre GitHub (ghcr.io) plutôt que
+      # Docker Hub, qui limite les téléchargements anonymes depuis les runners partagés.
       - name: Mettre en cache la base de vulnérabilités Trivy
         uses: actions/cache@v6
         with:
@@ -73,7 +77,7 @@ jobs:
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/repo" -v "$HOME/.m2:/root/.m2:ro" \
             -v "$HOME/.cache/trivy:/root/.cache/trivy" \
-            aquasec/trivy:0.77.0 fs --quiet --offline-scan --scanners vuln \
+            ghcr.io/aquasecurity/trivy:0.77.0 fs --quiet --offline-scan --scanners vuln \
             --format sarif --output /repo/trivy.sarif /repo
 
       - name: Publier le rapport dans l'onglet Security
@@ -86,7 +90,7 @@ jobs:
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$HOME/.m2:/root/.m2:ro" \
             -v "$HOME/.cache/trivy:/root/.cache/trivy" \
-            aquasec/trivy:0.77.0 fs --quiet --offline-scan --scanners vuln \
+            ghcr.io/aquasecurity/trivy:0.77.0 fs --quiet --offline-scan --scanners vuln \
             --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /repo
 
   # ---------------------------------------------------------------------------

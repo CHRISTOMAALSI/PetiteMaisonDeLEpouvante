@@ -55,6 +55,23 @@ class US2PublierAnnonceTest extends AcceptationBase {
     }
 
     @Test
+    @DisplayName("CA2.1 — derrière la gateway, l'adresse de l'annonce créée est l'adresse publique")
+    void ca21DerriereLaGateway() throws Exception {
+        // Étant donné une requête transmise par la gateway (en-têtes X-Forwarded-*)
+        // Quand un membre publie
+        mockMvc.perform(post("/troc/annonces").with(membre("lucie"))
+                        .header("X-Forwarded-Proto", "https")
+                        .header("X-Forwarded-Host", "api.petitemaison.local")
+                        .header("X-Forwarded-Port", "443")
+                        .header("X-Forwarded-Prefix", "/api")
+                        .contentType(MediaType.APPLICATION_JSON).content(ANNONCE_VALIDE))
+                // Alors le lien renvoyé passe par la gateway, pas par l'adresse interne du service
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location",
+                        org.hamcrest.Matchers.startsWith("https://api.petitemaison.local/api/troc/annonces/")));
+    }
+
+    @Test
     @DisplayName("CA2.2 — un visiteur non connecté ne peut pas publier (401)")
     void ca22() throws Exception {
         // Étant donné un visiteur sans jeton

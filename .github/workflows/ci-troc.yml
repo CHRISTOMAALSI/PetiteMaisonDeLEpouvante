@@ -36,6 +36,10 @@ jobs:
       # Testcontainers lance un PostgreSQL éphémère : Docker est disponible sur ubuntu-latest
       - name: Compiler et lancer les tests
         run: ./mvnw -B verify
+        env:
+          # Images (postgres, ryuk) téléchargées via le miroir Google de Docker Hub :
+          # Docker Hub limite les téléchargements anonymes depuis les runners partagés.
+          TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/
 
       # Pour Sonar : code compilé (analyse Java fiable) et rapport de couverture
       - name: Transmettre le résultat à Sonar
