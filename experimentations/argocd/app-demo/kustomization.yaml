@@ -4,3 +4,6 @@ namespace: demo
 resources:
   - deployment.yaml
   - service.yaml
+images:
+  - name: ghcr.io/stefanprodan/podinfo
+    newTag: 6.5.4
