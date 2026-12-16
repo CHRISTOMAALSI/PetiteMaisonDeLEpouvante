@@ -1,0 +1,162 @@
+{
+  "realm": "petitemaison",
+  "displayName": "La Petite Maison de l'Épouvante",
+  "enabled": true,
+  "sslRequired": "external",
+
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "editUsernameAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "verifyEmail": false,
+
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "maxDeltaTimeSeconds": 43200,
+
+  "passwordPolicy": "length(12) and upperCase(1) and lowerCase(1) and digits(1) and specialChars(1) and notUsername and notEmail and passwordHistory(3)",
+
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+
+  "eventsEnabled": true,
+  "eventsExpiration": 604800,
+  "eventsListeners": ["jboss-logging"],
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": false,
+
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr", "en"],
+  "defaultLocale": "fr",
+
+  "roles": {
+    "realm": [
+      {
+        "name": "MEMBRE",
+        "description": "Membre inscrit : publie des annonces, choisit ses centres d'intérêt, reçoit des notifications (attribué à l'inscription)"
+      },
+      {
+        "name": "MODERATEUR",
+        "description": "Membre de l'équipe de la Petite Maison : retire les annonces non conformes"
+      },
+      {
+        "name": "offline_access",
+        "description": "${role_offline-access}"
+      },
+      {
+        "name": "uma_authorization",
+        "description": "${role_uma_authorization}"
+      },
+      {
+        "name": "default-roles-petitemaison",
+        "description": "Rôles attribués automatiquement à tout nouvel inscrit",
+        "composite": true,
+        "composites": {
+          "realm": ["MEMBRE"]
+        }
+      }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-petitemaison"
+  },
+
+  "clients": [
+    {
+      "clientId": "petitemaison-front",
+      "name": "Application Angular",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "http://localhost:4200",
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "petitemaison-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "petitemaison-dev",
+      "name": "DÉVELOPPEMENT UNIQUEMENT : jetons en ligne de commande pour les tests",
+      "description": "Absent du realm de production. Permet d'obtenir un jeton avec identifiant et mot de passe (curl, scripts de test).",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "audience-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "petitemaison-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+
+  "users": [
+    {
+      "username": "lucie",
+      "email": "lucie@petitemaison.test",
+      "firstName": "Lucie",
+      "lastName": "Membre A",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "Lucie#Frisson2026", "temporary": false }],
+      "realmRoles": ["default-roles-petitemaison"]
+    },
+    {
+      "username": "victor",
+      "email": "victor@petitemaison.test",
+      "firstName": "Victor",
+      "lastName": "Membre B",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "Victor#Frisson2026", "temporary": false }],
+      "realmRoles": ["default-roles-petitemaison"]
+    },
+    {
+      "username": "moderateur",
+      "email": "moderateur@petitemaison.test",
+      "firstName": "Équipe",
+      "lastName": "Modération",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "Moderateur#Frisson2026", "temporary": false }],
+      "realmRoles": ["default-roles-petitemaison", "MODERATEUR"]
+    }
+  ]
+}
