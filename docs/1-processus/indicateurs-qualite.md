@@ -18,7 +18,7 @@ La norme définit neuf caractéristiques : capacité fonctionnelle, efficacité 
 | I1 | Ratio de dette technique et duplication du nouveau code | Maintenabilité | Note A (ratio ≤ 5 %), duplication ≤ 3 % | SonarCloud | **Bloquant** (Quality Gate) |
 | I2 | Couverture et réussite des tests | Capacité fonctionnelle, fiabilité | Couverture ≥ 80 % du nouveau code, 100 % des tests réussis | JUnit 5, Testcontainers, JaCoCo, Vitest, SonarCloud | **Bloquant** |
 | I3 | Vulnérabilités critiques et hautes | Sécurité | 0 critique, 0 haute non justifiée, 100 % des Security Hotspots revus | CodeQL, Trivy, Gitleaks, SonarCloud | **Bloquant** |
-| I4 | Temps de réponse p95 et taux d'erreur sous charge | Efficacité des performances, fiabilité | p95 < 500 ms et erreurs < 1 % à 50 utilisateurs simultanés | k6 ou JMeter, Prometheus, Grafana | **Suivi et alerte** |
+| I4 | Temps de réponse p95 et taux d'erreur sous charge | Efficacité des performances, fiabilité | p95 < 500 ms et erreurs < 1 % à 50 utilisateurs simultanés | k6, Prometheus, Grafana | **Suivi et alerte** |
 
 Les indicateurs I1 à I3 sont des **barrières** : ils sont évalués à chaque pull request, et une pull request qui ne les respecte pas ne peut pas être fusionnée (contrôle obligatoire du ruleset de `main`). L'indicateur I4 est une **surveillance** : il est mesuré par des campagnes de tests de charge et suivi en continu en exploitation, avec des alertes.
 
@@ -70,7 +70,7 @@ Les indicateurs I1 à I3 sont des **barrières** : ils sont évalués à chaque 
 | **Caractéristiques** | Efficacité des performances (comportement temporel, capacité) · Fiabilité (disponibilité) |
 | **Définition** | *p95* = temps de réponse en dessous duquel se situent 95 % des requêtes. *Taux d'erreur* = réponses HTTP 5xx ou en dépassement de délai ÷ total des requêtes. |
 | **Seuils** | p95 < 500 ms · taux d'erreur < 1 % · pour 50 utilisateurs simultanés sur le parcours de la fonctionnalité métier |
-| **Mesure** | Campagnes de tests de charge (k6 ou JMeter) · mesures continues en exploitation (Prometheus) |
+| **Mesure** | Campagnes de tests de charge (k6) · mesures continues en exploitation (Prometheus) |
 | **Restitution** | Rapport du test de charge, tableaux de bord Grafana, alertes Alertmanager |
 
 **Pourquoi le p95 et pas la moyenne ?** La moyenne masque les lenteurs : 90 requêtes à 100 ms et 10 requêtes à 3 s donnent une moyenne de 390 ms, qui respecte le seuil, alors qu'un utilisateur sur dix attend 3 secondes. Le p95 de ces mêmes requêtes vaut 3 s : il rend visible ce que vivent les utilisateurs les plus pénalisés.
@@ -98,4 +98,4 @@ Les indicateurs I1 à I3 sont des **barrières** : ils sont évalués à chaque 
 | I3 | Analyse SonarCloud active ; CodeQL, Trivy et Gitleaks à ajouter au pipeline |
 | I4 | À mettre en place avec le déploiement Kubernetes et la supervision |
 
-L'outillage de chaque indicateur dans le pipeline est détaillé dans le document *Cycle DevSecOps et CI/CD* (à venir).
+L'outillage de chaque indicateur dans le pipeline est détaillé dans le document [Cycle DevSecOps et CI/CD](devsecops-cicd.md).
