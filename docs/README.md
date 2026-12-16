@@ -12,7 +12,11 @@ Documentation du processus de développement et de la V1 de la plateforme. Elle 
 
 ## 2. Développement et déploiement (POC)
 
-*À venir* : exigences et backlog, architecture technique, expérimentations en bac à sable.
+| Document | Contenu |
+| --- | --- |
+| [Exigences et backlog](2-realisation/exigences-backlog.md) | Exigences de la plateforme, périmètre du prototype, backlog de l'incrément 1 (troc et notifications) avec ses critères d'acceptation |
+| Architecture technique | *à venir* |
+| Expérimentation en bac à sable | *à venir* |
 
 ## 3. Plan de remédiation
 
