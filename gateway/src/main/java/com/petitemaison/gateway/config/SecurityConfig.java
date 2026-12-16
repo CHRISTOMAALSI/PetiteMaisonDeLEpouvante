@@ -50,7 +50,8 @@ public class SecurityConfig {
                         // US1 : les annonces sont consultables sans compte
                         .pathMatchers(HttpMethod.GET, "/api/troc/categories", "/api/troc/annonces",
                                 "/api/troc/annonces/*").permitAll()
-                        // Le reste de l'API exige un jeton ; les rôles sont vérifiés par chaque service
+                        // Le reste de l'API (publication, modération, notifications) exige un jeton ;
+                        // les rôles sont vérifiés par chaque service
                         .pathMatchers("/api/**").authenticated()
                         .anyExchange().denyAll())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));

@@ -1,0 +1,61 @@
+# CI du service notifications : compile et lance tous les tests (unitaires, intégration,
+# acceptation sur PostgreSQL et Kafka via Testcontainers), avec le rapport de couverture JaCoCo.
+# Le résultat (classes compilées + couverture) est transmis à Sonar : les tests
+# ne tournent qu'une fois par pipeline.
+name: CI notifications
+
+on:
+  # Appelé par le chef d'orchestre pipeline.yml
+  workflow_call:
+  workflow_dispatch: # lancement manuel depuis l'onglet Actions
+
+# Moindre privilège : le workflow ne peut que lire le dépôt
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Build et tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: services/notifications
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven # réutilise les dépendances téléchargées aux exécutions précédentes
+
+      # Testcontainers lance un PostgreSQL et un Kafka éphémères : Docker est disponible sur ubuntu-latest
+      - name: Compiler et lancer les tests
+        run: ./mvnw -B verify
+        env:
+          # Images (postgres, kafka, ryuk) téléchargées via le miroir Google de Docker Hub :
+          # Docker Hub limite les téléchargements anonymes depuis les runners partagés.
+          TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/
+
+      # Pour Sonar : code compilé (analyse Java fiable) et rapport de couverture
+      - name: Transmettre le résultat à Sonar
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-notifications
+          path: |
+            services/notifications/target/classes/
+            services/notifications/target/test-classes/
+            services/notifications/target/site/jacoco/jacoco.xml
+          retention-days: 1
+
+      - name: Conserver les rapports de tests en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapports-tests-notifications
+          path: services/notifications/target/surefire-reports/
+          retention-days: 7

@@ -62,6 +62,7 @@ jobs:
       - name: Télécharger les dépendances Java dans le cache Maven
         run: |
           (cd services/troc && ./mvnw -B -q dependency:resolve)
+          (cd services/notifications && ./mvnw -B -q dependency:resolve)
           (cd gateway && ./mvnw -B -q dependency:resolve)
 
       # Image Trivy officielle, téléchargée depuis le registre GitHub (ghcr.io) plutôt que

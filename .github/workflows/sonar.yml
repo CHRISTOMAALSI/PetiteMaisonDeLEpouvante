@@ -35,6 +35,12 @@ jobs:
           name: build-troc
           path: services/troc/target/
 
+      - name: Récupérer le build et la couverture du service notifications
+        uses: actions/download-artifact@v8
+        with:
+          name: build-notifications
+          path: services/notifications/target/
+
       - name: Récupérer le build et la couverture de la gateway
         uses: actions/download-artifact@v8
         with:
@@ -53,6 +59,7 @@ jobs:
       - name: Préparer les librairies Java
         run: |
           (cd services/troc && ./mvnw -B -q dependency:resolve)
+          (cd services/notifications && ./mvnw -B -q dependency:resolve)
           (cd gateway && ./mvnw -B -q dependency:resolve)
           echo "CACHE_MAVEN=$HOME/.m2/repository" >> "$GITHUB_ENV"
 

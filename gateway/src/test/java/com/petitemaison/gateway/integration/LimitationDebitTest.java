@@ -44,6 +44,8 @@ class LimitationDebitTest {
     @DynamicPropertySource
     static void adresseDuFauxService(DynamicPropertyRegistry registry) {
         registry.add("petitemaison.services.troc", () -> FauxService.adresse(FAUX_TROC));
+        // Le même faux service joue aussi le rôle du service notifications
+        registry.add("petitemaison.services.notifications", () -> FauxService.adresse(FAUX_TROC));
     }
 
     @BeforeEach

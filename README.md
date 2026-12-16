@@ -45,17 +45,20 @@ TOKEN=$(curl -s -X POST http://localhost:8280/realms/petitemaison/protocol/openi
 
 Le realm, les bases et les topics ne sont créés qu'au premier démarrage. Pour tout réinitialiser : `docker compose down -v`.
 
-### Service troc et gateway
+### Services troc, notifications et gateway
 
-Prérequis : Java 25. Le socle ci-dessus doit tourner (base `troc`, Keycloak). Les tests utilisent Testcontainers : Docker suffit, le socle n'est pas nécessaire.
+Prérequis : Java 25. Le socle ci-dessus doit tourner (bases `troc` et `notifications`, Kafka, Keycloak). Les tests utilisent Testcontainers : Docker suffit, le socle n'est pas nécessaire.
 
 ```bash
-cd services/troc && ./mvnw verify          # tests + couverture (target/site/jacoco/index.html)
-cd gateway && ./mvnw verify                # depuis la racine du dépôt
+# tests + couverture (target/site/jacoco/index.html), depuis la racine du dépôt
+(cd services/troc && ./mvnw verify)
+(cd services/notifications && ./mvnw verify)
+(cd gateway && ./mvnw verify)
 
-# deux terminaux, depuis la racine du dépôt
-(cd services/troc && ./mvnw spring-boot:run)   # service troc : 8081 (port technique 8091)
-(cd gateway && ./mvnw spring-boot:run)         # gateway : 8080 (port technique 8090)
+# trois terminaux, depuis la racine du dépôt
+(cd services/troc && ./mvnw spring-boot:run)            # troc : 8081 (port technique 8091)
+(cd services/notifications && ./mvnw spring-boot:run)   # notifications : 8082 (port technique 8092)
+(cd gateway && ./mvnw spring-boot:run)                  # gateway : 8080 (port technique 8090)
 ```
 
 Le front et les clients passent **uniquement par la gateway** (`http://localhost:8080/api/...`). Elle vérifie le jeton (signature, dates, émetteur, audience), applique le CORS et limite le débit : 20 requêtes en rafale puis 10 par seconde, par utilisateur connecté ou, à défaut, par adresse IP. Au-delà, elle répond 429 avec l'en-tête `Retry-After`. Les rôles sont vérifiés par le service.
@@ -69,6 +72,8 @@ docker exec petitemaison-kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server kafka:9092 --topic troc.annonces --from-beginning --timeout-ms 5000
 ```
 
+Le service notifications lit ces événements et crée une notification pour chaque membre intéressé par la catégorie, sauf l'auteur. Un événement reçu deux fois ne crée pas de doublon, et un message invalide est journalisé puis ignoré. Les centres d'intérêt et les notifications d'un membre ne sont accessibles qu'avec son propre jeton.
+
 | Méthode et chemin (via la gateway) | Accès | User story |
 | --- | --- | --- |
 | `GET /api/troc/annonces?categorie=&page=&taille=` | Public | US1 |
@@ -76,6 +81,10 @@ docker exec petitemaison-kafka /opt/kafka/bin/kafka-console-consumer.sh \
 | `GET /api/troc/categories` | Public | US1 |
 | `POST /api/troc/annonces` | MEMBRE | US2 |
 | `POST /api/troc/annonces/{id}/retrait` | MODERATEUR | US3 |
+| `GET /api/notifications/centres-interet` | MEMBRE | US4 |
+| `PUT /api/notifications/centres-interet` avec `{"categories": [...]}` | MEMBRE | US4 |
+| `GET /api/notifications/mes-notifications?page=&taille=` | MEMBRE | US5 |
+| `POST /api/notifications/mes-notifications/{id}/lue` | MEMBRE | US5 |
 
 Exemple, avec le jeton obtenu ci-dessus :
 
@@ -104,6 +113,7 @@ Le chef d'orchestre `.github/workflows/pipeline.yml` tourne sur chaque pull requ
 | Workflow | Contrôle |
 | --- | --- |
 | `ci-troc.yml` | Compilation, tests unitaires, d'intégration et d'acceptation (PostgreSQL via Testcontainers), couverture JaCoCo |
+| `ci-notifications.yml` | Compilation, tests unitaires, d'intégration et d'acceptation (PostgreSQL et Kafka via Testcontainers), couverture JaCoCo |
 | `ci-gateway.yml` | Compilation, tests de routage, sécurité, CORS et limitation de débit (avec un faux service), couverture JaCoCo |
 | `securite.yml` | Secrets dans tout l'historique (Gitleaks), dépendances vulnérables (Trivy), analyse statique du code Java et des workflows (CodeQL) |
 | `sonar.yml` | Analyse SonarQube Cloud et Quality Gate, avec le build et la couverture des CI des composants (les tests ne tournent qu'une fois) |

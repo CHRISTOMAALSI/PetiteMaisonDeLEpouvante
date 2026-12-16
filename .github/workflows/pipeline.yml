@@ -5,12 +5,12 @@
 #   - Push sur main (après fusion) : même CI ; l'analyse Sonar sert de référence
 #     au « nouveau code » des pull requests suivantes.
 #
-#   ci-troc ────┐
-#               ├──► sonar        (Sonar reprend le build et la couverture des tests)
-#   ci-gateway ─┘
+#   ci-troc ──────────┐
+#   ci-notifications ─┼──► sonar  (Sonar reprend le build et la couverture des tests)
+#   ci-gateway ───────┘
 #   securite                      (en parallèle : Gitleaks, Trivy, CodeQL)
 #
-# Les étapes suivantes (notifications, front, images, déploiement)
+# Les étapes suivantes (front, images, déploiement)
 # seront ajoutées ici, chacune dans son propre workflow réutilisable.
 # =============================================================================
 name: Pipeline
@@ -37,6 +37,11 @@ jobs:
     name: CI troc
     uses: ./.github/workflows/ci-troc.yml
 
+  # Service notifications : build, tests et couverture
+  ci-notifications:
+    name: CI notifications
+    uses: ./.github/workflows/ci-notifications.yml
+
   # Gateway : build, tests et couverture
   ci-gateway:
     name: CI gateway
@@ -54,7 +59,7 @@ jobs:
   # Après les tests, dont elle réutilise le build et la couverture.
   sonar:
     name: Qualité (Sonar)
-    needs: [ci-troc, ci-gateway]
+    needs: [ci-troc, ci-notifications, ci-gateway]
     uses: ./.github/workflows/sonar.yml
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
