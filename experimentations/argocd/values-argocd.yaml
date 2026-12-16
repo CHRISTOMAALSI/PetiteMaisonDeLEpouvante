@@ -1,0 +1,29 @@
+# =============================================================================
+# Expérimentation en bac à sable : Argo CD sur Minikube (profil sandbox-argocd)
+# Chart argo/argo-cd 10.20.12 (Argo CD v3.6.6)
+#
+#   helm install argocd argo/argo-cd --version 10.20.12 \
+#     -n argocd --create-namespace -f values-argocd.yaml
+#
+# Configuration minimale : uniquement ce dont l'expérimentation a besoin.
+# =============================================================================
+
+# Pas de connexion par un fournisseur d'identité externe (Dex) dans le bac à sable :
+# compte admin local uniquement
+dex:
+  enabled: false
+
+# Notifications Argo CD (Slack, email…) hors du périmètre de l'expérimentation
+notifications:
+  enabled: false
+
+configs:
+  params:
+    # Le TLS sera terminé par l'Ingress dans la plateforme réelle ; dans le bac à
+    # sable, l'interface est ouverte par kubectl port-forward
+    server.insecure: true
+  cm:
+    # Délai entre deux interrogations du dépôt Git (180 s par défaut).
+    # Réduit pour mesurer plus vite ; GitHub ne peut pas joindre Minikube,
+    # donc pas de webhook possible : seule l'interrogation périodique fonctionne.
+    timeout.reconciliation: 60s
