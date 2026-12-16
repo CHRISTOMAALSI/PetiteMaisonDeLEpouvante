@@ -83,11 +83,14 @@ curl -s -X POST http://localhost:8081/troc/annonces \
 
 Circuit : branche de travail → pull request vers `dev` → pull request de `dev` vers `main`.
 
-### Qualité du code
+### Intégration continue
 
-Analyse SonarQube Cloud lancée par la CI (`.github/workflows/sonar.yml`) :
+Le chef d'orchestre `.github/workflows/pipeline.yml` tourne sur chaque pull request vers `dev` ou `main` et sur chaque push sur `main`. Tous les contrôles sont bloquants :
 
-- sur chaque pull request vers `dev` ou `main`, avec la Quality Gate comme contrôle bloquant ;
-- sur chaque push sur `main`, qui sert de référence au « nouveau code ».
+| Workflow | Contrôle |
+| --- | --- |
+| `ci-troc.yml` | Compilation, tests unitaires, d'intégration et d'acceptation (PostgreSQL via Testcontainers), couverture JaCoCo |
+| `securite.yml` | Secrets dans tout l'historique (Gitleaks), dépendances vulnérables (Trivy), analyse statique du code Java et des workflows (CodeQL) |
+| `sonar.yml` | Analyse SonarQube Cloud et Quality Gate, avec le build et la couverture de `ci-troc` (les tests ne tournent qu'une fois) |
 
-Configuration : `sonar-project.properties`. Le jeton d'accès est un secret GitHub (`SONAR_TOKEN`), jamais écrit dans le dépôt.
+L'analyse Sonar du push sur `main` sert de référence au « nouveau code ». Configuration : `sonar-project.properties`. Le jeton d'accès est un secret GitHub (`SONAR_TOKEN`), jamais écrit dans le dépôt. `securite.yml` tourne aussi chaque lundi, car de nouvelles failles sont publiées même quand le code ne change pas.

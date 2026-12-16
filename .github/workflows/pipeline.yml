@@ -2,11 +2,14 @@
 # Chef d'orchestre de la CI/CD : seul workflow déclenché automatiquement.
 #
 #   - Pull request vers dev ou main : toute la CI (bloquante pour la fusion).
-#   - Push sur main (après fusion) : analyse Sonar de référence, qui sert de
-#     base de comparaison au « nouveau code » des pull requests suivantes.
+#   - Push sur main (après fusion) : même CI ; l'analyse Sonar sert de référence
+#     au « nouveau code » des pull requests suivantes.
 #
-# Les étapes (tests, sécurité, images, déploiement) seront ajoutées ici au fur
-# et à mesure, chacune dans son propre workflow réutilisable.
+#   ci-troc ───────► sonar        (Sonar reprend le build et la couverture des tests)
+#   securite                      (en parallèle : Gitleaks, Trivy, CodeQL)
+#
+# Les étapes suivantes (gateway, notifications, front, images, déploiement)
+# seront ajoutées ici, chacune dans son propre workflow réutilisable.
 # =============================================================================
 name: Pipeline
 
@@ -27,9 +30,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Qualité de tout le dépôt (SonarQube Cloud) : Quality Gate bloquante
+  # Service troc : build, tests et couverture
+  ci-troc:
+    name: CI troc
+    uses: ./.github/workflows/ci-troc.yml
+
+  # Secrets, dépendances vulnérables, analyse statique : bloquants
+  securite:
+    name: Sécurité
+    uses: ./.github/workflows/securite.yml
+    permissions:
+      contents: read
+      security-events: write # publier les rapports dans l'onglet Security
+
+  # Qualité de tout le dépôt (SonarQube Cloud) : Quality Gate bloquante.
+  # Après les tests, dont elle réutilise le build et la couverture.
   sonar:
     name: Qualité (Sonar)
+    needs: [ci-troc]
     uses: ./.github/workflows/sonar.yml
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
