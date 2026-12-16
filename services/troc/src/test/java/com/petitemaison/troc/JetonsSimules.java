@@ -9,9 +9,9 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
  * JWT simulés pour les tests MockMvc (la signature Keycloak est vérifiée par le test manuel
  * et par ValidateurJwtTest pour les règles émetteur / audience / dates).
  */
-public final class JetonsDeTest {
+public final class JetonsSimules {
 
-    private JetonsDeTest() {
+    private JetonsSimules() {
     }
 
     public static JwtRequestPostProcessor membre(String pseudo) {

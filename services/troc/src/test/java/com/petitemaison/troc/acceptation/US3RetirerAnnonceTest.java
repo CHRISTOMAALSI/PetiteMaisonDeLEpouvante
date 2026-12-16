@@ -10,8 +10,8 @@ import org.springframework.http.MediaType;
 import java.time.Instant;
 import java.util.UUID;
 
-import static com.petitemaison.troc.JetonsDeTest.membre;
-import static com.petitemaison.troc.JetonsDeTest.moderateur;
+import static com.petitemaison.troc.JetonsSimules.membre;
+import static com.petitemaison.troc.JetonsSimules.moderateur;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;

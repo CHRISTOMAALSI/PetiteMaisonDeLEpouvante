@@ -10,11 +10,12 @@ public class SansCoordonneesValidator implements ConstraintValidator<SansCoordon
     /*
      * Expressions écrites pour un temps d'analyse linéaire (pas de retour en arrière exponentiel
      * ni de groupe répété) : le texte vient des utilisateurs, il ne doit pas pouvoir ralentir le service.
-     *  - (?<!…) : une adresse ne commence qu'en début de mot, donc chaque caractère n'est lu qu'une fois ;
+     *  - email : un seul caractère est exigé avant le « @ » (inutile de lire toute la partie locale,
+     *    qui serait relue à chaque position de départ) ; la partie après le « @ » n'est lue qu'après un « @ » ;
      *  - ++ et *+ (possessifs) : ce qui est consommé n'est jamais rendu.
      */
     private static final Pattern EMAIL = Pattern.compile(
-            "(?<![\\w.+-])[\\w.+-]++\\s*+(?:@|\\(at\\)|\\[at\\])\\s*+[\\w-]++\\.[a-z]{2,}+",
+            "[\\w.+-]\\s*+(?:@|\\(at\\)|\\[at\\])\\s*+[\\w-]++\\.[a-z]{2,}+",
             Pattern.CASE_INSENSITIVE);
     /** Séparateurs retirés avant de chercher un numéro : « 06 12.34-56 78 » devient « 0612345678 ». */
     private static final Pattern SEPARATEURS = Pattern.compile("[\\s.-]++");
