@@ -1,6 +1,15 @@
 # Configuration commune + profil local (service lancé avec ./mvnw spring-boot:run)
 server:
   port: 8081
+  # Le service est joint par la gateway : les liens qu'il renvoie (en-tête Location) doivent
+  # utiliser l'adresse publique (/api/troc/... sur la gateway), transmise par les en-têtes
+  # X-Forwarded-Host, -Proto, -Port et -Prefix, et non son adresse interne.
+  request:
+    header:
+      forwarded:
+        strategy: framework
+        naming: x-forwarded
+        use-prefix: true        # désactivé par défaut : sans lui, « /api » serait perdu
 
 spring:
   application:
