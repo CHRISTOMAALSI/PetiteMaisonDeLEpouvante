@@ -32,15 +32,19 @@ jobs:
           cache: npm # réutilise les paquets téléchargés aux exécutions précédentes
           cache-dependency-path: frontend/package-lock.json
 
-      # npm ci : installe exactement les versions du package-lock.json (échoue s'il n'est pas à jour)
+      # npm ci : installe exactement les versions du package-lock.json (échoue s'il n'est pas à jour).
+      # --ignore-scripts : aucun script d'installation des paquets n'est exécuté (un paquet
+      # compromis ne peut rien lancer sur le runner) ; Angular n'en a pas besoin.
       - name: Installer les dépendances
-        run: npm ci --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
+      # Scripts de package.json : n'utilisent que les outils installés ci-dessus,
+      # jamais un paquet téléchargé à la volée (contrairement à npx)
       - name: Lancer les tests unitaires (avec couverture)
-        run: npx ng test --watch=false --coverage
+        run: npm run test:ci
 
       - name: Compiler pour la production
-        run: npx ng build --configuration production
+        run: npm run build:prod
 
       # Sonar analyse depuis la racine du dépôt : chemins du rapport rendus relatifs à la racine
       - name: Transmettre la couverture à Sonar

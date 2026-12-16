@@ -101,9 +101,9 @@ Prérequis : Node.js 26. Les trois services et la gateway doivent tourner.
 
 ```bash
 cd frontend
-npm ci                                  # installe les versions exactes du package-lock.json
-npx ng serve                            # http://localhost:4200
-npx ng test --watch=false --coverage    # tests unitaires (Vitest) + couverture (coverage/frontend)
+npm ci --ignore-scripts    # versions exactes du package-lock.json, sans scripts d'installation
+npm start                 # http://localhost:4200
+npm run test:ci           # tests unitaires (Vitest) + couverture (coverage/frontend)
 ```
 
 Comptes de démonstration (realm Keycloak) : `lucie` et `victor` (membres), `moderateur` (membre et modérateur). Les adresses de l'API et de Keycloak sont lues au démarrage dans `public/config.json` : la même image servira tous les environnements.

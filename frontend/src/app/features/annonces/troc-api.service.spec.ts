@@ -41,7 +41,7 @@ describe('TrocApiService', () => {
   it('consulte une annonce en protégeant l’identifiant dans l’adresse', () => {
     service.annonce('a/b').subscribe();
 
-    http.expectOne(`${API}/troc/annonces/a%2Fb`);
+    expect(http.expectOne(`${API}/troc/annonces/a%2Fb`).request.method).toBe('GET');
   });
 
   it('publie une annonce', () => {
