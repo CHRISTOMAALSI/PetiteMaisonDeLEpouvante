@@ -60,7 +60,9 @@ jobs:
       # Trivy lit le cache Maven local au lieu d'interroger Maven Central
       # (qui bloque les rafales de requêtes : erreur 429).
       - name: Télécharger les dépendances Java dans le cache Maven
-        run: (cd services/troc && ./mvnw -B -q dependency:resolve)
+        run: |
+          (cd services/troc && ./mvnw -B -q dependency:resolve)
+          (cd gateway && ./mvnw -B -q dependency:resolve)
 
       - name: Mettre en cache la base de vulnérabilités Trivy
         uses: actions/cache@v6

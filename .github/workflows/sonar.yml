@@ -35,8 +35,14 @@ jobs:
           name: build-troc
           path: services/troc/target/
 
-      # Librairies Java (sonar.java.libraries) : lues dans le cache Maven rempli par la CI
-      # du service, sans nouveau téléchargement (Maven Central limite les rafales : erreur 429)
+      - name: Récupérer le build et la couverture de la gateway
+        uses: actions/download-artifact@v8
+        with:
+          name: build-gateway
+          path: gateway/target/
+
+      # Librairies Java (sonar.java.libraries) : lues dans le cache Maven rempli par les CI
+      # des composants, sans nouveau téléchargement (Maven Central limite les rafales : erreur 429)
       - name: Installer Java 25
         uses: actions/setup-java@v6
         with:
@@ -45,9 +51,9 @@ jobs:
           cache: maven
 
       - name: Préparer les librairies Java
-        working-directory: services/troc
         run: |
-          ./mvnw -B -q dependency:resolve
+          (cd services/troc && ./mvnw -B -q dependency:resolve)
+          (cd gateway && ./mvnw -B -q dependency:resolve)
           echo "CACHE_MAVEN=$HOME/.m2/repository" >> "$GITHUB_ENV"
 
       - name: Analyse SonarQube Cloud et Quality Gate

@@ -45,28 +45,33 @@ TOKEN=$(curl -s -X POST http://localhost:8280/realms/petitemaison/protocol/openi
 
 Le realm, les bases et les topics ne sont créés qu'au premier démarrage. Pour tout réinitialiser : `docker compose down -v`.
 
-### Service troc
+### Service troc et gateway
 
 Prérequis : Java 25. Le socle ci-dessus doit tourner (base `troc`, Keycloak). Les tests utilisent Testcontainers : Docker suffit, le socle n'est pas nécessaire.
 
 ```bash
-cd services/troc
-./mvnw verify                     # tests + rapport de couverture (target/site/jacoco/index.html)
-./mvnw spring-boot:run            # API sur http://localhost:8081, santé et métriques sur le port 8091
+cd services/troc && ./mvnw verify          # tests + couverture (target/site/jacoco/index.html)
+cd gateway && ./mvnw verify                # depuis la racine du dépôt
+
+# deux terminaux, depuis la racine du dépôt
+(cd services/troc && ./mvnw spring-boot:run)   # service troc : 8081 (port technique 8091)
+(cd gateway && ./mvnw spring-boot:run)         # gateway : 8080 (port technique 8090)
 ```
 
-| Méthode et chemin | Accès | User story |
+Le front et les clients passent **uniquement par la gateway** (`http://localhost:8080/api/...`). Elle vérifie le jeton (signature, dates, émetteur, audience), applique le CORS et limite le débit : 20 requêtes en rafale puis 10 par seconde, par utilisateur connecté ou, à défaut, par adresse IP. Au-delà, elle répond 429 avec l'en-tête `Retry-After`. Les rôles sont vérifiés par le service.
+
+| Méthode et chemin (via la gateway) | Accès | User story |
 | --- | --- | --- |
-| `GET /troc/annonces?categorie=&page=&taille=` | Public | US1 |
-| `GET /troc/annonces/{id}` | Public | US1 |
-| `GET /troc/categories` | Public | US1 |
-| `POST /troc/annonces` | MEMBRE | US2 |
-| `POST /troc/annonces/{id}/retrait` | MODERATEUR | US3 |
+| `GET /api/troc/annonces?categorie=&page=&taille=` | Public | US1 |
+| `GET /api/troc/annonces/{id}` | Public | US1 |
+| `GET /api/troc/categories` | Public | US1 |
+| `POST /api/troc/annonces` | MEMBRE | US2 |
+| `POST /api/troc/annonces/{id}/retrait` | MODERATEUR | US3 |
 
 Exemple, avec le jeton obtenu ci-dessus :
 
 ```bash
-curl -s -X POST http://localhost:8081/troc/annonces \
+curl -s -X POST http://localhost:8080/api/troc/annonces \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"titre":"Figurine Pinhead","description":"Hellraiser, 18 cm, boîte jamais ouverte",
        "categorie":"FIGURINES","type":"ECHANGE","recherche":"Une figurine Leatherface"}'
@@ -90,7 +95,8 @@ Le chef d'orchestre `.github/workflows/pipeline.yml` tourne sur chaque pull requ
 | Workflow | Contrôle |
 | --- | --- |
 | `ci-troc.yml` | Compilation, tests unitaires, d'intégration et d'acceptation (PostgreSQL via Testcontainers), couverture JaCoCo |
+| `ci-gateway.yml` | Compilation, tests de routage, sécurité, CORS et limitation de débit (avec un faux service), couverture JaCoCo |
 | `securite.yml` | Secrets dans tout l'historique (Gitleaks), dépendances vulnérables (Trivy), analyse statique du code Java et des workflows (CodeQL) |
-| `sonar.yml` | Analyse SonarQube Cloud et Quality Gate, avec le build et la couverture de `ci-troc` (les tests ne tournent qu'une fois) |
+| `sonar.yml` | Analyse SonarQube Cloud et Quality Gate, avec le build et la couverture des CI des composants (les tests ne tournent qu'une fois) |
 
 L'analyse Sonar du push sur `main` sert de référence au « nouveau code ». Configuration : `sonar-project.properties`. Le jeton d'accès est un secret GitHub (`SONAR_TOKEN`), jamais écrit dans le dépôt. `securite.yml` tourne aussi chaque lundi, car de nouvelles failles sont publiées même quand le code ne change pas.

@@ -1,0 +1,122 @@
+package com.petitemaison.gateway.integration;
+
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.reactive.server.WebTestClient;
+
+/**
+ * Routage, sécurité et CORS de la gateway, avec un faux service troc.
+ */
+@SpringBootTest(properties = "petitemaison.limitation.capacite=1000")
+class RoutageSecuriteTest {
+
+    private static final HttpServer FAUX_TROC = FauxService.demarrer();
+
+    @Autowired
+    private ApplicationContext contexte;
+
+    @MockitoBean
+    private ReactiveJwtDecoder decodeur;
+
+    private WebTestClient client;
+
+    @DynamicPropertySource
+    static void adresseDuFauxService(DynamicPropertyRegistry registry) {
+        registry.add("petitemaison.services.troc", () -> FauxService.adresse(FAUX_TROC));
+    }
+
+    @BeforeEach
+    void preparer() {
+        JetonsSimules.configurer(decodeur);
+        client = WebTestClient.bindToApplicationContext(contexte)
+                .configureClient()
+                // URL complète : nécessaire pour que la vérification CORS compare bien les origines
+                .baseUrl("http://localhost:8080")
+                .build();
+    }
+
+    @AfterAll
+    static void arreterFauxService() {
+        FAUX_TROC.stop(0);
+    }
+
+    @Test
+    void lesAnnoncesSontConsultablesSansCompteEtRouteesSansLePrefixeApi() {
+        client.get().uri("/api/troc/annonces?categorie=FIGURINES").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.cheminRecu").isEqualTo("/troc/annonces");
+
+        client.get().uri("/api/troc/categories").exchange().expectStatus().isOk();
+        client.get().uri("/api/troc/annonces/0b5f1c2e-6f5a-4d1e-9a51-1d2b3c4d5e6f").exchange()
+                .expectStatus().isOk();
+    }
+
+    @Test
+    void publierSansJetonEstBloqueParLaGateway() {
+        client.post().uri("/api/troc/annonces").exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void unJetonInvalideEstBloqueParLaGateway() {
+        client.post().uri("/api/troc/annonces")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer jeton-falsifie").exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void avecUnJetonValideLaRequeteEtLeJetonSontTransmisAuService() {
+        // Le service revérifie lui-même le jeton : la gateway doit le lui transmettre intact
+        client.post().uri("/api/troc/annonces/42/retrait")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer jeton-lucie").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.methode").isEqualTo("POST")
+                .jsonPath("$.cheminRecu").isEqualTo("/troc/annonces/42/retrait")
+                .jsonPath("$.authorizationRecu").isEqualTo("Bearer jeton-lucie");
+    }
+
+    @Test
+    void uneRouteHorsApiEstRefuseeMemeAvecUnJeton() {
+        client.get().uri("/admin/secret")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer jeton-lucie").exchange()
+                .expectStatus().isForbidden();
+        client.get().uri("/troc/annonces").exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void corsAutoriseLeFrontAngularSansJeton() {
+        // Requête « preflight » du navigateur : jamais de jeton, ne doit pas être rejetée en 401
+        client.options().uri("/api/troc/annonces")
+                .header(HttpHeaders.ORIGIN, "http://localhost:4200")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "Authorization, Content-Type")
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:4200")
+                .expectHeader().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS);
+    }
+
+    @Test
+    void corsRefuseUnSiteInconnu() {
+        client.options().uri("/api/troc/annonces")
+                .header(HttpHeaders.ORIGIN, "https://site-malveillant.example")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
+                .exchange()
+                .expectStatus().isForbidden()
+                .expectHeader().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN);
+    }
+}
