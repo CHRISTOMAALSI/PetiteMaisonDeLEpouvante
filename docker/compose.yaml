@@ -1,10 +1,18 @@
 # =============================================================================
-# Socle local de La Petite Maison de l'Épouvante : PostgreSQL, Keycloak, Kafka.
+# La Petite Maison de l'Épouvante en local.
 #
 #   cd docker
 #   cp .env.example .env        # puis changer les mots de passe
-#   docker compose up -d
-#   ../scripts/verifier-socle.sh
+#
+#   Socle seul (PostgreSQL, Keycloak, Kafka), pour développer les services sur le poste :
+#     docker compose up -d
+#     ../scripts/verifier-socle.sh
+#
+#   Application complète en conteneurs (socle + services + gateway + front) :
+#     docker compose --profile application up -d --build --wait
+#     ../scripts/test-fumee.sh
+#   Front : http://localhost:4200 · API : http://localhost:8080/api
+#   troc et notifications ne sont pas publiés : on ne les joint que par la gateway.
 #
 # Ports choisis pour cohabiter avec d'autres projets locaux (5432, 8180, 9094).
 # PostgreSQL et Kafka ne sont joignables que depuis ce poste (127.0.0.1).
@@ -119,6 +127,78 @@ services:
       timeout: 5s
       start_period: 30s
       retries: 20
+    networks: [petitemaison]
+
+  # ---------------------------------------------------------------------------
+  # Application (profil « application »). Les adresses de application.yml sont
+  # remplacées par des variables d'environnement Spring : aucun changement de code.
+  # Keycloak : l'émetteur attendu reste l'adresse publique (localhost:8280, celle des
+  # jetons) ; les clés de signature sont lues par le réseau interne (keycloak:8080).
+  # ---------------------------------------------------------------------------
+  troc:
+    profiles: [application]
+    build: ../services/troc
+    image: petitemaison/troc:dev
+    container_name: petitemaison-troc
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/troc
+      TROC_DB_PASSWORD: ${TROC_DB_PASSWORD}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/petitemaison/protocol/openid-connect/certs
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+    networks: [petitemaison]
+
+  notifications:
+    profiles: [application]
+    build: ../services/notifications
+    image: petitemaison/notifications:dev
+    container_name: petitemaison-notifications
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/notifications
+      NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/petitemaison/protocol/openid-connect/certs
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+    networks: [petitemaison]
+
+  gateway:
+    profiles: [application]
+    build: ../gateway
+    image: petitemaison/gateway:dev
+    container_name: petitemaison-gateway
+    environment:
+      PETITEMAISON_SERVICES_TROC: http://troc:8081
+      PETITEMAISON_SERVICES_NOTIFICATIONS: http://notifications:8082
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/petitemaison/protocol/openid-connect/certs
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      troc: { condition: service_healthy }
+      notifications: { condition: service_healthy }
+    networks: [petitemaison]
+
+  frontend:
+    profiles: [application]
+    build: ../frontend
+    image: petitemaison/frontend:dev
+    container_name: petitemaison-frontend
+    # Adresses vues par le navigateur (valeurs par défaut de l'image, rappelées ici)
+    environment:
+      API_URL: http://localhost:8080/api
+      API_ORIGIN: http://localhost:8080
+      OIDC_AUTHORITY: http://localhost:8280/realms/petitemaison
+      AUTH_ORIGIN: http://localhost:8280
+      OIDC_CLIENT_ID: petitemaison-front
+    ports:
+      - "127.0.0.1:4200:8080"
+    depends_on:
+      gateway: { condition: service_healthy }
     networks: [petitemaison]
 
 volumes:
