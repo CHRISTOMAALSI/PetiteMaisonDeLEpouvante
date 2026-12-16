@@ -8,6 +8,43 @@ Projet réalisé dans le cadre de l'évaluation du bloc **« Superviser et assur
 
 Documentation du projet : [docs/README.md](docs/README.md).
 
+## Démarrage local
+
+Prérequis : Docker (avec Docker Compose v2), `curl` et `jq` pour le script de vérification.
+
+```bash
+cd docker
+cp .env.example .env              # puis remplacer TOUS les mots de passe
+docker compose up -d              # PostgreSQL, Keycloak, Kafka
+cd .. && ./scripts/verifier-socle.sh
+```
+
+| Composant | Adresse | Remarque |
+| --- | --- | --- |
+| Console Keycloak | http://localhost:8280 | Identifiants : `KEYCLOAK_ADMIN` / `KEYCLOAK_ADMIN_PASSWORD` du fichier `docker/.env` |
+| PostgreSQL | `localhost:5433` | Joignable uniquement depuis ce poste. Une base et un utilisateur par composant : `keycloak`, `troc`, `notifications` |
+| Kafka | `localhost:9095` | Joignable uniquement depuis ce poste. Topics déclarés dans `docker/kafka/topics.sh` |
+
+Les ports diffèrent des ports habituels (5432, 8180, 9094) pour cohabiter avec d'autres projets.
+
+Comptes de test du realm `petitemaison`, **développement uniquement** :
+
+| Compte | Mot de passe | Rôles |
+| --- | --- | --- |
+| `lucie` | `Lucie#Frisson2026` | MEMBRE |
+| `victor` | `Victor#Frisson2026` | MEMBRE |
+| `moderateur` | `Moderateur#Frisson2026` | MEMBRE, MODERATEUR |
+
+Obtenir un jeton en ligne de commande (client `petitemaison-dev`, réservé au développement) :
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost:8280/realms/petitemaison/protocol/openid-connect/token \
+  -d client_id=petitemaison-dev -d grant_type=password \
+  -d username=lucie --data-urlencode 'password=Lucie#Frisson2026' | jq -r .access_token)
+```
+
+Le realm, les bases et les topics ne sont créés qu'au premier démarrage. Pour tout réinitialiser : `docker compose down -v`.
+
 ## Organisation du dépôt
 
 ### Branches
