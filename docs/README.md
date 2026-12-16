@@ -1,0 +1,23 @@
+# Documentation : La Petite Maison de l'Épouvante
+
+Documentation du processus de développement et de la V1 de la plateforme. Elle suit les trois phases de la mission.
+
+## 1. Structuration du processus de développement
+
+| Document | Contenu |
+| --- | --- |
+| [Indicateurs qualité](1-processus/indicateurs-qualite.md) | Les 4 indicateurs (ISO/IEC 25010), leurs seuils, leurs outils, et comment ils évitent l'accumulation de dette technique |
+| Cycle DevSecOps et CI/CD | *à venir* : mesures de sécurité par étape, schéma du pipeline, tests automatisés |
+| Compétences et formation | *à venir* : cartographie des compétences, recrutements, action de formation |
+
+## 2. Développement et déploiement (POC)
+
+*À venir* : exigences et backlog, architecture technique, expérimentations en bac à sable.
+
+## 3. Plan de remédiation
+
+*À venir* : analyse de sécurité de la V1 et recommandations.
+
+## Décisions techniques
+
+*À venir* : choix techniques justifiés, au format ADR (Architecture Decision Record), dans [decisions/](decisions/).

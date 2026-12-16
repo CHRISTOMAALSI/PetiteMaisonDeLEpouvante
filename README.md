@@ -6,6 +6,8 @@ Plateforme en ligne de La Petite Maison de l'Épouvante : vente de produits dér
 
 Projet réalisé dans le cadre de l'évaluation du bloc **« Superviser et assurer le développement des applications logicielles »** (CESI, MAALSI). Il s'agit d'un prototype (V1), pas de l'ensemble des fonctionnalités.
 
+Documentation du projet : [docs/README.md](docs/README.md).
+
 ## Organisation du dépôt
 
 ### Branches
