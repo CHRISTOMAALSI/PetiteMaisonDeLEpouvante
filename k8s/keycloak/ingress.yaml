@@ -1,5 +1,7 @@
 # Pages de connexion : https://auth.petitemaison.local
-# La console d'administration n'est pas publiée : seuls /realms et /resources le sont.
+# Seuls le realm de l'application et les ressources des pages (styles, scripts) sont publiés.
+# Ni la console d'administration, ni le realm « master » (celui de l'administrateur de
+# Keycloak) ne sont joignables depuis l'extérieur.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -18,7 +20,7 @@ spec:
     - host: auth.petitemaison.local
       http:
         paths:
-          - path: /realms
+          - path: /realms/petitemaison
             pathType: Prefix
             backend:
               service:

@@ -112,6 +112,7 @@ La branche `main` est protégée par un ruleset GitHub : modification uniquement
 | Sécurité (Gitleaks, Trivy, CodeQL) | ✅ En place (`securite.yml`), aussi chaque lundi |
 | Images (build, scan, test de fumée, publication) | ✅ En place (`images.yml`) : images construites, scannées et testées sur chaque pull request, publiées sur ghcr.io après fusion sur `main` |
 | Déploiement GitOps par Argo CD et Image Updater | ✅ En place sur le cluster du projet (`k8s/argocd/`, `scripts/k8s-argocd.sh`) |
+| Supervision (métriques, journaux, alertes) | ✅ En place sur le cluster (`k8s/supervision/`, `scripts/k8s-supervision.sh`) : 12 alertes, tableau de bord Grafana · pas encore de canal de notification des alertes |
 
 ## Les tests automatisés
 
