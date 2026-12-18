@@ -96,6 +96,6 @@ Les indicateurs I1 à I3 sont des **barrières** : ils sont évalués à chaque 
 | I1 | Quality Gate SonarCloud active et bloquante sur `main` |
 | I2 | À brancher avec le premier service (rapports JaCoCo et Vitest transmis à SonarCloud) |
 | I3 | Analyse SonarCloud active ; CodeQL, Trivy et Gitleaks à ajouter au pipeline |
-| I4 | À mettre en place avec le déploiement Kubernetes et la supervision |
+| I4 | Suivi en continu dans Grafana (p95, taux de 5xx) avec les alertes `ReponsesLentes` et `TauxErreursEleve` ; test de charge k6 à venir |
 
 L'outillage de chaque indicateur dans le pipeline est détaillé dans le document [Cycle DevSecOps et CI/CD](devsecops-cicd.md).

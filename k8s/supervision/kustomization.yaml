@@ -1,0 +1,30 @@
+# =============================================================================
+# Supervision de La Petite Maison de l'Épouvante : ce que Prometheus lit, quand alerter,
+# quoi afficher. Déployé par Argo CD (Application « petitemaison-supervision ») depuis
+# main : une alerte modifiée passe par une pull request et la CI, comme le code.
+# Les outils eux-mêmes (Prometheus, Grafana, Loki) : scripts/k8s-supervision.sh.
+# =============================================================================
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: supervision
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: petitemaison
+
+resources:
+  - collecte.yaml
+  - alertes.yaml
+
+# Tableau de bord chargé automatiquement par Grafana (étiquette grafana_dashboard)
+configMapGenerator:
+  - name: tableau-de-bord-petitemaison
+    files:
+      - tableaux-de-bord/vue-ensemble.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: La Petite Maison de l'Épouvante

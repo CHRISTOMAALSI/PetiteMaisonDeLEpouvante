@@ -1,0 +1,150 @@
+# Règles d'alerte, évaluées par Prometheus et envoyées à Alertmanager (visibles aussi dans
+# Grafana). Les requêtes techniques (/actuator : sondes, Prometheus) sont exclues des calculs.
+# Seuils de performance = indicateur I4 (docs/1-processus/indicateurs-qualite.md) :
+# les mêmes que ceux du test de charge.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: petitemaison-alertes
+spec:
+  groups:
+    # -------------------------------------------------------------------------
+    - name: petitemaison.disponibilite
+      rules:
+        - alert: ServiceIndisponible
+          expr: kube_deployment_status_replicas_available{namespace="petitemaison"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.deployment }} : aucun exemplaire disponible"
+            description: "Le composant {{ $labels.deployment }} ne répond plus depuis 1 minute."
+
+        - alert: ServiceDegrade
+          expr: |
+            kube_deployment_status_replicas_available{namespace="petitemaison"}
+              < kube_deployment_spec_replicas{namespace="petitemaison"}
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.deployment }} : exemplaires manquants"
+            description: "{{ $labels.deployment }} tourne avec moins d'exemplaires que prévu depuis 5 minutes."
+
+        - alert: RedemarragesEnBoucle
+          expr: increase(kube_pod_container_status_restarts_total{namespace="petitemaison"}[15m]) > 3
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.pod }} redémarre en boucle"
+            description: "Plus de 3 redémarrages en 15 minutes : voir les journaux du pod dans Grafana (Loki)."
+
+        - alert: MemoireJvmSaturee
+          expr: |
+            sum by (application, pod) (jvm_memory_used_bytes{area="heap"})
+              / sum by (application, pod) (jvm_memory_max_bytes{area="heap"} > 0)
+              > 0.9
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.pod }} : mémoire JVM à {{ $value | humanizePercentage }}"
+            description: "Le tas de la JVM est rempli à plus de 90 % depuis 10 minutes : risque de lenteurs puis d'arrêt."
+
+    # -------------------------------------------------------------------------
+    - name: petitemaison.performances
+      rules:
+        # I4 : moins de 1 % d'erreurs
+        - alert: TauxErreursEleve
+          expr: |
+            sum by (application) (rate(http_server_requests_seconds_count{status=~"5..", application!="", uri!~"/actuator.*"}[5m]))
+              / sum by (application) (rate(http_server_requests_seconds_count{application!="", uri!~"/actuator.*"}[5m]))
+              > 0.01
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.application }} : {{ $value | humanizePercentage }} d'erreurs serveur"
+            description: "Plus de 1 % des requêtes de {{ $labels.application }} finissent en erreur 5xx (seuil de l'indicateur I4)."
+
+        # I4 : 95 % des requêtes en moins de 500 ms
+        - alert: ReponsesLentes
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le, application) (rate(http_server_requests_seconds_bucket{application!="", uri!~"/actuator.*"}[5m])))
+              > 0.5
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.application }} : p95 à {{ $value | humanizeDuration }}"
+            description: "5 % des requêtes de {{ $labels.application }} prennent plus de 500 ms (seuil de l'indicateur I4)."
+
+    # -------------------------------------------------------------------------
+    - name: petitemaison.evenements
+      rules:
+        - alert: OutboxBloquee
+          expr: max(petitemaison_outbox_en_attente) > 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $value }} événement(s) en attente de publication"
+            description: "troc n'arrive plus à publier sur Kafka depuis 2 minutes. Les annonces sont créées, les notifications partiront au retour de Kafka."
+
+        # Retard = fin de partition - position du groupe. kafka_consumergroup_lag n'est pas
+        # utilisé : il vaut -1 pour une partition jamais lue et cacherait un abonné arrêté.
+        - alert: AbonneEnRetard
+          expr: |
+            sum by (consumergroup, topic) (
+              kafka_topic_partition_current_offset
+                - on (topic, partition) group_right
+              clamp_min(kafka_consumergroup_current_offset, 0)
+            ) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.consumergroup }} : {{ $value }} message(s) non traité(s) sur {{ $labels.topic }}"
+            description: "L'abonné {{ $labels.consumergroup }} ne suit plus depuis 5 minutes (arrêté ou en erreur). Il rattrapera son retard au redémarrage."
+
+        - alert: MessagesInvalidesIgnores
+          expr: increase(petitemaison_evenements_ignores_total[10m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $value | humanize }} message(s) invalide(s) ignoré(s) sur {{ $labels.topic }}"
+            description: "Un émetteur publie un format incorrect : les membres concernés ne sont pas notifiés. Voir les journaux de notifications."
+
+    # -------------------------------------------------------------------------
+    - name: petitemaison.securite
+      rules:
+        # Refus de la limitation de débit : abus, robot ou tentative de déni de service
+        - alert: LimitationDebitSollicitee
+          expr: sum(rate(gateway_limitation_refus_total[5m])) * 60 > 30
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $value | humanize }} requêtes refusées par minute (429)"
+            description: "La gateway refuse beaucoup de requêtes depuis 5 minutes : abus, robot ou tentative de déni de service. Voir l'adresse en cause dans les journaux."
+
+        # Échecs de connexion : tentative de force brute sur les comptes. Keycloak 26 compte
+        # un échec comme un événement « login » dont l'étiquette error est remplie
+        # (user_not_found, invalid_user_credentials…)
+        - alert: EchecsConnexionNombreux
+          expr: sum by (realm) (increase(keycloak_user_events_total{event="login", error!="", realm="petitemaison"}[5m])) > 10
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $value | humanize }} échecs de connexion en 5 minutes"
+            description: "Nombre anormal d'échecs de connexion sur le realm {{ $labels.realm }} : tentative possible de force brute."
+
+        - alert: CertificatBientotExpire
+          expr: (certmanager_certificate_expiration_timestamp_seconds - time()) < 7 * 24 * 3600
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Certificat {{ $labels.namespace }}/{{ $labels.name }} : expire dans moins de 7 jours"
+            description: "cert-manager n'a pas renouvelé ce certificat (il le fait normalement 30 jours avant l'échéance)."

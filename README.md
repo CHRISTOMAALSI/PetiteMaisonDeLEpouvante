@@ -136,6 +136,8 @@ Le test de fumée vérifie le front et ses en-têtes de sécurité, l'accès pub
 
 L'application tourne aussi dans un cluster Kubernetes local, en HTTPS : https://petitemaison.local, https://api.petitemaison.local/api, https://auth.petitemaison.local. Installation, secrets et comptes de démonstration : voir [k8s/README.md](k8s/README.md).
 
+La supervision (Prometheus, Grafana, Loki, Alertmanager) y est installée aussi : tableau de bord sur https://grafana.petitemaison.local et alertes sur la disponibilité, les temps de réponse, les événements Kafka et la sécurité. Voir [k8s/README.md](k8s/README.md#supervision--métriques-journaux-alertes).
+
 ## Organisation du dépôt
 
 ### Branches

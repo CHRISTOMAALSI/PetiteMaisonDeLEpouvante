@@ -1,6 +1,8 @@
 package com.petitemaison.notifications.evenement;
 
 import com.petitemaison.notifications.service.NotificationService;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +17,9 @@ import tools.jackson.databind.json.JsonMapper;
  * Message invalide (JSON illisible, catégorie inconnue, champ manquant) : journalisé puis
  * ignoré, il ne bloque pas les suivants (CA5.6). Une erreur technique (base indisponible)
  * remonte au contrôleur d'erreurs de Kafka, qui réessaie (KafkaConfig).
+ *
+ * Les messages ignorés sont comptés (petitemaison_evenements_ignores_total) : une alerte
+ * prévient si un émetteur publie un format incorrect, sans attendre de lire les journaux.
  */
 @Component
 public class EcouteurAnnonces {
@@ -23,10 +28,15 @@ public class EcouteurAnnonces {
 
     private final NotificationService service;
     private final JsonMapper json;
+    private final Counter ignores;
 
-    public EcouteurAnnonces(NotificationService service, JsonMapper json) {
+    public EcouteurAnnonces(NotificationService service, JsonMapper json, MeterRegistry metriques) {
         this.service = service;
         this.json = json;
+        this.ignores = Counter.builder("petitemaison.evenements.ignores")
+                .description("Messages Kafka invalides, journalisés puis ignorés")
+                .tag("topic", AnnoncePubliee.TOPIC)
+                .register(metriques);
     }
 
     @KafkaListener(topics = AnnoncePubliee.TOPIC)
@@ -51,7 +61,8 @@ public class EcouteurAnnonces {
         LOG.info("Annonce {} ({}) : {} notification(s) créée(s)", evenement.annonceId(), evenement.categorie(), crees);
     }
 
-    private static void ignorer(ConsumerRecord<String, String> message, String raison) {
+    private void ignorer(ConsumerRecord<String, String> message, String raison) {
+        ignores.increment();
         LOG.warn("Message ignoré sur {} (partition {}, offset {}) : {}",
                 message.topic(), message.partition(), message.offset(), raison);
     }
