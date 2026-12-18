@@ -1,9 +1,9 @@
 # Qualité du code avec SonarQube Cloud : analyse de TOUT le dépôt (un seul projet),
 # puis attente du verdict de la Quality Gate (le job échoue si elle n'est pas respectée).
-# Configuration : sonar-project.properties (racine). Jeton : secret GitHub SONAR_TOKEN.
 #
-# Les étapes de compilation et de tests (couverture) seront ajoutées avant
-# l'analyse quand le code existera.
+# Ne relance pas les tests : récupère le code compilé et la couverture produits
+# par les CI des composants (appelé après elles par pipeline.yml).
+# Configuration : sonar-project.properties (racine). Jeton : secret GitHub SONAR_TOKEN.
 name: Qualité (Sonar)
 
 on:
@@ -12,7 +12,6 @@ on:
     secrets:
       SONAR_TOKEN:
         required: true
-  workflow_dispatch: # lancement manuel depuis l'onglet Actions
 
 permissions:
   contents: read
@@ -30,6 +29,55 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Récupérer le build et la couverture du service troc
+        uses: actions/download-artifact@v8
+        with:
+          name: build-troc
+          path: services/troc/target/
+
+      - name: Récupérer le build et la couverture du service notifications
+        uses: actions/download-artifact@v8
+        with:
+          name: build-notifications
+          path: services/notifications/target/
+
+      - name: Récupérer le build et la couverture de la gateway
+        uses: actions/download-artifact@v8
+        with:
+          name: build-gateway
+          path: gateway/target/
+
+      - name: Récupérer la couverture du front
+        uses: actions/download-artifact@v8
+        with:
+          name: couverture-frontend
+          path: frontend/coverage/frontend/
+
+      # Librairies Java (sonar.java.libraries) : lues dans le cache Maven rempli par les CI
+      # des composants, sans nouveau téléchargement (Maven Central limite les rafales : erreur 429)
+      - name: Installer Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      # Distribution Maven téléchargée par ./mvnw : gardée en cache entre les exécutions.
+      # Sans cela, chaque job la retélécharge sur Maven Central, qui refuse parfois les
+      # rafales venant des runners partagés (échec du job avant même la compilation).
+      - name: Mettre en cache Maven (distribution du wrapper)
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('**/.mvn/wrapper/maven-wrapper.properties') }}
+
+      - name: Préparer les librairies Java
+        run: |
+          (cd services/troc && ./mvnw -B -q dependency:resolve)
+          (cd services/notifications && ./mvnw -B -q dependency:resolve)
+          (cd gateway && ./mvnw -B -q dependency:resolve)
+          echo "CACHE_MAVEN=$HOME/.m2/repository" >> "$GITHUB_ENV"
+
       - name: Analyse SonarQube Cloud et Quality Gate
         uses: SonarSource/sonarqube-scan-action@v8
         env:
@@ -38,3 +86,4 @@ jobs:
           args: >
             -Dsonar.qualitygate.wait=true
             -Dsonar.qualitygate.timeout=300
+            -Dsonar.java.libraries=${{ env.CACHE_MAVEN }}/**/*.jar

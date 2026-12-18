@@ -1,0 +1,106 @@
+# Images Docker : construction, scan de sécurité, test de fumée de toute l'application,
+# puis publication sur le registre GitHub (ghcr.io) après une fusion sur main.
+#
+# Appelé par pipeline.yml une fois tous les autres contrôles passés (tests, Sonar, sécurité) :
+#   - pull request : images construites, scannées et testées, mais pas publiées ;
+#   - push sur main (après fusion) : mêmes contrôles, puis publication. L'image publiée
+#     correspond exactement au code validé de main ; c'est elle qu'Argo CD déploiera.
+name: Images
+
+on:
+  workflow_call:
+  workflow_dispatch: # lancement manuel depuis l'onglet Actions (jamais de publication)
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    name: Build, scan, test de fumée, publication
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # publier sur ghcr.io (utilisé uniquement au push sur main)
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      # Mots de passe aléatoires, propres à cette exécution et jamais affichés
+      - name: Générer docker/.env
+        run: |
+          gen() { openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 24; }
+          sed -e "s/a-changer-postgres/$(gen)/" -e "s/a-changer-keycloak-db/$(gen)/" \
+              -e "s/a-changer-troc-db/$(gen)/" -e "s/a-changer-notifications-db/$(gen)/" \
+              -e "s/a-changer-keycloak-admin/$(gen)/" \
+              docker/.env.example > docker/.env
+          if grep -q "a-changer" docker/.env; then echo "mot de passe par défaut restant"; exit 1; fi
+
+      # --pull : toujours partir de la dernière version des images de base (correctifs)
+      - name: Construire les images
+        working-directory: docker
+        run: docker compose --profile application build --pull
+
+      - name: Mettre en cache la base de vulnérabilités Trivy
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/trivy
+          key: trivy-db-${{ github.run_id }}
+          restore-keys: trivy-db-
+
+      # Système de l'image (Alpine) et librairies embarquées : bloquant si faille grave
+      # ou critique ayant un correctif
+      - name: Scanner les images
+        run: |
+          echec=0
+          for image in troc notifications gateway frontend; do
+            echo "::group::Scan de petitemaison/${image}:dev"
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+              -v "$HOME/.cache/trivy:/root/.cache/trivy" \
+              ghcr.io/aquasecurity/trivy:0.77.0 image --quiet --scanners vuln \
+              --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+              "petitemaison/${image}:dev" || echec=1
+            echo "::endgroup::"
+          done
+          exit "$echec"
+
+      - name: Démarrer toute l'application
+        working-directory: docker
+        run: docker compose --profile application up -d --wait --wait-timeout 300
+
+      - name: Test de fumée
+        run: ./scripts/test-fumee.sh
+
+      - name: Journaux des conteneurs en cas d'échec
+        if: failure()
+        working-directory: docker
+        run: |
+          docker compose --profile application ps
+          docker compose --profile application logs --tail 80
+
+      - name: Arrêter l'application
+        if: always()
+        working-directory: docker
+        run: docker compose --profile application down -v
+
+      # Uniquement après fusion sur main. Tags : sha-<commit> (savoir exactement quel code
+      # tourne, et ce qu'Argo CD Image Updater suit) et latest.
+      - name: Publier les images sur ghcr.io
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTEUR: ${{ github.actor }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$ACTEUR" --password-stdin
+          proprietaire="${GITHUB_REPOSITORY_OWNER,,}"   # ghcr exige des minuscules
+          for image in troc notifications gateway frontend; do
+            for tag in "sha-${COMMIT::7}" latest; do
+              cible="ghcr.io/${proprietaire}/petitemaison-${image}:${tag}"
+              docker tag "petitemaison/${image}:dev" "$cible"
+              docker push --quiet "$cible"
+              echo "Publiée : $cible"
+            done
+          done
+          docker logout ghcr.io

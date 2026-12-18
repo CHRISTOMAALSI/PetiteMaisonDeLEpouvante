@@ -1,0 +1,15 @@
+# Adresses propres au cluster : remplacent celles de application.yml (variables
+# d'environnement Spring), sans modifier l'image.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: troc-config
+  labels:
+    app.kubernetes.io/name: troc
+data:
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/troc
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: petitemaison-kafka-bootstrap:9092
+  # Émetteur attendu dans les jetons : l'adresse publique de Keycloak
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: https://auth.petitemaison.local/realms/petitemaison
+  # Clés de signature lues en interne, sans passer par l'Ingress
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/petitemaison/protocol/openid-connect/certs

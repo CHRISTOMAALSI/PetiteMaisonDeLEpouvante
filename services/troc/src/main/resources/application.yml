@@ -1,0 +1,90 @@
+# Configuration commune + profil local (service lancé avec ./mvnw spring-boot:run)
+server:
+  port: 8081
+  # Le service est joint par la gateway : les liens qu'il renvoie (en-tête Location) doivent
+  # utiliser l'adresse publique (/api/troc/... sur la gateway), transmise par les en-têtes
+  # X-Forwarded-Host, -Proto, -Port et -Prefix, et non son adresse interne.
+  request:
+    header:
+      forwarded:
+        strategy: framework
+        naming: x-forwarded
+        use-prefix: true        # désactivé par défaut : sans lui, « /api » serait perdu
+
+spring:
+  application:
+    name: troc
+  config:
+    # En local, on réutilise les mots de passe de docker/.env (jamais commité).
+    import: optional:file:../../docker/.env[.properties]
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/troc
+    username: troc
+    password: ${TROC_DB_PASSWORD}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate        # le schéma appartient à Flyway, Hibernate ne fait que vérifier
+
+  flyway:
+    locations: classpath:db/migration
+
+  kafka:
+    # Kafka de docker-compose, publié sur ce PC
+    bootstrap-servers: localhost:9095
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # Message confirmé seulement une fois écrit par le broker ; jamais en double
+      # à cause d'une nouvelle tentative réseau (producteur idempotent)
+      acks: all
+      properties:
+        enable.idempotence: true
+        # Kafka arrêté : abandon rapide, l'outbox réessaiera (sinon blocage d'une minute)
+        max.block.ms: 5000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 8000
+
+  mvc:
+    problemdetails:
+      enabled: true             # erreurs au format standard RFC 9457
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # issuer attendu dans le JWT (adresse publique de Keycloak)
+          issuer-uri: http://localhost:8280/realms/petitemaison
+          # où récupérer les clés publiques pour vérifier la signature
+          jwk-set-uri: http://localhost:8280/realms/petitemaison/protocol/openid-connect/certs
+
+petitemaison:
+  outbox:
+    intervalle-ms: 2000         # publication des événements en attente toutes les 2 s
+  securite:
+    # audience exigée dans le JWT (claim « aud ») : le token doit être destiné à notre API
+    audience: petitemaison-api
+
+management:
+  # Port technique, séparé de l'API (8081) : santé et métriques n'y passent jamais.
+  # Kubernetes (sondes) et Prometheus l'utilisent ; aucun Ingress n'y mène.
+  server:
+    port: 8091
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    # Nom du service ajouté à toutes les métriques, pour les distinguer dans Grafana
+    tags:
+      application: ${spring.application.name}
+    # Histogramme des temps de réponse HTTP : percentiles (p95, p99) calculables dans Prometheus
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  endpoint:
+    health:
+      probes:
+        enabled: true           # /actuator/health/liveness et /readiness (Kubernetes)

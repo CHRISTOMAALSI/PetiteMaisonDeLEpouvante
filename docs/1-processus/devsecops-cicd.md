@@ -108,10 +108,10 @@ La branche `main` est protégée par un ruleset GitHub : modification uniquement
 | --- | --- |
 | Chef d'orchestre `pipeline.yml`, protection de `main` | ✅ En place |
 | Qualité SonarCloud avec Quality Gate bloquante | ✅ En place |
-| Tests par composant | À ajouter avec le premier service |
-| Sécurité (Gitleaks, Trivy, CodeQL) | À ajouter |
-| Images (build, scan, bout en bout, publication) | À ajouter avec le premier service |
-| Déploiement GitOps par Argo CD et Image Updater | ✅ Validé en bac à sable · à mettre en place avec le cluster du projet |
+| Tests par composant | ✅ En place pour les services troc et notifications, la gateway et le front (`ci-troc.yml`, `ci-notifications.yml`, `ci-gateway.yml`, `ci-frontend.yml`), couverture transmise à Sonar · à ajouter pour chaque nouveau composant |
+| Sécurité (Gitleaks, Trivy, CodeQL) | ✅ En place (`securite.yml`), aussi chaque lundi |
+| Images (build, scan, test de fumée, publication) | ✅ En place (`images.yml`) : images construites, scannées et testées sur chaque pull request, publiées sur ghcr.io après fusion sur `main` |
+| Déploiement GitOps par Argo CD et Image Updater | ✅ En place sur le cluster du projet (`k8s/argocd/`, `scripts/k8s-argocd.sh`) |
 
 ## Les tests automatisés
 
