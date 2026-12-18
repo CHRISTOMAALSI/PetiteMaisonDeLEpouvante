@@ -1,0 +1,31 @@
+# Argo CD (chart argo/argo-cd, version fixée dans scripts/k8s-argocd.sh), mêmes réglages
+# que le bac à sable (experimentations/argocd), plus l'interface publiée en HTTPS.
+
+global:
+  domain: argocd.petitemaison.local
+
+# Pas de fournisseur d'identité externe (Dex) dans le prototype : compte admin local
+dex:
+  enabled: false
+
+# Notifications (Slack, email…) hors du périmètre du prototype
+notifications:
+  enabled: false
+
+configs:
+  params:
+    # HTTPS terminé par l'Ingress ; HTTP entre l'Ingress et Argo CD, dans le cluster
+    server.insecure: true
+  cm:
+    # Interrogation du dépôt toutes les 60 s (180 s par défaut) : GitHub ne peut pas
+    # joindre un Minikube local, donc pas de webhook possible
+    timeout.reconciliation: 60s
+
+server:
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    annotations:
+      # Certificat émis par cert-manager (k8s/certificats), comme pour l'application
+      cert-manager.io/cluster-issuer: autorite-petitemaison
+    tls: true # secret argocd-server-tls, créé par cert-manager

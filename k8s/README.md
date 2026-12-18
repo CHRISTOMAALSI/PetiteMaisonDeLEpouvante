@@ -14,7 +14,8 @@ L'application tourne dans un vrai cluster Kubernetes local (Minikube), à partir
 | `troc/`, `notifications/` | Services métier, 2 exemplaires chacun | internes : `troc:8081`, `notifications:8082` (pas d'Ingress) |
 | `gateway/` | Gateway, 2 exemplaires | https://api.petitemaison.local/api (seul `/api` est publié) |
 | `frontend/` | Front Angular (nginx), 2 exemplaires | https://petitemaison.local |
-| `outils/` | Réglages Helm de cert-manager et de Strimzi, installés par `scripts/k8s-outils.sh` | |
+| `outils/` | Réglages Helm de cert-manager, Strimzi et Argo CD | |
+| `argocd/` | Application Argo CD et règle d'Image Updater (hors de `kustomization.yaml` : Argo CD ne se gère pas lui-même) | https://argocd.petitemaison.local |
 
 La version déployée des images est fixée à un seul endroit : la section `images` de [kustomization.yaml](kustomization.yaml). Le tag est `sha-<commit>`, jamais `latest`.
 
@@ -54,7 +55,7 @@ minikube start -p petitemaison-k8s --driver=docker --cpus=6 --memory=12g \
 # 3. Secrets (relançable : un secret existant est conservé)
 ./scripts/k8s-secrets.sh
 
-# 4. Déployer (avant Argo CD, ou pour un essai à la main)
+# 4. Premier déploiement à la main (ensuite, c'est Argo CD qui déploie : étape 7)
 kubectl --context petitemaison-k8s apply -k k8s/
 kubectl --context petitemaison-k8s -n petitemaison get pods -w
 
@@ -67,6 +68,26 @@ echo "$(minikube -p petitemaison-k8s ip) petitemaison.local api.petitemaison.loc
 ```
 
 Puis ouvrir https://petitemaison.local.
+
+## Déploiement continu : Argo CD et Image Updater
+
+Décision : [ADR 001](../docs/decisions/001-deploiement-argocd-image-updater.md). Argo CD aligne le cluster sur le dossier `k8s/` de la branche `main`, toutes les 60 secondes (pas de webhook possible vers un Minikube local). Il annule toute modification faite à la main dans le cluster et supprime ce qui a été retiré de Git. Les secrets, créés hors de Git, ne sont pas concernés.
+
+```bash
+# 7. Argo CD et Image Updater (une seule fois). Le script demande un jeton GitHub
+#    « fine-grained » : ce dépôt seulement, droits Contents et Pull requests
+#    (lecture/écriture), durée courte. Il n'est ni affiché ni enregistré ailleurs.
+./scripts/k8s-argocd.sh
+```
+
+Le circuit d'une mise en production :
+
+1. Une pull request de code est fusionnée dans `main` ; la CI publie les images `sha-<commit>` sur ghcr.io.
+2. Image Updater détecte les nouvelles images (stratégie `newest-build`) et ouvre une pull request qui met à jour leurs tags dans [kustomization.yaml](kustomization.yaml).
+3. Après la CI, un humain fusionne cette pull request : Argo CD déploie la nouvelle version.
+4. Retour arrière : `git revert` de la pull request d'Image Updater.
+
+Les images doivent être **publiques** sur ghcr.io (réglage de chaque paquet, une seule fois). Penser à supprimer les branches `image-updater-…` après fusion (suppression automatique activable dans les réglages du dépôt).
 
 ## Arrêter, reprendre, supprimer
 

@@ -1,0 +1,40 @@
+# Argo CD Image Updater, méthode « git » en mode pull request (ADR 001).
+# Quand la CI publie une nouvelle image sur ghcr.io (après une fusion sur main), Image
+# Updater écrit son tag dans k8s/kustomization.yaml sur une branche image-updater-…, puis
+# ouvre une pull request vers main. Rien n'est déployé avant qu'un humain l'ait fusionnée
+# (après la CI) : Git reste la source de vérité.
+#
+# Choix de la version : les tags sha-<commit> ne se trient pas ; la stratégie
+# « newest-build » retient le tag sha-… dont l'image a été construite le plus récemment,
+# et le tag garde le lien exact avec le commit.
+# Prérequis : secret argocd/git-creds (jeton GitHub à portée minimale), images publiques.
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: petitemaison
+  namespace: argocd
+spec:
+  writeBackConfig:
+    method: git:secret:git-creds
+    gitConfig:
+      branch: main
+      writeBackTarget: kustomization
+      pullRequest:
+        github: {}
+        labels:
+          - image-update
+  applicationRefs:
+    - namePattern: petitemaison
+      commonUpdateSettings:
+        updateStrategy: newest-build
+        allowTags: "regexp:^sha-[0-9a-f]{7}$"
+        platforms: [linux/amd64]
+      images:
+        - alias: troc
+          imageName: ghcr.io/christomaalsi/petitemaison-troc
+        - alias: notifications
+          imageName: ghcr.io/christomaalsi/petitemaison-notifications
+        - alias: gateway
+          imageName: ghcr.io/christomaalsi/petitemaison-gateway
+        - alias: frontend
+          imageName: ghcr.io/christomaalsi/petitemaison-frontend
