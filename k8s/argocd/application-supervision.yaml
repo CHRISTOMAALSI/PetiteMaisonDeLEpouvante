@@ -1,0 +1,27 @@
+# Application Argo CD : déploie la configuration de supervision (k8s/supervision : ce que
+# Prometheus lit, alertes, tableau de bord) depuis la branche main, comme l'application.
+# Installée par scripts/k8s-supervision.sh, une fois Prometheus et Grafana installés.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: petitemaison-supervision
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/CHRISTOMAALSI/PetiteMaisonDeLEpouvante.git
+    targetRevision: main
+    path: k8s/supervision
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: supervision
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

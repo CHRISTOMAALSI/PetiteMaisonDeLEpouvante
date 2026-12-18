@@ -1,0 +1,68 @@
+# Ce que Prometheus lit, toutes les 15 secondes. Des PodMonitors lisent directement le
+# port technique des pods : ce port n'est publié dans aucun Service, ni a fortiori par
+# un Ingress, et reste invisible du reste du cluster.
+
+# Services Spring Boot : /actuator/prometheus sur le port technique (management)
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: petitemaison-services
+spec:
+  namespaceSelector:
+    matchNames: [petitemaison]
+  selector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [troc, notifications, gateway]
+  podMetricsEndpoints:
+    - port: management
+      path: /actuator/prometheus
+      interval: 15s
+---
+# Keycloak : connexions réussies et échouées (port de management, /metrics)
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: petitemaison-keycloak
+spec:
+  namespaceSelector:
+    matchNames: [petitemaison]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: keycloak
+  podMetricsEndpoints:
+    - port: management
+      path: /metrics
+      interval: 15s
+---
+# Kafka (Strimzi, extraMetrics) : position des groupes d'abonnés et fin des partitions
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: petitemaison-kafka
+spec:
+  namespaceSelector:
+    matchNames: [petitemaison]
+  selector:
+    matchLabels:
+      strimzi.io/component-type: extra-metrics
+  podMetricsEndpoints:
+    - port: tcp-prometheus
+      interval: 15s
+---
+# cert-manager : date d'expiration des certificats HTTPS
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: cert-manager
+spec:
+  namespaceSelector:
+    matchNames: [cert-manager]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cert-manager
+      app.kubernetes.io/component: controller
+  podMetricsEndpoints:
+    - port: http-metrics
+      interval: 60s

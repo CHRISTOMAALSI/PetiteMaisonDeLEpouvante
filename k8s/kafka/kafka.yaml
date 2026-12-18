@@ -48,6 +48,19 @@ spec:
       # Les topics sont déclarés en YAML (KafkaTopic) : une faute de frappe dans un nom
       # de topic produit une erreur, pas un topic fantôme
       auto.create.topics.enable: false
+  # Métriques complémentaires (remplace Kafka Exporter depuis Strimzi 1.4) : position de
+  # chaque groupe d'abonnés et fin de chaque partition, pour calculer leur retard
+  # (messages pas encore traités). Lues par Prometheus (k8s/supervision).
+  extraMetrics:
+    groupRegex: ".*"
+    topicRegex: "^[^_].*" # sans les topics internes de Kafka (__consumer_offsets)
+    prometheusEndpoint: {}
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 256Mi
   entityOperator:
     # Crée et met à jour les topics décrits par les ressources KafkaTopic
     topicOperator:

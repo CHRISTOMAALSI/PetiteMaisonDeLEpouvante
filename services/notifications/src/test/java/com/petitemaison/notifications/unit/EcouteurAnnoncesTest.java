@@ -4,6 +4,7 @@ import com.petitemaison.notifications.evenement.AnnoncePubliee;
 import com.petitemaison.notifications.evenement.EcouteurAnnonces;
 import com.petitemaison.notifications.model.Categorie;
 import com.petitemaison.notifications.service.NotificationService;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,7 +28,9 @@ import static org.mockito.Mockito.verify;
 class EcouteurAnnoncesTest {
 
     private final NotificationService service = mock(NotificationService.class);
-    private final EcouteurAnnonces ecouteur = new EcouteurAnnonces(service, JsonMapper.builder().findAndAddModules().build());
+    private final SimpleMeterRegistry metriques = new SimpleMeterRegistry();
+    private final EcouteurAnnonces ecouteur =
+            new EcouteurAnnonces(service, JsonMapper.builder().findAndAddModules().build(), metriques);
 
     @Test
     void unEvenementValideEstTransmisAuService() {
@@ -42,6 +45,7 @@ class EcouteurAnnoncesTest {
         assertThat(evenement.getValue().annonceId()).isEqualTo(annonceId);
         assertThat(evenement.getValue().categorie()).isEqualTo(Categorie.FIGURINES);
         assertThat(evenement.getValue().auteurId()).isEqualTo("id-lucie");
+        assertThat(messagesIgnores()).isZero();
     }
 
     @ParameterizedTest
@@ -58,6 +62,7 @@ class EcouteurAnnoncesTest {
         ecouteur.recevoir(message(contenu));
 
         verify(service, never()).notifier(any());
+        assertThat(messagesIgnores()).isEqualTo(1);
     }
 
     @Test
@@ -74,6 +79,12 @@ class EcouteurAnnoncesTest {
         ecouteur.recevoir(message(null));
 
         verify(service, never()).notifier(any());
+        assertThat(messagesIgnores()).isEqualTo(1);
+    }
+
+    /** Valeur du compteur lu par Prometheus (petitemaison_evenements_ignores_total) */
+    private double messagesIgnores() {
+        return metriques.get("petitemaison.evenements.ignores").tag("topic", AnnoncePubliee.TOPIC).counter().count();
     }
 
     private static ConsumerRecord<String, String> message(String contenu) {
