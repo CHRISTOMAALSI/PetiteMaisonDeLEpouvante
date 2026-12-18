@@ -1,0 +1,24 @@
+# cert-manager (chart jetstack/cert-manager, version fixée dans scripts/k8s-outils.sh) :
+# émet et renouvelle les certificats HTTPS des Ingress.
+crds:
+  enabled: true
+resources:
+  requests:
+    cpu: 20m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+webhook:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 64Mi
+cainjector:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 128Mi

@@ -1,0 +1,27 @@
+# Accès depuis le navigateur : https://api.petitemaison.local/api/...
+# Seul le chemin /api est publié : /actuator (santé, métriques) reste interne au cluster.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gateway
+  labels:
+    app.kubernetes.io/name: gateway
+  annotations:
+    cert-manager.io/cluster-issuer: autorite-petitemaison
+spec:
+  ingressClassName: nginx
+  # HTTPS ; HTTP est redirigé vers HTTPS par l'Ingress NGINX
+  tls:
+    - hosts: [api.petitemaison.local]
+      secretName: gateway-tls
+  rules:
+    - host: api.petitemaison.local
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: gateway
+                port:
+                  name: http

@@ -1,0 +1,15 @@
+# Adresse interne : troc:8081, joignable depuis le cluster uniquement (pas d'Ingress :
+# on passe par la gateway). Le port technique (8091) n'est pas publié dans ce Service.
+apiVersion: v1
+kind: Service
+metadata:
+  name: troc
+  labels:
+    app.kubernetes.io/name: troc
+spec:
+  selector:
+    app.kubernetes.io/name: troc
+  ports:
+    - name: http
+      port: 8081
+      targetPort: http

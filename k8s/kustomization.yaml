@@ -1,0 +1,37 @@
+# =============================================================================
+# Déploiement de La Petite Maison de l'Épouvante sur Kubernetes (Minikube).
+# Synchronisé par Argo CD depuis la branche main ; à la main :  kubectl apply -k k8s/
+# Prérequis (voir k8s/README.md) : outils du cluster (scripts/k8s-outils.sh) et
+# secrets (scripts/k8s-secrets.sh), jamais dans le dépôt.
+# =============================================================================
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: petitemaison
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: petitemaison
+
+resources:
+  - namespace.yaml
+  - certificats
+  - postgres
+  - kafka
+  - keycloak
+  - troc
+  - notifications
+  - gateway
+  - frontend
+
+# Version des images : UN SEUL endroit à modifier pour mettre à jour.
+# Tag = sha-<commit> publié par la CI (jamais « latest » : on sait exactement ce qui tourne).
+images:
+  - name: ghcr.io/christomaalsi/petitemaison-troc
+    newTag: dev
+  - name: ghcr.io/christomaalsi/petitemaison-notifications
+    newTag: dev
+  - name: ghcr.io/christomaalsi/petitemaison-gateway
+    newTag: dev
+  - name: ghcr.io/christomaalsi/petitemaison-frontend
+    newTag: dev

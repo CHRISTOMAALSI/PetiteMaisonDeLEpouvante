@@ -1,0 +1,15 @@
+# Adresse interne : notifications:8082, joignable depuis le cluster uniquement (pas d'Ingress :
+# on passe par la gateway). Le port technique (8092) n'est pas publié dans ce Service.
+apiVersion: v1
+kind: Service
+metadata:
+  name: notifications
+  labels:
+    app.kubernetes.io/name: notifications
+spec:
+  selector:
+    app.kubernetes.io/name: notifications
+  ports:
+    - name: http
+      port: 8082
+      targetPort: http

@@ -1,0 +1,15 @@
+# Autorité de certification du cluster, utilisée par cert-manager pour signer les
+# certificats HTTPS de tous les Ingress (annotation cert-manager.io/cluster-issuer).
+#
+# Prototype : l'autorité est celle de mkcert, déjà reconnue par le navigateur du poste
+# (mkcert -install). Sa clé est copiée dans le secret « autorite-petitemaison » de l'espace
+# de noms cert-manager par scripts/k8s-secrets.sh, jamais dans le dépôt.
+# Production : un ClusterIssuer ACME (Let's Encrypt) remplacerait celui-ci, sans toucher
+# aux Ingress.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: autorite-petitemaison
+spec:
+  ca:
+    secretName: autorite-petitemaison
