@@ -132,6 +132,10 @@ Front : http://localhost:4200 · API : http://localhost:8080/api. Les services t
 
 Le test de fumée vérifie le front et ses en-têtes de sécurité, l'accès public, le refus sans jeton, l'isolement des services, puis un parcours complet : abonnement de victor, publication par lucie, notification de victor via Kafka, refus du retrait par un membre et retrait par le modérateur.
 
+### Kubernetes (Minikube)
+
+L'application tourne aussi dans un cluster Kubernetes local, en HTTPS : https://petitemaison.local, https://api.petitemaison.local/api, https://auth.petitemaison.local. Installation, secrets et comptes de démonstration : voir [k8s/README.md](k8s/README.md).
+
 ## Organisation du dépôt
 
 ### Branches

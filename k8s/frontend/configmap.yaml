@@ -1,0 +1,14 @@
+# Adresses vues par le navigateur : écrites dans config.json et dans la CSP au démarrage
+# de nginx (une seule image pour tous les environnements)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-config
+  labels:
+    app.kubernetes.io/name: frontend
+data:
+  API_URL: https://api.petitemaison.local/api
+  API_ORIGIN: https://api.petitemaison.local
+  OIDC_AUTHORITY: https://auth.petitemaison.local/realms/petitemaison
+  AUTH_ORIGIN: https://auth.petitemaison.local
+  OIDC_CLIENT_ID: petitemaison-front

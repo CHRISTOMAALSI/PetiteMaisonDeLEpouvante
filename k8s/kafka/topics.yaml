@@ -1,0 +1,15 @@
+# Topics Kafka, versionnés ici et créés par le Topic Operator de Strimzi
+# (mêmes réglages que docker/kafka/topics.sh). Nommage : <service émetteur>.<sujet>
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: troc.annonces
+  labels:
+    strimzi.io/cluster: petitemaison
+spec:
+  # Événements AnnoncePubliee. Clé = identifiant de l'annonce.
+  # 3 partitions : jusqu'à 3 exemplaires de notifications consomment en parallèle.
+  partitions: 3
+  replicas: 1
+  config:
+    retention.ms: 604800000 # 7 jours : un service arrêté peut rattraper son retard

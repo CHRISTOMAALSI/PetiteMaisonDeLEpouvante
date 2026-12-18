@@ -1,0 +1,20 @@
+# Réglages propres au cluster : remplacent ceux de application.yml, sans modifier l'image.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-config
+  labels:
+    app.kubernetes.io/name: gateway
+data:
+  PETITEMAISON_SERVICES_TROC: http://troc:8081
+  PETITEMAISON_SERVICES_NOTIFICATIONS: http://notifications:8082
+  # Seul le front publié a le droit d'appeler l'API depuis un navigateur
+  PETITEMAISON_CORS_ORIGINESAUTORISEES: https://petitemaison.local
+  # Un proxy de confiance devant la gateway : l'Ingress NGINX. L'adresse IP du client est
+  # lue dans X-Forwarded-For (sinon tous les visiteurs partageraient le seau de l'Ingress).
+  PETITEMAISON_LIMITATION_PROXYSDECONFIANCE: "1"
+  # En-têtes X-Forwarded-* acceptés seulement s'ils viennent d'un pod du cluster (l'Ingress) :
+  # les services renvoient alors des liens vers l'adresse publique https://api.petitemaison.local
+  SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_TRUSTEDPROXIES: '10\.244\.\d{1,3}\.\d{1,3}'
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: https://auth.petitemaison.local/realms/petitemaison
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/petitemaison/protocol/openid-connect/certs

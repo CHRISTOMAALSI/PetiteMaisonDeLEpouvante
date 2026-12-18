@@ -36,6 +36,6 @@ Décision prise à l'issue de l'[expérimentation en bac à sable](../2-realisat
 
 - **Deux pull requests par mise en production** : celle du code, puis celle de la nouvelle image ouverte par Image Updater. La seconde sert de point de validation du déploiement : on peut fusionner le code sans déployer immédiatement.
 - **Les manifestes Kubernetes vivent dans ce dépôt**, dans un dossier `k8s/` organisé avec Kustomize, puisque Image Updater écrit le tag dans un `kustomization.yaml`.
-- **Les images doivent être étiquetées de façon ordonnable** pour qu'Image Updater identifie la plus récente : à définir avec la publication des images (numéro de version ou date de construction).
+- **Les images doivent être étiquetées de façon ordonnable** pour qu'Image Updater identifie la plus récente. Décidé avec la publication des images (17/12/2026) : tags `sha-<commit>` et stratégie `newest-build`, qui retient l'image construite le plus récemment. Le tag garde le lien exact avec le commit, sans numéro de version à gérer à la main. Les images sont publiques sur ghcr.io (dépôt public, aucun secret dans les images) : ni Kubernetes ni Image Updater n'ont besoin d'identifiant pour le registre.
 - **Le délai de détection dépend de l'interrogation de Git** tant qu'aucun webhook n'est possible (prototype local).
 - **Les branches `image-updater-…` doivent être supprimées après fusion** : activer la suppression automatique des branches fusionnées dans les réglages du dépôt.

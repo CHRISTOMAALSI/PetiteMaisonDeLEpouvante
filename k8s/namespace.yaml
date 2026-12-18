@@ -1,0 +1,10 @@
+# Espace de noms de l'application (les outils ont le leur : cert-manager, strimzi, argocd)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: petitemaison
+  labels:
+    # Pod Security Standards « restricted » : Kubernetes refuse tout pod qui tournerait
+    # en root, avec des capacités Linux ou une élévation de privilèges possible
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
