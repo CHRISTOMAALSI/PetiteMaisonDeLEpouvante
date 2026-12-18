@@ -124,6 +124,18 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "admin-cli",
+      "name": "${client_admin-cli}",
+      "description": "Client créé d'office par Keycloak dans chaque realm. Désactivé ici : il accepterait sinon un mot de passe en direct, sans passer par la page de connexion.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false
     }
   ],
 
