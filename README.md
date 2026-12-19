@@ -138,6 +138,8 @@ L'application tourne aussi dans un cluster Kubernetes local, en HTTPS : https://
 
 La supervision (Prometheus, Grafana, Loki, Alertmanager) y est installée aussi : tableau de bord sur https://grafana.petitemaison.local et alertes sur la disponibilité, les temps de réponse, les événements Kafka et la sécurité. Voir [k8s/README.md](k8s/README.md#supervision--métriques-journaux-alertes).
 
+Un test de charge k6 vérifie l'indicateur I4 sur ce cluster : voir [tests/charge](tests/charge/README.md) et le [rapport](docs/2-realisation/test-de-charge.md).
+
 ## Organisation du dépôt
 
 ### Branches
