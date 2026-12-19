@@ -28,10 +28,10 @@ resources:
 # Tag = sha-<commit> publié par la CI (jamais « latest » : on sait exactement ce qui tourne).
 images:
   - name: ghcr.io/christomaalsi/petitemaison-troc
-    newTag: sha-bf04559
+    newTag: sha-21f47ba
   - name: ghcr.io/christomaalsi/petitemaison-notifications
-    newTag: sha-bf04559
+    newTag: sha-21f47ba
   - name: ghcr.io/christomaalsi/petitemaison-gateway
-    newTag: sha-bf04559
+    newTag: sha-21f47ba
   - name: ghcr.io/christomaalsi/petitemaison-frontend
-    newTag: sha-bf04559
+    newTag: sha-21f47ba
