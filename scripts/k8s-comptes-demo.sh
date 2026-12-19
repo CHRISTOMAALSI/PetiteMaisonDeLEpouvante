@@ -18,9 +18,10 @@ PORT=${PORT_LOCAL:-18280}
 k() { kubectl --context "$CONTEXTE" -n "$NS" "$@"; }
 gen() { openssl rand -base64 18 | tr -dc 'A-Za-z0-9' | head -c 14; }
 
-k port-forward svc/keycloak "$PORT:8080" >/dev/null 2>&1 &
+# kubectl directement (pas la fonction k) : $! doit être le processus kubectl lui-même
+kubectl --context "$CONTEXTE" -n "$NS" port-forward svc/keycloak "$PORT:8080" >/dev/null 2>&1 &
 TUNNEL=$!
-trap 'kill $TUNNEL 2>/dev/null' EXIT
+trap 'kill $TUNNEL 2>/dev/null || true' EXIT
 for _ in $(seq 1 20); do curl -s -o /dev/null "http://localhost:$PORT/realms/master" && break; sleep 0.5; done
 
 KC="http://localhost:$PORT"

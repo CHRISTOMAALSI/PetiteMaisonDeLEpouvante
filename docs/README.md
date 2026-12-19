@@ -17,6 +17,7 @@ Documentation du processus de développement et de la V1 de la plateforme. Elle 
 | [Exigences et backlog](2-realisation/exigences-backlog.md) | Exigences de la plateforme, périmètre du prototype, backlog de l'incrément 1 (troc et notifications) avec ses critères d'acceptation |
 | [Architecture technique](2-realisation/architecture.md) | Schéma du prototype, parcours publication → notification, choix techniques justifiés, sécurité par couche, architecture cible |
 | [Expérimentation en bac à sable : Argo CD](2-realisation/experimentation-argocd.md) | Protocole, environnement, étapes pour reproduire, résultats mesurés, difficultés, limites, conclusion |
+| [Test de charge](2-realisation/test-de-charge.md) | Vérification de l'indicateur I4 avec k6 : protocole, résultats à 50 et 200 membres, point de rupture, ce qu'a vu la supervision, suites |
 
 ## 3. Plan de remédiation
 

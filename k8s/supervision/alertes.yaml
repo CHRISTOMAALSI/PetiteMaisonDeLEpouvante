@@ -83,14 +83,20 @@ spec:
     # -------------------------------------------------------------------------
     - name: petitemaison.evenements
       rules:
+        # Bloquée = des événements attendent ET plus rien n'arrive sur le topic. Le nombre
+        # d'événements en attente seul ne suffit pas : sous forte charge, la file n'est
+        # presque jamais vide alors que tout fonctionne (constaté lors du test de charge).
+        # Si Kafka est arrêté, la position du topic disparaît : l'alerte se déclenche aussi.
         - alert: OutboxBloquee
-          expr: max(petitemaison_outbox_en_attente) > 0
+          expr: |
+            max(petitemaison_outbox_en_attente) > 0
+              unless on() (sum(rate(kafka_topic_partition_current_offset{topic="troc.annonces"}[2m])) > 0)
           for: 2m
           labels:
             severity: critical
           annotations:
-            summary: "{{ $value }} événement(s) en attente de publication"
-            description: "troc n'arrive plus à publier sur Kafka depuis 2 minutes. Les annonces sont créées, les notifications partiront au retour de Kafka."
+            summary: "{{ $value }} événement(s) en attente, plus rien n'est publié sur Kafka"
+            description: "Des événements de troc attendent et aucun n'est arrivé sur troc.annonces depuis 2 minutes : troc n'arrive plus à publier sur Kafka. Les annonces sont créées, les notifications partiront au retour de Kafka."
 
         # Retard = fin de partition - position du groupe. kafka_consumergroup_lag n'est pas
         # utilisé : il vaut -1 pour une partition jamais lue et cacherait un abonné arrêté.
