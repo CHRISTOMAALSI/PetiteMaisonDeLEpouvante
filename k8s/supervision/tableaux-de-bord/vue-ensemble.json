@@ -239,7 +239,8 @@
             },
             "thresholdsStyle": {
               "mode": "line+area"
-            }
+            },
+            "axisSoftMax": 0.02
           },
           "thresholds": {
             "mode": "absolute",
@@ -253,7 +254,8 @@
                 "value": 0.01
               }
             ]
-          }
+          },
+          "min": 0
         },
         "overrides": []
       },

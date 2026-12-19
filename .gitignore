@@ -29,3 +29,6 @@ coverage/
 !.vscode/settings.json
 .DS_Store
 Thumbs.db
+
+# Résultats bruts des tests de charge (le rapport est dans docs/)
+tests/charge/resultats/

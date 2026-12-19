@@ -118,7 +118,7 @@ Le dossier `supervision/` est la partie propre au projet, gérée par Argo CD co
 | MemoireJvmSaturee | Tas JVM à plus de 90 % (10 min) | |
 | TauxErreursEleve | Plus de 1 % de réponses 5xx (seuil I4, 5 min) | |
 | ReponsesLentes | p95 au-dessus de 500 ms (seuil I4, 5 min) | Lenteur pendant la coupure de Kafka |
-| OutboxBloquee | Un événement de troc attend plus de 2 min sa publication sur Kafka | Kafka rendu injoignable pour troc |
+| OutboxBloquee | Des événements de troc attendent et plus rien n'arrive sur Kafka depuis 2 min | Kafka rendu injoignable pour troc |
 | AbonneEnRetard | Un abonné Kafka a des messages non lus depuis 5 min | |
 | MessagesInvalidesIgnores | Un message illisible a été ignoré par notifications | Message invalide envoyé sur `troc.annonces` |
 | LimitationDebitSollicitee | Plus de 30 réponses 429 par minute (5 min) | Rafale de requêtes sur la gateway |
