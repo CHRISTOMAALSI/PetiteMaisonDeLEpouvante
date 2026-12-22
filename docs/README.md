@@ -21,7 +21,9 @@ Documentation du processus de développement et de la V1 de la plateforme. Elle 
 
 ## 3. Plan de remédiation
 
-*À venir* : analyse de sécurité de la V1 et recommandations.
+| Document | Contenu |
+| --- | --- |
+| [Plan de remédiation](3-remediation/plan-de-remediation.md) | Audit de sécurité de la V1 à partir des scans, du test de charge et des métriques : mesures en place, vulnérabilités, préconisations priorisées et justifiées, exemple de remédiation réalisée |
 
 ## Décisions techniques
 
