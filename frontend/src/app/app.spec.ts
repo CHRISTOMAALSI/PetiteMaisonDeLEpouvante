@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { configTest } from '../testing/config-test';
 import { App } from './app';
 import { SessionService } from './core/auth/session.service';
 import { CompteurNotificationsService } from './core/notifications/compteur-notifications.service';
@@ -12,6 +13,7 @@ describe('App', () => {
       imports: [App],
       providers: [
         provideRouter([]),
+        configTest,
         {
           provide: SessionService,
           useValue: { connecte: signal(false), pseudo: signal(''), estModerateur: signal(false) },
