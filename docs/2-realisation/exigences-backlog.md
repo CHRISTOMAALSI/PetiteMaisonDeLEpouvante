@@ -167,6 +167,20 @@ Service : `notifications` · Priorité : indispensable
 | CA5.5 | **Étant donné** un événement `AnnoncePubliee` reçu deux fois, **alors** une seule notification est créée par membre concerné |
 | CA5.6 | **Étant donné** un message Kafka invalide, **alors** il est journalisé puis ignoré, sans bloquer le traitement des messages suivants |
 
+### US11 : gérer mon compte
+
+> **En tant que** membre, **je veux** modifier mon profil, changer mon mot de passe et pouvoir supprimer mon compte, **afin de** garder la maîtrise de mes données (droit à l'effacement du RGPD).
+
+Service : Keycloak (console de compte) · Priorité : importante
+
+| # | Critère d'acceptation |
+| --- | --- |
+| CA11.1 | **Étant donné** un membre connecté, **quand** il clique sur « Mon compte » dans l'en-tête, **alors** il arrive sur la console de compte Keycloak, avec un lien de retour vers la plateforme. Un visiteur ne voit pas ce lien |
+| CA11.2 | **Étant donné** un membre dans sa console de compte, **alors** il peut modifier son profil, changer son mot de passe et voir ses sessions ouvertes |
+| CA11.3 | **Étant donné** un membre qui demande la suppression de son compte, **quand** il s'authentifie à nouveau puis confirme, **alors** son compte est supprimé et il est déconnecté |
+
+Limite connue : la suppression efface le compte dans Keycloak, mais pas encore les données des services. Les centres d'intérêt et les notifications du membre restent en base sans être rattachés à un compte, et ses annonces gardent son pseudo. Il faudra une purge, par exemple en écoutant les événements de suppression de Keycloak.
+
 ### Écrans (front Angular)
 
 | Écran | Accès | User stories |
@@ -174,6 +188,7 @@ Service : `notifications` · Priorité : indispensable
 | Annonces : liste filtrable par catégorie et détail | Tout le monde | US1, et le bouton « Retirer » pour un modérateur (US3) |
 | Publier une annonce | Membre connecté | US2 |
 | Mon espace : mes centres d'intérêt et mes notifications | Membre connecté | US4, US5 |
+| Mon compte : console de compte Keycloak (profil, mot de passe, sessions, suppression) | Membre connecté | US11 |
 
 La connexion passe par Keycloak (OpenID Connect, Authorization Code + PKCE).
 
