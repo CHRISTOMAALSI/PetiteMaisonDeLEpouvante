@@ -1,7 +1,8 @@
 #!/bin/bash
 # =============================================================================
 # Crée les comptes de démonstration dans le Keycloak du cluster : lucie et victor
-# (membres), moderateur (membre et modérateur). Le realm du cluster n'en contient aucun.
+# (membres), moderateur (membre et modérateur), gestionnaire (membre et gestionnaire
+# de la boutique). Le realm du cluster n'en contient aucun.
 #
 # Mots de passe : aléatoires, affichés UNE SEULE FOIS (à noter pour la démonstration),
 # jamais écrits dans le dépôt. Un compte existant est conservé tel quel.
@@ -54,3 +55,4 @@ echo "== Comptes de démonstration (mots de passe affichés une seule fois)"
 creer_compte lucie Lucie "Membre A"
 creer_compte victor Victor "Membre B"
 creer_compte moderateur "Équipe" "Modération" MODERATEUR
+creer_compte gestionnaire "Équipe" "Boutique" GESTIONNAIRE

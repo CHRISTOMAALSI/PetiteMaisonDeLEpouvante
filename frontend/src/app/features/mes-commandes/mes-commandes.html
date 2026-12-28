@@ -1,0 +1,49 @@
+<h1>Mes commandes</h1>
+
+@if (information(); as message) {
+  <p class="message succes" role="status">{{ message }}</p>
+}
+
+<div aria-live="polite">
+  @if (erreur(); as message) {
+    <p class="message erreur" role="alert">{{ message }}</p>
+  } @else if (resultat(); as page) {
+    @if (page.contenu.length === 0) {
+      <p class="vide">Vous n'avez passé aucune commande. <a routerLink="/boutique">Découvrir la boutique</a></p>
+    } @else {
+      <ul class="commandes">
+        @for (c of page.contenu; track c.id) {
+          <li class="commande">
+            <p class="entete-commande">
+              <strong>{{ c.nomProduit ?? (c.statut === 'EN_ATTENTE' ? 'Produit en cours de vérification' : 'Produit non réservé') }}</strong>
+              <span [class]="'statut ' + c.statut.toLowerCase()">{{ statut(c.statut) }}</span>
+            </p>
+            <p class="meta">
+              Commandée le {{ c.dateCreation | date: "d MMMM y 'à' HH:mm" }} · quantité {{ c.quantite }}
+              @if (c.montantCentimes !== null && c.prixUnitaireCentimes !== null) {
+                · {{ c.prixUnitaireCentimes | euros }} l'unité ·
+                total <strong>{{ c.montantCentimes | euros }}</strong>
+              }
+            </p>
+            @if (c.statut === 'REFUSEE') {
+              <p class="refus">Commande refusée : {{ motif(c.motifRefus) }}</p>
+            }
+            <p><a [routerLink]="['/boutique', c.produitId]">Voir le produit</a></p>
+          </li>
+        }
+      </ul>
+
+      @if (page.totalPages > 1) {
+        <nav class="pagination" aria-label="Pages de commandes">
+          <button type="button" class="bouton secondaire" [disabled]="page.page === 0"
+                  (click)="charger(page.page - 1)">Page précédente</button>
+          <span>Page {{ page.page + 1 }} sur {{ page.totalPages }}</span>
+          <button type="button" class="bouton secondaire" [disabled]="page.page + 1 >= page.totalPages"
+                  (click)="charger(page.page + 1)">Page suivante</button>
+        </nav>
+      }
+    }
+  } @else {
+    <p>Chargement de vos commandes…</p>
+  }
+</div>

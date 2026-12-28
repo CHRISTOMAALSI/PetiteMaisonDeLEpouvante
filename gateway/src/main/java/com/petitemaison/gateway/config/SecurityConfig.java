@@ -50,7 +50,11 @@ public class SecurityConfig {
                         // US1 : les annonces sont consultables sans compte
                         .pathMatchers(HttpMethod.GET, "/api/troc/categories", "/api/troc/annonces",
                                 "/api/troc/annonces/*").permitAll()
-                        // Le reste de l'API (publication, modération, notifications) exige un jeton ;
+                        // US6 : la boutique (produits, catégories, photos) est consultable sans compte
+                        .pathMatchers(HttpMethod.GET, "/api/catalogue/categories", "/api/catalogue/produits",
+                                "/api/catalogue/produits/*", "/api/catalogue/images/*").permitAll()
+                        // Le reste de l'API (publication, modération, notifications, commandes, gestion de la
+                        // boutique) exige un jeton ;
                         // les rôles sont vérifiés par chaque service
                         .pathMatchers("/api/**").authenticated()
                         .anyExchange().denyAll())

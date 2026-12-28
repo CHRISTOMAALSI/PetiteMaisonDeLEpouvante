@@ -1,0 +1,116 @@
+<h1>Gestion de la boutique</h1>
+
+@if (!session.estGestionnaire()) {
+  <p class="message erreur" role="alert">Cet espace est réservé aux gestionnaires de la boutique.</p>
+} @else {
+  <section aria-labelledby="titre-creation">
+    <h2 id="titre-creation">Nouveau produit</h2>
+    <form [formGroup]="formulaire" (ngSubmit)="creer()" novalidate class="formulaire">
+      <div aria-live="assertive">
+        @if (erreurCreation(); as message) {
+          <p class="message erreur" role="alert">{{ message }}</p>
+        }
+      </div>
+
+      <div class="champ">
+        <label for="nom">Nom</label>
+        <input id="nom" type="text" formControlName="nom" maxlength="100" aria-describedby="erreur-nom"
+               [attr.aria-invalid]="!!erreur('nom')" />
+        <p id="erreur-nom" class="erreur-champ">{{ erreur('nom') }}</p>
+      </div>
+
+      <div class="champ">
+        <label for="description">Description</label>
+        <textarea id="description" rows="4" formControlName="description" maxlength="2000"
+                  aria-describedby="erreur-description" [attr.aria-invalid]="!!erreur('description')"></textarea>
+        <p id="erreur-description" class="erreur-champ">{{ erreur('description') }}</p>
+      </div>
+
+      <div class="champ">
+        <label for="categorie">Catégorie</label>
+        <select id="categorie" formControlName="categorie" aria-describedby="erreur-categorie"
+                [attr.aria-invalid]="!!erreur('categorie')">
+          <option value="" disabled>Choisir une catégorie</option>
+          @for (c of categories(); track c.code) {
+            <option [value]="c.code">{{ c.libelle }}</option>
+          }
+        </select>
+        <p id="erreur-categorie" class="erreur-champ">{{ erreur('categorie') }}</p>
+      </div>
+
+      <div class="ligne">
+        <div class="champ">
+          <label for="prix">Prix (€)</label>
+          <input id="prix" type="number" step="0.01" min="0.01" max="10000" formControlName="prix"
+                 aria-describedby="erreur-prix" [attr.aria-invalid]="!!erreur('prix')" />
+          <p id="erreur-prix" class="erreur-champ">{{ erreur('prix') }}</p>
+        </div>
+        <div class="champ">
+          <label for="stock">Stock</label>
+          <input id="stock" type="number" step="1" min="0" formControlName="stock"
+                 aria-describedby="erreur-stock" [attr.aria-invalid]="!!erreur('stock')" />
+          <p id="erreur-stock" class="erreur-champ">{{ erreur('stock') }}</p>
+        </div>
+        <div class="champ">
+          <label for="limite">Maximum par client</label>
+          <input id="limite" type="number" step="1" min="1" max="10" formControlName="limiteParClient"
+                 aria-describedby="erreur-limite" [attr.aria-invalid]="!!erreur('limiteParClient')" />
+          <p id="erreur-limite" class="erreur-champ">{{ erreur('limiteParClient') }}</p>
+        </div>
+      </div>
+
+      <label class="choix"><input type="checkbox" formControlName="exclusif" /> Produit exclusif</label>
+
+      <button type="submit" class="bouton" [disabled]="envoiEnCours()">Créer le produit</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="titre-produits">
+    <h2 id="titre-produits">Produits</h2>
+    @if (erreurListe(); as message) {
+      <p class="message erreur" role="alert">{{ message }}</p>
+    } @else if (produits(); as page) {
+      @if (page.contenu.length === 0) {
+        <p class="vide">Aucun produit pour le moment.</p>
+      } @else {
+        <ul class="produits">
+          @for (p of page.contenu; track p.id) {
+            <li class="produit">
+              @if (p.imageId) {
+                <img [src]="api.urlImage(p.imageId)" alt="" class="vignette" width="96" height="72" />
+              } @else {
+                <div class="vignette sans-photo" aria-hidden="true">Pas de photo</div>
+              }
+              <div class="infos">
+                <p><strong>{{ p.nom }}</strong> · {{ libelle(p.categorie) }} · {{ p.prixCentimes | euros }}</p>
+                <div class="actions">
+                  <label [for]="'stock-' + p.id">Stock</label>
+                  <input #champStock [id]="'stock-' + p.id" type="number" min="0" step="1" [value]="p.stock" class="stock" />
+                  <button type="button" class="bouton secondaire" (click)="reglerStock(p, champStock.value)">
+                    Enregistrer le stock
+                  </button>
+                  <label [for]="'photo-' + p.id">{{ p.imageId ? 'Changer la photo' : 'Ajouter une photo' }}</label>
+                  <input #champPhoto [id]="'photo-' + p.id" type="file" accept="image/jpeg,image/png,image/webp"
+                         (change)="envoyerPhoto(p, champPhoto)" />
+                </div>
+                @if (retours()[p.id]; as retour) {
+                  <p [class]="retour.erreur ? 'erreur-champ' : 'succes'" aria-live="polite">{{ retour.texte }}</p>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+
+        @if (page.totalPages > 1) {
+          <nav class="pagination" aria-label="Pages de produits">
+            <button type="button" class="bouton secondaire" [disabled]="page.page === 0"
+                    (click)="charger(page.page - 1)">Page précédente</button>
+            <span>Page {{ page.page + 1 }} sur {{ page.totalPages }}</span>
+            <button type="button" class="bouton secondaire" [disabled]="page.page + 1 >= page.totalPages"
+                    (click)="charger(page.page + 1)">Page suivante</button>
+          </nav>
+        }
+      }
+    }
+  </section>
+}

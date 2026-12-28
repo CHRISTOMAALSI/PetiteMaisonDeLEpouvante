@@ -1,0 +1,69 @@
+section {
+  margin-bottom: 2.5rem;
+}
+
+.ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.produits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.produit {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 0.5rem;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.vignette {
+  flex: none;
+  width: 6rem;
+  height: 4.5rem;
+  object-fit: cover;
+  border-radius: 0.25rem;
+}
+
+.sans-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  color: var(--couleur-aide);
+  background: var(--couleur-fond);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stock {
+  width: 7rem;
+}
+
+.succes {
+  color: var(--couleur-succes);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}

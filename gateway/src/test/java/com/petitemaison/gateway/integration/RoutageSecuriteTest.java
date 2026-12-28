@@ -34,8 +34,10 @@ class RoutageSecuriteTest {
     @DynamicPropertySource
     static void adresseDuFauxService(DynamicPropertyRegistry registry) {
         registry.add("petitemaison.services.troc", () -> FauxService.adresse(FAUX_TROC));
-        // Le même faux service joue aussi le rôle du service notifications
+        // Le même faux service joue aussi le rôle des services notifications, catalogue et commandes
         registry.add("petitemaison.services.notifications", () -> FauxService.adresse(FAUX_TROC));
+        registry.add("petitemaison.services.catalogue", () -> FauxService.adresse(FAUX_TROC));
+        registry.add("petitemaison.services.commandes", () -> FauxService.adresse(FAUX_TROC));
     }
 
     @BeforeEach
@@ -101,6 +103,47 @@ class RoutageSecuriteTest {
                 .expectBody()
                 .jsonPath("$.methode").isEqualTo("PUT")
                 .jsonPath("$.cheminRecu").isEqualTo("/notifications/centres-interet")
+                .jsonPath("$.authorizationRecu").isEqualTo("Bearer jeton-victor");
+    }
+
+    @Test
+    void laBoutiqueEstConsultableSansCompteEtRouteeVersLeCatalogue() {
+        client.get().uri("/api/catalogue/produits?categorie=FIGURINES").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.cheminRecu").isEqualTo("/catalogue/produits");
+
+        client.get().uri("/api/catalogue/categories").exchange().expectStatus().isOk();
+        client.get().uri("/api/catalogue/produits/0b5f1c2e-6f5a-4d1e-9a51-1d2b3c4d5e6f").exchange()
+                .expectStatus().isOk();
+        client.get().uri("/api/catalogue/images/0b5f1c2e-6f5a-4d1e-9a51-1d2b3c4d5e6f").exchange()
+                .expectStatus().isOk();
+    }
+
+    @Test
+    void gererLaBoutiqueExigeUnJeton() {
+        client.post().uri("/api/catalogue/produits").exchange().expectStatus().isUnauthorized();
+        client.put().uri("/api/catalogue/produits/42/stock").exchange().expectStatus().isUnauthorized();
+
+        client.put().uri("/api/catalogue/produits/42/image")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer jeton-lucie").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.cheminRecu").isEqualTo("/catalogue/produits/42/image")
+                .jsonPath("$.authorizationRecu").isEqualTo("Bearer jeton-lucie");
+    }
+
+    @Test
+    void lesCommandesExigentUnJetonEtSontRouteesVersLeService() {
+        client.post().uri("/api/commandes").exchange().expectStatus().isUnauthorized();
+        client.get().uri("/api/commandes/mes-commandes").exchange().expectStatus().isUnauthorized();
+
+        client.post().uri("/api/commandes")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer jeton-victor").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.methode").isEqualTo("POST")
+                .jsonPath("$.cheminRecu").isEqualTo("/commandes")
                 .jsonPath("$.authorizationRecu").isEqualTo("Bearer jeton-victor");
     }
 

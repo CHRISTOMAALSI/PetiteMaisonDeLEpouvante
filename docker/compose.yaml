@@ -12,7 +12,7 @@
 #     docker compose --profile application up -d --build --wait
 #     ../scripts/test-fumee.sh
 #   Front : http://localhost:4200 · API : http://localhost:8080/api
-#   troc et notifications ne sont pas publiés : on ne les joint que par la gateway.
+#   Les services métier ne sont pas publiés : on ne les joint que par la gateway.
 #
 # Ports choisis pour cohabiter avec d'autres projets locaux (5432, 8180, 9094).
 # PostgreSQL et Kafka ne sont joignables que depuis ce poste (127.0.0.1).
@@ -34,6 +34,8 @@ services:
       KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?à définir dans docker/.env}
       TROC_DB_PASSWORD: ${TROC_DB_PASSWORD:?à définir dans docker/.env}
       NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?à définir dans docker/.env}
+      CATALOGUE_DB_PASSWORD: ${CATALOGUE_DB_PASSWORD:?à définir dans docker/.env}
+      COMMANDES_DB_PASSWORD: ${COMMANDES_DB_PASSWORD:?à définir dans docker/.env}
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./postgres:/docker-entrypoint-initdb.d:ro
@@ -167,6 +169,38 @@ services:
       keycloak: { condition: service_healthy }
     networks: [petitemaison]
 
+  catalogue:
+    profiles: [application]
+    build: ../services/catalogue
+    image: petitemaison/catalogue:dev
+    container_name: petitemaison-catalogue
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/catalogue
+      CATALOGUE_DB_PASSWORD: ${CATALOGUE_DB_PASSWORD}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/petitemaison/protocol/openid-connect/certs
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+    networks: [petitemaison]
+
+  commandes:
+    profiles: [application]
+    build: ../services/commandes
+    image: petitemaison/commandes:dev
+    container_name: petitemaison-commandes
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/commandes
+      COMMANDES_DB_PASSWORD: ${COMMANDES_DB_PASSWORD}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/petitemaison/protocol/openid-connect/certs
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+    networks: [petitemaison]
+
   gateway:
     profiles: [application]
     build: ../gateway
@@ -175,12 +209,16 @@ services:
     environment:
       PETITEMAISON_SERVICES_TROC: http://troc:8081
       PETITEMAISON_SERVICES_NOTIFICATIONS: http://notifications:8082
+      PETITEMAISON_SERVICES_CATALOGUE: http://catalogue:8083
+      PETITEMAISON_SERVICES_COMMANDES: http://commandes:8084
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/petitemaison/protocol/openid-connect/certs
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
       troc: { condition: service_healthy }
       notifications: { condition: service_healthy }
+      catalogue: { condition: service_healthy }
+      commandes: { condition: service_healthy }
     networks: [petitemaison]
 
   frontend:

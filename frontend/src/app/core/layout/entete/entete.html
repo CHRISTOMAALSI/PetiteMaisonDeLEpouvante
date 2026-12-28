@@ -9,6 +9,9 @@
       <li>
         <a routerLink="/annonces" routerLinkActive="actif" ariaCurrentWhenActive="page">Annonces</a>
       </li>
+      <li>
+        <a routerLink="/boutique" routerLinkActive="actif" ariaCurrentWhenActive="page">Boutique</a>
+      </li>
       @if (session.connecte()) {
         <li>
           <a routerLink="/publier" routerLinkActive="actif" ariaCurrentWhenActive="page">Publier</a>
@@ -26,6 +29,14 @@
             }
           </a>
         </li>
+        <li>
+          <a routerLink="/mes-commandes" routerLinkActive="actif" ariaCurrentWhenActive="page">Mes commandes</a>
+        </li>
+        @if (session.estGestionnaire()) {
+          <li>
+            <a routerLink="/gestion-boutique" routerLinkActive="actif" ariaCurrentWhenActive="page">Gestion</a>
+          </li>
+        }
       }
     </ul>
   </nav>

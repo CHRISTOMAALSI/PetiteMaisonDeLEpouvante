@@ -27,5 +27,30 @@ export const routes: Routes = [
     canActivate: [autoLoginPartialRoutesGuard],
     loadComponent: () => import('./features/mon-espace/mon-espace').then((m) => m.MonEspace),
   },
+  {
+    path: 'boutique',
+    title: "Boutique | La Petite Maison de l'Épouvante",
+    // Public : consultable sans compte (US6)
+    loadComponent: () => import('./features/boutique/liste/boutique').then((m) => m.Boutique),
+  },
+  {
+    path: 'boutique/:id',
+    title: "Produit | La Petite Maison de l'Épouvante",
+    // Public ; commander demande d'être connecté (US8)
+    loadComponent: () => import('./features/boutique/detail/produit-detail').then((m) => m.ProduitDetail),
+  },
+  {
+    path: 'mes-commandes',
+    title: "Mes commandes | La Petite Maison de l'Épouvante",
+    canActivate: [autoLoginPartialRoutesGuard],
+    loadComponent: () => import('./features/mes-commandes/mes-commandes').then((m) => m.MesCommandes),
+  },
+  {
+    path: 'gestion-boutique',
+    title: "Gestion de la boutique | La Petite Maison de l'Épouvante",
+    // Connexion exigée ; le rôle GESTIONNAIRE est vérifié par le service catalogue (US7)
+    canActivate: [autoLoginPartialRoutesGuard],
+    loadComponent: () => import('./features/gestion-boutique/gestion-boutique').then((m) => m.GestionBoutique),
+  },
   { path: '**', redirectTo: 'annonces' },
 ];

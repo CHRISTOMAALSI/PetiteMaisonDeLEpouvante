@@ -1,0 +1,52 @@
+<p><a routerLink="/boutique">← Toute la boutique</a></p>
+
+@if (erreur(); as message) {
+  <h1>Produit indisponible</h1>
+  <p class="message erreur" role="alert">{{ message }}</p>
+} @else if (produit(); as p) {
+  <article class="produit">
+    @if (p.imageId) {
+      <img [src]="api.urlImage(p.imageId)" [alt]="'Photo : ' + p.nom" class="photo" width="640" height="480" />
+    }
+    <div>
+      <h1>{{ p.nom }}</h1>
+      <p class="etiquettes">
+        <span class="etiquette">{{ libelle(p.categorie) }}</span>
+        @if (p.exclusif) {
+          <span class="etiquette type">Exclusif</span>
+        }
+      </p>
+      <p class="prix">{{ p.prixCentimes | euros }}</p>
+      <p class="meta">
+        {{ p.stock > 0 ? p.stock + ' en stock' : 'Rupture de stock' }} ·
+        {{ p.limiteParClient }} au maximum par client
+      </p>
+
+      <h2>Description</h2>
+      <p class="description">{{ p.description }}</p>
+
+      <section class="commande" aria-labelledby="titre-commande">
+        <h2 id="titre-commande">Commander</h2>
+        @if (p.stock === 0) {
+          <p>Ce produit est en rupture de stock.</p>
+        } @else if (!session.connecte()) {
+          <p>Connectez-vous pour commander ce produit.</p>
+          <button type="button" class="bouton" (click)="session.seConnecter()">Se connecter</button>
+        } @else {
+          <form [formGroup]="formulaireCommande" (ngSubmit)="commander()" novalidate>
+            <label for="quantite">Quantité</label>
+            <select id="quantite" formControlName="quantite" aria-describedby="erreur-commande">
+              @for (q of quantites(); track q) {
+                <option [ngValue]="q">{{ q }}</option>
+              }
+            </select>
+            <p id="erreur-commande" class="erreur-champ" aria-live="polite">{{ erreurCommande() }}</p>
+            <button type="submit" class="bouton" [disabled]="envoiEnCours()">Commander</button>
+          </form>
+        }
+      </section>
+    </div>
+  </article>
+} @else {
+  <p aria-live="polite">Chargement du produit…</p>
+}
