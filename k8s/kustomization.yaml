@@ -37,3 +37,7 @@ images:
     newTag: sha-f74af0c
   - name: ghcr.io/christomaalsi/petitemaison-frontend
     newTag: sha-f74af0c
+  - name: ghcr.io/christomaalsi/petitemaison-catalogue
+    newTag: sha-f74af0c
+  - name: ghcr.io/christomaalsi/petitemaison-commandes
+    newTag: sha-f74af0c
