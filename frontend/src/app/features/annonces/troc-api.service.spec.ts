@@ -60,4 +60,18 @@ describe('TrocApiService', () => {
     expect(requete.request.method).toBe('POST');
     expect(requete.request.body).toEqual({ motif: 'Contenu interdit' });
   });
+
+  it('liste les annonces du membre connecté', () => {
+    service.mesAnnonces(1).subscribe();
+    const requete = http.expectOne(`${API}/troc/mes-annonces?page=1`);
+
+    expect(requete.request.method).toBe('GET');
+  });
+
+  it('clôture une annonce', () => {
+    service.cloturer('42').subscribe();
+    const requete = http.expectOne(`${API}/troc/annonces/42/cloture`);
+
+    expect(requete.request.method).toBe('POST');
+  });
 });

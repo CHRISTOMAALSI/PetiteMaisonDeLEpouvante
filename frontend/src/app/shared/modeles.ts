@@ -18,6 +18,21 @@ export interface Annonce {
   datePublication: string;
 }
 
+export type StatutAnnonce = 'PUBLIEE' | 'CLOTUREE' | 'RETIREE';
+
+/** Annonce vue par son auteur (US12) : statut, et motif si la modération l'a retirée */
+export interface MonAnnonce {
+  id: string;
+  titre: string;
+  categorie: string;
+  type: TypeAnnonce;
+  statut: StatutAnnonce;
+  datePublication: string;
+  dateCloture: string | null;
+  dateRetrait: string | null;
+  motifRetrait: string | null;
+}
+
 export interface NouvelleAnnonce {
   titre: string;
   description: string;
