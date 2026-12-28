@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { APP_CONFIG } from '../../core/config/app-config';
-import { Annonce, Categorie, NouvelleAnnonce, Page } from '../../shared/modeles';
+import { Annonce, Categorie, MonAnnonce, NouvelleAnnonce, Page } from '../../shared/modeles';
 
 /** Appels au service troc, via la gateway. Le jeton est ajouté par l'intercepteur. */
 @Injectable({ providedIn: 'root' })
@@ -29,6 +29,14 @@ export class TrocApiService {
 
   publier(annonce: NouvelleAnnonce): Observable<Annonce> {
     return this.http.post<Annonce>(`${this.url}/annonces`, annonce);
+  }
+
+  mesAnnonces(page: number): Observable<Page<MonAnnonce>> {
+    return this.http.get<Page<MonAnnonce>>(`${this.url}/mes-annonces`, { params: new HttpParams().set('page', page) });
+  }
+
+  cloturer(id: string): Observable<void> {
+    return this.http.post<void>(`${this.url}/annonces/${encodeURIComponent(id)}/cloture`, null);
   }
 
   retirer(id: string, motif: string): Observable<void> {

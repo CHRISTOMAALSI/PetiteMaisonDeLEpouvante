@@ -17,7 +17,8 @@ section {
   color: var(--couleur-aide);
 }
 
-.notifications {
+.notifications,
+.mes-annonces {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -50,4 +51,30 @@ section {
   justify-content: center;
   gap: 1rem;
   margin-top: 1.5rem;
+}
+
+.statut {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.statut-publiee {
+  color: var(--couleur-primaire);
+}
+
+.statut-cloturee,
+.statut-retiree {
+  color: var(--couleur-aide);
+}
+
+.confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
