@@ -38,6 +38,7 @@
           <span class="role">modérateur</span>
         }
       </span>
+      <a class="lien-compte" [href]="lienCompte">Mon compte</a>
       <button type="button" class="bouton secondaire" (click)="session.seDeconnecter()">Se déconnecter</button>
     } @else {
       <button type="button" class="bouton" (click)="session.seConnecter()">Se connecter</button>

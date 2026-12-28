@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { configTest } from '../../../../testing/config-test';
 import { SessionService } from '../../auth/session.service';
 import { CompteurNotificationsService } from '../../notifications/compteur-notifications.service';
 import { Entete } from './entete';
@@ -25,6 +26,7 @@ describe('Entete', () => {
       imports: [Entete],
       providers: [
         provideRouter([]),
+        configTest,
         { provide: SessionService, useValue: session },
         { provide: CompteurNotificationsService, useValue: compteur },
       ],
@@ -57,6 +59,18 @@ describe('Entete', () => {
     expect(page.textContent).not.toContain('modérateur');
     page.querySelector('button')?.click();
     expect(session.seDeconnecter).toHaveBeenCalled();
+  });
+
+  it('propose un lien vers la console de compte Keycloak à un membre connecté', async () => {
+    session.connecte.set(true);
+    const lien = (await afficher()).querySelector<HTMLAnchorElement>('a.lien-compte');
+
+    expect(lien?.textContent).toContain('Mon compte');
+    expect(lien?.getAttribute('href')).toMatch(/^http:\/\/idp\/account\?referrer=front&referrer_uri=/);
+  });
+
+  it('ne propose pas le lien Mon compte à un visiteur', async () => {
+    expect((await afficher()).querySelector('a.lien-compte')).toBeNull();
   });
 
   it('signale le rôle de modérateur', async () => {
