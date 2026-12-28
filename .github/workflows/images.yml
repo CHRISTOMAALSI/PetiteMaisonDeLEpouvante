@@ -31,10 +31,14 @@ jobs:
       - name: Générer docker/.env
         run: |
           gen() { openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 24; }
-          sed -e "s/a-changer-postgres/$(gen)/" -e "s/a-changer-keycloak-db/$(gen)/" \
-              -e "s/a-changer-troc-db/$(gen)/" -e "s/a-changer-notifications-db/$(gen)/" \
-              -e "s/a-changer-keycloak-admin/$(gen)/" \
-              docker/.env.example > docker/.env
+          # Chaque valeur « a-changer-… » reçoit son propre mot de passe : un nouveau
+          # composant ajouté à .env.example est pris en compte sans modifier ce workflow
+          while IFS= read -r ligne || [ -n "$ligne" ]; do
+            case "$ligne" in
+              *=a-changer-*) printf '%s=%s\n' "${ligne%%=*}" "$(gen)" ;;
+              *) printf '%s\n' "$ligne" ;;
+            esac
+          done < docker/.env.example > docker/.env
           if grep -q "a-changer" docker/.env; then echo "mot de passe par défaut restant"; exit 1; fi
 
       # --pull : toujours partir de la dernière version des images de base (correctifs)
@@ -54,7 +58,7 @@ jobs:
       - name: Scanner les images
         run: |
           echec=0
-          for image in troc notifications gateway frontend; do
+          for image in troc notifications catalogue commandes gateway frontend; do
             echo "::group::Scan de petitemaison/${image}:dev"
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
               -v "$HOME/.cache/trivy:/root/.cache/trivy" \

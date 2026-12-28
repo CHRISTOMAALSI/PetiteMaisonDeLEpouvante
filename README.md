@@ -22,7 +22,7 @@ cd .. && ./scripts/verifier-socle.sh
 | Composant | Adresse | Remarque |
 | --- | --- | --- |
 | Console Keycloak | http://localhost:8280 | Identifiants : `KEYCLOAK_ADMIN` / `KEYCLOAK_ADMIN_PASSWORD` du fichier `docker/.env` |
-| PostgreSQL | `localhost:5433` | Joignable uniquement depuis ce poste. Une base et un utilisateur par composant : `keycloak`, `troc`, `notifications` |
+| PostgreSQL | `localhost:5433` | Joignable uniquement depuis ce poste. Une base et un utilisateur par composant : `keycloak`, `troc`, `notifications`, `catalogue`, `commandes` |
 | Kafka | `localhost:9095` | Joignable uniquement depuis ce poste. Topics déclarés dans `docker/kafka/topics.sh` |
 
 Les ports diffèrent des ports habituels (5432, 8180, 9094) pour cohabiter avec d'autres projets.
@@ -34,6 +34,7 @@ Comptes de test du realm `petitemaison`, **développement uniquement** :
 | `lucie` | `Lucie#Frisson2026` | MEMBRE |
 | `victor` | `Victor#Frisson2026` | MEMBRE |
 | `moderateur` | `Moderateur#Frisson2026` | MEMBRE, MODERATEUR |
+| `gestionnaire` | `Gestionnaire#Frisson2026` | MEMBRE, GESTIONNAIRE |
 
 Obtenir un jeton en ligne de commande (client `petitemaison-dev`, réservé au développement) :
 
@@ -43,21 +44,25 @@ TOKEN=$(curl -s -X POST http://localhost:8280/realms/petitemaison/protocol/openi
   -d username=lucie --data-urlencode 'password=Lucie#Frisson2026' | jq -r .access_token)
 ```
 
-Le realm, les bases et les topics ne sont créés qu'au premier démarrage. Pour tout réinitialiser : `docker compose down -v`.
+Le realm, les bases et les topics ne sont créés qu'au premier démarrage. Pour tout réinitialiser : `docker compose down -v`. Sur un socle créé avant l'incrément 2, il faut ajouter `CATALOGUE_DB_PASSWORD` et `COMMANDES_DB_PASSWORD` à `docker/.env`, puis réinitialiser (ou créer à la main les bases `catalogue` et `commandes`, les topics `commandes.commandes` et `catalogue.stock`, le rôle `GESTIONNAIRE` et le compte `gestionnaire`).
 
-### Services troc, notifications et gateway
+### Services métier et gateway
 
-Prérequis : Java 25. Le socle ci-dessus doit tourner (bases `troc` et `notifications`, Kafka, Keycloak). Les tests utilisent Testcontainers : Docker suffit, le socle n'est pas nécessaire.
+Prérequis : Java 25. Le socle ci-dessus doit tourner (bases des services, Kafka, Keycloak). Les tests utilisent Testcontainers : Docker suffit, le socle n'est pas nécessaire.
 
 ```bash
 # tests + couverture (target/site/jacoco/index.html), depuis la racine du dépôt
 (cd services/troc && ./mvnw verify)
 (cd services/notifications && ./mvnw verify)
+(cd services/catalogue && ./mvnw verify)
+(cd services/commandes && ./mvnw verify)
 (cd gateway && ./mvnw verify)
 
-# trois terminaux, depuis la racine du dépôt
+# un terminal par composant, depuis la racine du dépôt
 (cd services/troc && ./mvnw spring-boot:run)            # troc : 8081 (port technique 8091)
 (cd services/notifications && ./mvnw spring-boot:run)   # notifications : 8082 (port technique 8092)
+(cd services/catalogue && ./mvnw spring-boot:run)       # catalogue : 8083 (port technique 8093)
+(cd services/commandes && ./mvnw spring-boot:run)       # commandes : 8084 (port technique 8094)
 (cd gateway && ./mvnw spring-boot:run)                  # gateway : 8080 (port technique 8090)
 ```
 
@@ -85,6 +90,16 @@ Le service notifications lit ces événements et crée une notification pour cha
 | `PUT /api/notifications/centres-interet` avec `{"categories": [...]}` | MEMBRE | US4 |
 | `GET /api/notifications/mes-notifications?page=&taille=` | MEMBRE | US5 |
 | `POST /api/notifications/mes-notifications/{id}/lue` | MEMBRE | US5 |
+| `GET /api/catalogue/produits?categorie=&page=&taille=` | Public | US6 |
+| `GET /api/catalogue/produits/{id}` | Public | US6 |
+| `GET /api/catalogue/categories` | Public | US6 |
+| `GET /api/catalogue/images/{imageId}` | Public | US6 |
+| `POST /api/catalogue/produits` | GESTIONNAIRE | US7 |
+| `PUT /api/catalogue/produits/{id}/stock` avec `{"stock": 12}` | GESTIONNAIRE | US7 |
+| `PUT /api/catalogue/produits/{id}/image` (multipart, champ `image`) | GESTIONNAIRE | US7 |
+| `POST /api/commandes` avec `{"produitId": "...", "quantite": 1}` (réponse 202) | MEMBRE | US8 |
+| `GET /api/commandes/mes-commandes?page=&taille=` | MEMBRE | US10 |
+| `GET /api/commandes/{id}` | MEMBRE | US10 |
 
 Exemple, avec le jeton obtenu ci-dessus :
 
@@ -106,7 +121,7 @@ npm start                 # http://localhost:4200
 npm run test:ci           # tests unitaires (Vitest) + couverture (coverage/frontend)
 ```
 
-Comptes de démonstration (realm Keycloak) : `lucie` et `victor` (membres), `moderateur` (membre et modérateur). Les adresses de l'API et de Keycloak sont lues au démarrage dans `public/config.json` : la même image servira tous les environnements.
+Comptes de démonstration (realm Keycloak) : `lucie` et `victor` (membres), `moderateur` (membre et modérateur), `gestionnaire` (membre et gestionnaire de la boutique). Les adresses de l'API et de Keycloak sont lues au démarrage dans `public/config.json` : la même image servira tous les environnements.
 
 | Écran | Accès | User story |
 | --- | --- | --- |
@@ -114,6 +129,10 @@ Comptes de démonstration (realm Keycloak) : `lucie` et `victor` (membres), `mod
 | Publier : formulaire, avec les refus du serveur affichés sous chaque champ | Membre connecté | US2 |
 | Détail d'une annonce : bloc « Modération » pour retirer l'annonce avec un motif | Modérateur | US3 |
 | Mon espace : centres d'intérêt, notifications (lien vers l'annonce, marquer comme lue) | Membre connecté | US4, US5 |
+| Boutique : produits avec photo et prix, filtrables par catégorie, puis détail | Public | US6 |
+| Détail d'un produit : choix de la quantité et bouton « Commander » | Membre connecté | US8 |
+| Mes commandes : statut, montant et motif de refus, mis à jour automatiquement tant qu'une commande est en attente | Membre connecté | US10 |
+| Gestion de la boutique : créer un produit, envoyer sa photo, régler son stock | Gestionnaire | US7 |
 
 La connexion passe par Keycloak (OpenID Connect, Authorization Code + PKCE). Le jeton est renouvelé automatiquement et n'est ajouté qu'aux appels vers l'API. L'en-tête affiche le nombre de notifications non lues, rafraîchi toutes les 30 secondes. Les rôles ne servent qu'à l'affichage : chaque droit est vérifié par le serveur.
 
@@ -128,7 +147,7 @@ docker compose --profile application up -d --build --wait   # socle + services +
 docker compose --profile application down                    # arrêter (les données sont conservées)
 ```
 
-Front : http://localhost:4200 · API : http://localhost:8080/api. Les services troc et notifications ne sont pas publiés sur le poste : on ne les joint que par la gateway. Sans `--profile application`, seul le socle démarre (pour lancer les services depuis l'IDE).
+Front : http://localhost:4200 · API : http://localhost:8080/api. Les services métier ne sont pas publiés sur le poste : on ne les joint que par la gateway. Sans `--profile application`, seul le socle démarre (pour lancer les services depuis l'IDE).
 
 Le test de fumée vérifie le front et ses en-têtes de sécurité, l'accès public, le refus sans jeton, l'isolement des services, puis un parcours complet : abonnement de victor, publication par lucie, notification de victor via Kafka, refus du retrait par un membre et retrait par le modérateur.
 

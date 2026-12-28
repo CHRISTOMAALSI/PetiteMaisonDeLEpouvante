@@ -12,6 +12,7 @@ describe('Entete', () => {
     connecte: signal(false),
     pseudo: signal('lucie'),
     estModerateur: signal(false),
+    estGestionnaire: signal(false),
     seConnecter: vi.fn(),
     seDeconnecter: vi.fn(),
   };
@@ -20,6 +21,7 @@ describe('Entete', () => {
   beforeEach(() => {
     session.connecte.set(false);
     session.estModerateur.set(false);
+    session.estGestionnaire.set(false);
     compteur.nonLues.set(0);
     vi.clearAllMocks();
     TestBed.configureTestingModule({
@@ -39,12 +41,14 @@ describe('Entete', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('propose seulement les annonces et la connexion à un visiteur', async () => {
+  it('propose seulement les annonces, la boutique et la connexion à un visiteur', async () => {
     const page = await afficher();
 
     expect(page.textContent).toContain('Annonces');
+    expect(page.querySelector('a[href="/boutique"]')?.textContent).toContain('Boutique');
     expect(page.textContent).not.toContain('Publier');
     expect(page.textContent).not.toContain('Mon espace');
+    expect(page.textContent).not.toContain('Mes commandes');
     page.querySelector('button')?.click();
     expect(session.seConnecter).toHaveBeenCalled();
   });
@@ -56,7 +60,9 @@ describe('Entete', () => {
     expect(page.textContent).toContain('Bonjour lucie');
     expect(page.textContent).toContain('Publier');
     expect(page.textContent).toContain('Mon espace');
+    expect(page.querySelector('a[href="/mes-commandes"]')?.textContent).toContain('Mes commandes');
     expect(page.textContent).not.toContain('modérateur');
+    expect(page.querySelector('a[href="/gestion-boutique"]')).toBeNull();
     page.querySelector('button')?.click();
     expect(session.seDeconnecter).toHaveBeenCalled();
   });
@@ -78,6 +84,13 @@ describe('Entete', () => {
     session.estModerateur.set(true);
 
     expect((await afficher()).textContent).toContain('modérateur');
+  });
+
+  it('propose la gestion de la boutique au gestionnaire', async () => {
+    session.connecte.set(true);
+    session.estGestionnaire.set(true);
+
+    expect((await afficher()).querySelector('a[href="/gestion-boutique"]')?.textContent).toContain('Gestion');
   });
 
   it('affiche le nombre de notifications non lues, avec un texte pour les lecteurs d’écran', async () => {

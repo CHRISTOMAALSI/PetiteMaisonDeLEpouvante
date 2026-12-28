@@ -1,0 +1,56 @@
+<h1>Boutique</h1>
+<p class="intro">Figurines, films, affiches et goodies sélectionnés par la Petite Maison.</p>
+
+<div class="filtres">
+  <label for="filtre-categorie">Catégorie</label>
+  <select id="filtre-categorie" (change)="filtrer($any($event.target).value)">
+    <option value="">Toutes les catégories</option>
+    @for (c of categories(); track c.code) {
+      <option [value]="c.code" [selected]="c.code === categorie()">{{ c.libelle }}</option>
+    }
+  </select>
+</div>
+
+<div aria-live="polite">
+  @if (erreur(); as message) {
+    <p class="message erreur" role="alert">{{ message }}</p>
+  } @else if (chargement() && !resultat()) {
+    <p>Chargement des produits…</p>
+  } @else if (resultat(); as page) {
+    <p class="visuellement-cache">{{ page.totalElements }} produit(s) trouvé(s)</p>
+    @if (page.contenu.length === 0) {
+      <p class="vide">Aucun produit pour le moment dans cette catégorie.</p>
+    } @else {
+      <ul class="cartes">
+        @for (produit of page.contenu; track produit.id) {
+          <li class="carte">
+            @if (produit.imageId) {
+              <img [src]="api.urlImage(produit.imageId)" alt="" class="photo" loading="lazy" width="320" height="240" />
+            } @else {
+              <div class="photo sans-photo" aria-hidden="true">Pas de photo</div>
+            }
+            <h2><a [routerLink]="['/boutique', produit.id]">{{ produit.nom }}</a></h2>
+            <p class="etiquettes">
+              <span class="etiquette">{{ libelle(produit.categorie) }}</span>
+              @if (produit.exclusif) {
+                <span class="etiquette type">Exclusif</span>
+              }
+            </p>
+            <p class="prix">{{ produit.prixCentimes | euros }}</p>
+            <p class="meta">{{ produit.stock > 0 ? produit.stock + ' en stock' : 'Rupture de stock' }}</p>
+          </li>
+        }
+      </ul>
+
+      @if (page.totalPages > 1) {
+        <nav class="pagination" aria-label="Pages de produits">
+          <button type="button" class="bouton secondaire" [disabled]="page.page === 0"
+                  (click)="charger(page.page - 1)">Page précédente</button>
+          <span>Page {{ page.page + 1 }} sur {{ page.totalPages }}</span>
+          <button type="button" class="bouton secondaire" [disabled]="page.page + 1 >= page.totalPages"
+                  (click)="charger(page.page + 1)">Page suivante</button>
+        </nav>
+      }
+    }
+  }
+</div>

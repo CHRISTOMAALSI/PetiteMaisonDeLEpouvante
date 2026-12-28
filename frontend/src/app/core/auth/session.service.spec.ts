@@ -28,6 +28,7 @@ describe('SessionService', () => {
     expect(session.connecte()).toBe(false);
     expect(session.pseudo()).toBe('');
     expect(session.estModerateur()).toBe(false);
+    expect(session.estGestionnaire()).toBe(false);
   });
 
   it('expose le pseudo et reconnaît un modérateur grâce aux rôles du jeton d’accès', () => {
@@ -40,6 +41,16 @@ describe('SessionService', () => {
     expect(session.connecte()).toBe(true);
     expect(session.pseudo()).toBe('moderateur');
     expect(session.estModerateur()).toBe(true);
+  });
+
+  it('reconnaît un gestionnaire de la boutique grâce aux rôles du jeton d’accès', () => {
+    oidc.getPayloadFromAccessToken.mockReturnValue(of({ realm_access: { roles: ['MEMBRE', 'GESTIONNAIRE'] } }));
+    const session = TestBed.inject(SessionService);
+
+    authentification.next({ isAuthenticated: true });
+
+    expect(session.estGestionnaire()).toBe(true);
+    expect(session.estModerateur()).toBe(false);
   });
 
   it('ne donne pas le rôle de modérateur à un simple membre', () => {

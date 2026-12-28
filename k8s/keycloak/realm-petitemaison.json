@@ -47,6 +47,10 @@
         "description": "Membre de l'équipe de la Petite Maison : retire les annonces non conformes"
       },
       {
+        "name": "GESTIONNAIRE",
+        "description": "Membre de l'équipe de la Petite Maison : gère la boutique (produits, photos, stock)"
+      },
+      {
         "name": "offline_access",
         "description": "${role_offline-access}"
       },
