@@ -178,9 +178,10 @@ Le chef d'orchestre `.github/workflows/pipeline.yml` tourne sur chaque pull requ
 | --- | --- |
 | `ci-troc.yml` | Compilation, tests unitaires, d'intégration et d'acceptation (PostgreSQL via Testcontainers), couverture JaCoCo |
 | `ci-notifications.yml` | Compilation, tests unitaires, d'intégration et d'acceptation (PostgreSQL et Kafka via Testcontainers), couverture JaCoCo |
+| `ci-catalogue.yml`, `ci-commandes.yml` | Idem pour les services de la boutique, dont la saga de réservation du stock sur un vrai Kafka |
 | `ci-gateway.yml` | Compilation, tests de routage, sécurité, CORS et limitation de débit (avec un faux service), couverture JaCoCo |
 | `ci-frontend.yml` | Tests unitaires du front (Vitest) avec couverture, compilation de production |
-| `images.yml` | Après tous les autres contrôles : construction des 4 images, scan Trivy (bloquant), démarrage de toute l'application et test de fumée. Après fusion sur `main`, publication sur ghcr.io (`ghcr.io/christomaalsi/petitemaison-<composant>`, tags `sha-<commit>` et `latest`) |
+| `images.yml` | Après tous les autres contrôles : construction des 6 images, scan Trivy (bloquant), démarrage de toute l'application et test de fumée (troc, notifications, boutique et saga). Après fusion sur `main`, publication sur ghcr.io (`ghcr.io/christomaalsi/petitemaison-<composant>`, tags `sha-<commit>` et `latest`) |
 | `securite.yml` | Secrets dans tout l'historique (Gitleaks), dépendances vulnérables Maven et npm (Trivy), analyse statique du code Java, TypeScript et des workflows (CodeQL) |
 | `sonar.yml` | Analyse SonarQube Cloud et Quality Gate, avec le build et la couverture des CI des composants (les tests ne tournent qu'une fois) |
 

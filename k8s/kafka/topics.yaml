@@ -13,3 +13,29 @@ spec:
   replicas: 1
   config:
     retention.ms: 604800000 # 7 jours : un service arrêté peut rattraper son retard
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: commandes.commandes
+  labels:
+    strimzi.io/cluster: petitemaison
+spec:
+  # Événements CommandeCreee (saga, ADR 002), lus par catalogue. Clé = identifiant de la commande.
+  partitions: 3
+  replicas: 1
+  config:
+    retention.ms: 604800000 # 7 jours
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: catalogue.stock
+  labels:
+    strimzi.io/cluster: petitemaison
+spec:
+  # Réponses StockReserve et StockRefuse (saga, ADR 002), lues par commandes. Clé = identifiant de la commande.
+  partitions: 3
+  replicas: 1
+  config:
+    retention.ms: 604800000 # 7 jours

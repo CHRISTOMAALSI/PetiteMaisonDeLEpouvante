@@ -35,7 +35,9 @@ creer petitemaison postgres-identifiants generic \
   --from-literal=POSTGRES_PASSWORD="$(gen)" \
   --from-literal=KEYCLOAK_DB_PASSWORD="$(gen)" \
   --from-literal=TROC_DB_PASSWORD="$(gen)" \
-  --from-literal=NOTIFICATIONS_DB_PASSWORD="$(gen)"
+  --from-literal=NOTIFICATIONS_DB_PASSWORD="$(gen)" \
+  --from-literal=CATALOGUE_DB_PASSWORD="$(gen)" \
+  --from-literal=COMMANDES_DB_PASSWORD="$(gen)"
 creer petitemaison keycloak-admin generic \
   --from-literal=utilisateur=admin \
   --from-literal=mot-de-passe="$(gen)"

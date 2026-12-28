@@ -8,6 +8,8 @@ metadata:
 data:
   PETITEMAISON_SERVICES_TROC: http://troc:8081
   PETITEMAISON_SERVICES_NOTIFICATIONS: http://notifications:8082
+  PETITEMAISON_SERVICES_CATALOGUE: http://catalogue:8083
+  PETITEMAISON_SERVICES_COMMANDES: http://commandes:8084
   # Seul le front publié a le droit d'appeler l'API depuis un navigateur
   PETITEMAISON_CORS_ORIGINESAUTORISEES: https://petitemaison.local
   # Un proxy de confiance devant la gateway : l'Ingress NGINX. L'adresse IP du client est
