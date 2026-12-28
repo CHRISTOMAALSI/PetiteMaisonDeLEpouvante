@@ -4,6 +4,7 @@ import com.petitemaison.commandes.dto.CommandeResponse;
 import com.petitemaison.commandes.dto.PageResponse;
 import com.petitemaison.commandes.evenement.CommandeCreee;
 import com.petitemaison.commandes.evenement.Outbox;
+import com.petitemaison.commandes.evenement.ReponseStock;
 import com.petitemaison.commandes.exception.CommandeIntrouvableException;
 import com.petitemaison.commandes.model.Commande;
 import com.petitemaison.commandes.repository.CommandeRepository;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -42,6 +44,27 @@ public class CommandeService {
         Commande commande = repository.save(Commande.passer(clientId, produitId, quantite, maintenant()));
         outbox.commandeCreee(CommandeCreee.depuis(commande), commande.getDateCreation());
         return CommandeResponse.depuis(commande);
+    }
+
+    /** Effet d'une réponse du catalogue sur la commande. */
+    public enum ResultatReponse { APPLIQUEE, DEJA_TRAITEE, INCONNUE }
+
+    /**
+     * Saga (US9) : StockReserve confirme la commande avec le nom et le prix du catalogue,
+     * StockRefuse la refuse avec son motif. Une commande qui n'est plus en attente ne change
+     * pas : une réponse reçue deux fois n'a d'effet qu'une fois (CA9.6).
+     */
+    @Transactional
+    public ResultatReponse appliquer(ReponseStock reponse) {
+        Optional<Commande> trouvee = repository.findById(reponse.commandeId());
+        if (trouvee.isEmpty()) {
+            return ResultatReponse.INCONNUE;
+        }
+        Commande commande = trouvee.get();
+        boolean change = reponse.estReserve()
+                ? commande.confirmer(reponse.nomProduit(), reponse.prixUnitaireCentimes(), maintenant())
+                : commande.refuser(reponse.motif(), maintenant());
+        return change ? ResultatReponse.APPLIQUEE : ResultatReponse.DEJA_TRAITEE;
     }
 
     /** CA10.1 : les commandes du client, les plus récentes d'abord. */

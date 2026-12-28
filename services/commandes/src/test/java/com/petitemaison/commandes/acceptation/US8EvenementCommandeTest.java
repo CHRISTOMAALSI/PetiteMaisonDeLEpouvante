@@ -27,7 +27,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.BooleanSupplier;
 
 import static com.petitemaison.commandes.JetonsSimules.membre;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -163,15 +162,5 @@ class US8EvenementCommandeTest extends AcceptationBase {
             }
         }
         throw new AssertionError("aucun événement reçu sur Kafka pour la commande " + commandeId);
-    }
-
-    private static void attendre(BooleanSupplier condition, String quoi) throws InterruptedException {
-        Instant limite = Instant.now().plus(ATTENTE_MAX);
-        while (!condition.getAsBoolean()) {
-            if (Instant.now().isAfter(limite)) {
-                throw new AssertionError("délai dépassé en attendant " + quoi);
-            }
-            Thread.sleep(200);
-        }
     }
 }
