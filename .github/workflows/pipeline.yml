@@ -21,6 +21,12 @@ on:
     branches: [main, dev]
   push:
     branches: [main]
+    # Pas de nouvelles images quand seuls les manifestes ou la doc changent. Sans ce
+    # filtre, fusionner une pull request d'Image Updater (qui ne modifie que
+    # k8s/kustomization.yaml) reconstruisait des images identiques sous un nouveau tag,
+    # et Image Updater ouvrait aussitôt une nouvelle pull request : une boucle sans fin.
+    # Le pipeline se lance dès qu'au moins un fichier hors de cette liste change.
+    paths-ignore: ['k8s/**', 'docs/**', '**.md']
   workflow_dispatch: # lancement manuel depuis l'onglet Actions
 
 # Moindre privilège par défaut ; chaque étape n'obtient que les droits dont elle a besoin
