@@ -2,10 +2,12 @@ package com.petitemaison.troc.service;
 
 import com.petitemaison.troc.dto.AnnonceRequest;
 import com.petitemaison.troc.dto.AnnonceResponse;
+import com.petitemaison.troc.dto.MonAnnonceResponse;
 import com.petitemaison.troc.dto.PageResponse;
 import com.petitemaison.troc.evenement.AnnoncePubliee;
 import com.petitemaison.troc.evenement.Outbox;
 import com.petitemaison.troc.exception.AnnonceIntrouvableException;
+import com.petitemaison.troc.exception.PasAuteurException;
 import com.petitemaison.troc.model.Annonce;
 import com.petitemaison.troc.model.Categorie;
 import com.petitemaison.troc.model.StatutAnnonce;
@@ -47,7 +49,7 @@ public class AnnonceService {
                 resultat.getSize(), resultat.getTotalElements(), resultat.getTotalPages());
     }
 
-    /** CA1.3 : une annonce retirée est invisible, comme une annonce inexistante. */
+    /** CA1.3 : une annonce retirée (ou clôturée) est invisible, comme une annonce inexistante. */
     @Transactional(readOnly = true)
     public AnnonceResponse consulter(UUID id) {
         return repository.findByIdAndStatut(id, StatutAnnonce.PUBLIEE)
@@ -76,6 +78,29 @@ public class AnnonceService {
         Annonce annonce = repository.findByIdAndStatut(id, StatutAnnonce.PUBLIEE)
                 .orElseThrow(() -> new AnnonceIntrouvableException(id));
         annonce.retirer(motif.strip(), moderateurId, maintenant());
+    }
+
+    /** CA12.1 : toutes les annonces de l'auteur, quel que soit leur statut, les plus récentes d'abord. */
+    @Transactional(readOnly = true)
+    public PageResponse<MonAnnonceResponse> mesAnnonces(String auteurId, int page, int taille) {
+        PageRequest demande = PageRequest.of(Math.max(page, 0), Math.clamp(taille, 1, TAILLE_MAX));
+        Page<Annonce> resultat = repository.findByAuteurIdOrderByDatePublicationDesc(auteurId, demande);
+        return new PageResponse<>(resultat.map(MonAnnonceResponse::depuis).getContent(), resultat.getNumber(),
+                resultat.getSize(), resultat.getTotalElements(), resultat.getTotalPages());
+    }
+
+    /**
+     * CA12.2 à CA12.4 : seul l'auteur clôture ; inexistante ou plus publiée = 404,
+     * annonce d'un autre membre = 403.
+     */
+    @Transactional
+    public void cloturer(UUID id, String membreId) {
+        Annonce annonce = repository.findByIdAndStatut(id, StatutAnnonce.PUBLIEE)
+                .orElseThrow(() -> new AnnonceIntrouvableException(id));
+        if (!annonce.estDe(membreId)) {
+            throw new PasAuteurException(id);
+        }
+        annonce.cloturer(maintenant());
     }
 
     private Instant maintenant() {

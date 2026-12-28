@@ -51,6 +51,48 @@ class AnnonceTest {
         assertThat(annonce.getModerateurId()).isEqualTo("id-moderateur");
     }
 
+    @Test
+    void laClotureParLAuteurEstDateeSansTraceDeModeration() {
+        Annonce annonce = annonce();
+
+        annonce.cloturer(RETRAIT);
+
+        assertThat(annonce.getStatut()).isEqualTo(StatutAnnonce.CLOTUREE);
+        assertThat(annonce.estPubliee()).isFalse();
+        assertThat(annonce.getDateCloture()).isEqualTo(RETRAIT);
+        assertThat(annonce.getMotifRetrait()).isNull();
+        assertThat(annonce.getModerateurId()).isNull();
+    }
+
+    @Test
+    void seuleUneAnnoncePublieePeutEtreCloturee() {
+        Annonce cloturee = annonce();
+        cloturee.cloturer(RETRAIT);
+        Annonce retiree = annonce();
+        retiree.retirer("Objet contrefait, signalé par plusieurs membres", "id-moderateur", RETRAIT);
+
+        assertThatThrownBy(() -> cloturee.cloturer(RETRAIT)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> retiree.cloturer(RETRAIT)).isInstanceOf(IllegalStateException.class);
+        assertThat(retiree.getStatut()).isEqualTo(StatutAnnonce.RETIREE);
+    }
+
+    @Test
+    void uneAnnonceClotureeNePeutPlusEtreRetiree() {
+        Annonce annonce = annonce();
+        annonce.cloturer(RETRAIT);
+
+        assertThatThrownBy(() -> annonce.retirer("Retrait après clôture", "id-moderateur", RETRAIT))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void lAuteurEstReconnuParSonIdentifiant() {
+        Annonce annonce = annonce();
+
+        assertThat(annonce.estDe("id-lucie")).isTrue();
+        assertThat(annonce.estDe("id-victor")).isFalse();
+    }
+
     private static Annonce annonce() {
         return Annonce.publier("Figurine Pinhead", "Figurine Hellraiser, boîte d'origine",
                 Categorie.FIGURINES, TypeAnnonce.ECHANGE, "Un Chucky", "id-lucie", "lucie", PUBLICATION);

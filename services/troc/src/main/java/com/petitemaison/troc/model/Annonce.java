@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /**
  * Objet proposé par un membre à la communauté, en échange ou en don.
- * Les règles d'état (publication, retrait) sont portées par l'entité elle-même.
+ * Les règles d'état (publication, retrait, clôture) sont portées par l'entité elle-même.
  */
 @Entity
 @Table(name = "annonce")
@@ -64,6 +64,10 @@ public class Annonce {
     @Column(name = "moderateur_id", length = 64)
     private String moderateurId;
 
+    /** Clôture par l'auteur (US12). */
+    @Column(name = "date_cloture")
+    private Instant dateCloture;
+
     /** Verrou optimiste : deux retraits simultanés ne peuvent pas s'écraser. */
     @Version
     private Long version;
@@ -95,16 +99,33 @@ public class Annonce {
     /**
      * Retrait par la modération. Le motif, la date et le modérateur sont conservés.
      *
-     * @throws IllegalStateException si l'annonce est déjà retirée
+     * @throws IllegalStateException si l'annonce n'est plus publiée (déjà retirée, ou clôturée)
      */
     public void retirer(String motif, String moderateurId, Instant maintenant) {
-        if (statut == StatutAnnonce.RETIREE) {
-            throw new IllegalStateException("Annonce déjà retirée : " + id);
+        if (statut != StatutAnnonce.PUBLIEE) {
+            throw new IllegalStateException("Seule une annonce publiée peut être retirée : " + id);
         }
         this.statut = StatutAnnonce.RETIREE;
         this.motifRetrait = motif;
         this.moderateurId = moderateurId;
         this.dateRetrait = maintenant;
+    }
+
+    /**
+     * Clôture par l'auteur, quand l'objet a trouvé preneur.
+     *
+     * @throws IllegalStateException si l'annonce n'est plus publiée
+     */
+    public void cloturer(Instant maintenant) {
+        if (statut != StatutAnnonce.PUBLIEE) {
+            throw new IllegalStateException("Seule une annonce publiée peut être clôturée : " + id);
+        }
+        this.statut = StatutAnnonce.CLOTUREE;
+        this.dateCloture = maintenant;
+    }
+
+    public boolean estDe(String membreId) {
+        return auteurId.equals(membreId);
     }
 
     public boolean estPubliee() {
@@ -161,5 +182,9 @@ public class Annonce {
 
     public String getModerateurId() {
         return moderateurId;
+    }
+
+    public Instant getDateCloture() {
+        return dateCloture;
     }
 }
