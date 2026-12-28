@@ -30,6 +30,20 @@ spring:
                 - Path=/api/notifications/**
               filters:
                 - StripPrefix=1
+            # /api/catalogue/produits  ->  http://<service catalogue>/catalogue/produits
+            - id: catalogue
+              uri: ${petitemaison.services.catalogue}
+              predicates:
+                - Path=/api/catalogue/**
+              filters:
+                - StripPrefix=1
+            # /api/commandes/mes-commandes  ->  http://<service commandes>/commandes/mes-commandes
+            - id: commandes
+              uri: ${petitemaison.services.commandes}
+              predicates:
+                - Path=/api/commandes/**
+              filters:
+                - StripPrefix=1
 
   security:
     oauth2:
@@ -45,6 +59,8 @@ petitemaison:
   services:
     troc: http://localhost:8081
     notifications: http://localhost:8082
+    catalogue: http://localhost:8083
+    commandes: http://localhost:8084
   securite:
     # audience exigée dans le JWT (claim « aud ») : le token doit être destiné à notre API
     audience: petitemaison-api

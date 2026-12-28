@@ -124,6 +124,17 @@ sequenceDiagram
 
 **Pourquoi l'idempotence ?** Kafka garantit qu'un message est livré **au moins une fois** : en cas de panne, un message peut être reçu deux fois. Le service `notifications` mémorise les événements déjà traités et ignore les doublons (critère CA5.5).
 
+## 3 bis. Incrément 2 : la boutique (en cours)
+
+Deux services s'ajoutent, sur le même modèle que ceux de l'incrément 1 : une base par service, une vérification du jeton dans chaque service, et des échanges par événements Kafka publiés par une outbox.
+
+| Service | Rôle | Échanges |
+| --- | --- | --- |
+| **catalogue** | Produits, images et stock (US6, US7). Réserve le stock de chaque commande par une requête atomique (US9) | Consomme `CommandeCreee`, publie `StockReserve` ou `StockRefuse` (topic `catalogue.stock`) |
+| **commandes** | Commandes des clients et leur suivi (US8, US10). Paiement simulé | Publie `CommandeCreee` (topic `commandes.commandes`), consomme `StockReserve` et `StockRefuse` |
+
+Une commande touche deux bases : elle suit donc une **saga chorégraphiée**, décrite et justifiée dans l'[ADR 002](../decisions/002-saga-commande-choregraphiee.md). Les images des produits sont stockées dans la base de `catalogue` ([ADR 003](../decisions/003-images-en-base.md)). Le schéma de la section 2 sera complété quand les services seront déployés.
+
 ## 4. Choix techniques
 
 | Domaine | Choix | Justification | Alternatives écartées |

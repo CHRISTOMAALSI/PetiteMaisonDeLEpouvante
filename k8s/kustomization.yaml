@@ -21,6 +21,8 @@ resources:
   - keycloak
   - troc
   - notifications
+  - catalogue
+  - commandes
   - gateway
   - frontend
 
@@ -31,6 +33,8 @@ images:
     newTag: sha-7c5afa8
   - name: ghcr.io/christomaalsi/petitemaison-notifications
     newTag: sha-7c5afa8
+  # catalogue et commandes : pas encore de tag sha-… avant leur première publication sur main.
+  # Image Updater ajoutera leur tag sha-<commit> par pull request, comme pour les autres.
   - name: ghcr.io/christomaalsi/petitemaison-gateway
     newTag: sha-7c5afa8
   - name: ghcr.io/christomaalsi/petitemaison-frontend

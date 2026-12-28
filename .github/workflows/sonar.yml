@@ -41,6 +41,18 @@ jobs:
           name: build-notifications
           path: services/notifications/target/
 
+      - name: Récupérer le build et la couverture du service catalogue
+        uses: actions/download-artifact@v8
+        with:
+          name: build-catalogue
+          path: services/catalogue/target/
+
+      - name: Récupérer le build et la couverture du service commandes
+        uses: actions/download-artifact@v8
+        with:
+          name: build-commandes
+          path: services/commandes/target/
+
       - name: Récupérer le build et la couverture de la gateway
         uses: actions/download-artifact@v8
         with:
@@ -75,6 +87,8 @@ jobs:
         run: |
           (cd services/troc && ./mvnw -B -q dependency:resolve)
           (cd services/notifications && ./mvnw -B -q dependency:resolve)
+          (cd services/catalogue && ./mvnw -B -q dependency:resolve)
+          (cd services/commandes && ./mvnw -B -q dependency:resolve)
           (cd gateway && ./mvnw -B -q dependency:resolve)
           echo "CACHE_MAVEN=$HOME/.m2/repository" >> "$GITHUB_ENV"
 

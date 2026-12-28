@@ -1,0 +1,37 @@
+.produit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 2rem;
+  align-items: start;
+}
+
+.photo {
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+.prix {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.meta {
+  color: var(--couleur-aide);
+}
+
+.description {
+  white-space: pre-line;
+}
+
+.commande {
+  margin-top: 2rem;
+  padding: 1rem 1.25rem;
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 0.5rem;
+
+  select {
+    margin: 0 0.75rem 0 0.5rem;
+  }
+}

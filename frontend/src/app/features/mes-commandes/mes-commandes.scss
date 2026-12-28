@@ -1,0 +1,57 @@
+.commandes {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.commande {
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 0.5rem;
+
+  p {
+    margin: 0.25rem 0;
+  }
+}
+
+.entete-commande {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.statut {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 1rem;
+  font-size: 0.9rem;
+
+  &.confirmee {
+    color: var(--couleur-succes);
+    border-color: var(--couleur-succes);
+  }
+
+  &.refusee {
+    color: var(--couleur-erreur);
+    border-color: var(--couleur-erreur);
+  }
+}
+
+.meta {
+  color: var(--couleur-aide);
+}
+
+.refus {
+  color: var(--couleur-erreur);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}

@@ -34,8 +34,8 @@ Le prototype n'a pas vocation à couvrir l'ensemble des épopées. Il sert de **
 
 | Incrément | Fonctionnalité | Services | Statut |
 | --- | --- | --- | --- |
-| **1** | **Troc et notifications** (épopée E4) : un membre publie une annonce, les membres intéressés par sa catégorie sont notifiés | `troc`, `notifications` | **Réalisé en premier** |
-| 2 | **Vente** (épopée E1) : catalogue, commande, réservation du stock, mise en vente d'une figurine exclusive en quantité limitée | `catalogue`, `commandes` | Si le temps le permet |
+| **1** | **Troc et notifications** (épopée E4) : un membre publie une annonce, les membres intéressés par sa catégorie sont notifiés | `troc`, `notifications` | **Réalisé** |
+| 2 | **Vente** (épopée E1) : catalogue, commande, réservation du stock, mise en vente d'une figurine exclusive en quantité limitée | `catalogue`, `commandes` | **En cours** : conception validée le 28/12/2026 (section 5) |
 
 L'incrément 1 couvre à lui seul toutes les exigences techniques de la mission. Il est le plus simple des deux (pas de paiement, pas de gestion de stock) : il permet de mettre en place la plateforme complète sans cumuler les difficultés. L'incrément 2 s'appuie ensuite sur une chaîne déjà opérationnelle.
 
@@ -55,9 +55,10 @@ L'incrément 1 couvre à lui seul toutes les exigences techniques de la mission.
 
 | Rôle | Qui | Droits |
 | --- | --- | --- |
-| **Visiteur** | Internaute non connecté | Consulter les annonces publiées |
-| **Membre** (`MEMBRE`) | Utilisateur inscrit et connecté | Publier des annonces, choisir ses centres d'intérêt, consulter ses notifications |
+| **Visiteur** | Internaute non connecté | Consulter les annonces publiées et le catalogue de la boutique |
+| **Membre** (`MEMBRE`) | Utilisateur inscrit et connecté | Publier des annonces, choisir ses centres d'intérêt, consulter ses notifications, commander dans la boutique |
 | **Modérateur** (`MODERATEUR`) | Membre de l'équipe de la Petite Maison | Droits du membre + retirer une annonce non conforme |
+| **Gestionnaire** (`GESTIONNAIRE`, incrément 2) | Membre de l'équipe chargé de la boutique | Droits du membre + ajouter un produit, son image et régler son stock |
 
 Les rôles sont attribués dans Keycloak et transmis dans le jeton JWT.
 
@@ -207,17 +208,133 @@ La clôture est distincte du retrait : le retrait est un acte de modération tra
 
 La connexion passe par Keycloak (OpenID Connect, Authorization Code + PKCE).
 
-## 5. Backlog de l'incrément 2 (prévisionnel)
+## 5. Backlog de l'incrément 2 : la boutique
+
+Objectif : vendre en ligne les produits des magasins et les **figurines exclusives Evil Ed**, vendues uniquement sur le site en quantité limitée. L'enjeu technique est de ne **jamais vendre un exemplaire de plus que le stock**, même quand des centaines de clients commandent en même temps.
+
+Décisions de conception : [ADR 002](../decisions/002-saga-commande-choregraphiee.md) (saga de commande chorégraphiée) et [ADR 003](../decisions/003-images-en-base.md) (images stockées en base).
+
+Choix de périmètre :
+
+- **une commande porte sur un seul produit**, avec une quantité. Pas de panier : il multiplierait les cas de la saga (réservation partielle) sans rien apporter à la démonstration ;
+- **le paiement est simulé et toujours accepté** : aucune donnée bancaire n'est saisie ni stockée ;
+- pas de livraison ni de facturation dans le prototype.
+
+### Produit (service `catalogue`)
+
+| Champ | Description | Règle |
+| --- | --- | --- |
+| Nom | | Obligatoire, 3 à 100 caractères |
+| Description | | Obligatoire, 10 à 2 000 caractères |
+| Catégorie | Même liste que les annonces | Obligatoire, valeur de la liste |
+| Prix | En centimes d'euro, pour éviter les arrondis | Obligatoire, de 1 centime à 10 000 € |
+| Stock | Exemplaires disponibles à la vente | Entier, jamais négatif |
+| Exclusif | Figurine Evil Ed vendue uniquement sur le site | Oui ou non |
+| Limite par client | Quantité maximale qu'un client peut acheter, toutes commandes confondues | De 1 à 10. Typiquement 2 pour un produit exclusif |
+| Image | Photo du produit | Facultative. JPEG, PNG ou WebP, 5 Mo au maximum, réencodée et sans métadonnées (ADR 003) |
+
+### Commande (service `commandes`)
+
+| Champ | Description | Règle |
+| --- | --- | --- |
+| Client | Identifiant du membre | Issu du jeton, jamais saisi |
+| Produit et quantité | Ce que le client commande | Quantité de 1 à 10 |
+| Statut | `EN_ATTENTE`, puis `CONFIRMEE` ou `REFUSEE` | `EN_ATTENTE` à la création |
+| Nom, prix unitaire, montant | Fixés par le catalogue au moment de la réservation | Jamais envoyés par le client |
+| Motif de refus | `RUPTURE`, `PRODUIT_INCONNU` ou `LIMITE_PAR_CLIENT` | Uniquement pour une commande refusée |
+
+### Événements de la saga
+
+| Événement | Topic | Émetteur → consommateur | Contenu |
+| --- | --- | --- | --- |
+| `CommandeCreee` | `commandes.commandes` | `commandes` → `catalogue` | Identifiants de l'événement, de la commande, du produit et du client, quantité, date |
+| `StockReserve` | `catalogue.stock` | `catalogue` → `commandes` | Identifiants de l'événement et de la commande, nom et prix unitaire du produit, quantité, date |
+| `StockRefuse` | `catalogue.stock` | `catalogue` → `commandes` | Identifiants de l'événement et de la commande, motif, date |
+
+Tous sont publiés par une outbox, et chaque consommateur ignore un événement déjà traité.
+
+### US6 : consulter le catalogue
+
+> **En tant que** visiteur, **je veux** parcourir les produits de la boutique, **afin de** trouver ce que je souhaite acheter.
+
+Service : `catalogue` · Priorité : indispensable
+
+| # | Critère d'acceptation |
+| --- | --- |
+| CA6.1 | **Étant donné** des produits en base, **quand** un visiteur non connecté consulte le catalogue, **alors** il voit les produits par pages, avec leur nom, leur prix, leur catégorie, leur disponibilité et l'indication « exclusivité » le cas échéant |
+| CA6.2 | **Étant donné** des produits de plusieurs catégories, **quand** il filtre par catégorie, **alors** il ne voit que les produits de cette catégorie. Une catégorie inconnue est refusée (400) |
+| CA6.3 | **Étant donné** un produit, **quand** il consulte son détail, **alors** il voit sa description, son stock disponible et sa limite par client. Un produit inexistant renvoie 404 |
+| CA6.4 | **Étant donné** un produit avec une image, **quand** le navigateur la demande, **alors** elle est servie avec son type et une mise en cache immuable. Un produit sans image renvoie 404 sur l'image, et le front affiche un visuel par défaut |
+
+### US7 : gérer les produits et leur stock
+
+> **En tant que** gestionnaire, **je veux** ajouter un produit, sa photo et régler son stock, **afin de** le mettre en vente.
+
+Service : `catalogue` · Priorité : indispensable
+
+| # | Critère d'acceptation |
+| --- | --- |
+| CA7.1 | **Étant donné** un gestionnaire connecté, **quand** il crée un produit valide, **alors** le produit est créé (201) et apparaît dans le catalogue |
+| CA7.2 | **Étant donné** un gestionnaire, **quand** il envoie un produit invalide (prix nul ou trop élevé, stock négatif, limite par client hors de 1 à 10…), **alors** la demande est refusée (400) avec un message par champ en erreur |
+| CA7.3 | **Étant donné** un produit, **quand** le gestionnaire règle son stock, **alors** le nouveau stock est enregistré. Un stock négatif est refusé (400) |
+| CA7.4 | **Étant donné** un produit, **quand** le gestionnaire envoie une image JPEG, PNG ou WebP de 5 Mo au plus, **alors** elle est réencodée, débarrassée de ses métadonnées et remplace la précédente. Un autre type de fichier (y compris un fichier renommé en `.jpg`) est refusé (400), un fichier trop lourd aussi (413) |
+| CA7.5 | **Étant donné** un membre sans le rôle gestionnaire, **quand** il tente de créer ou de modifier un produit, **alors** la demande est refusée (403) ; sans jeton, 401 |
+
+### US8 : passer une commande
+
+> **En tant que** membre, **je veux** commander un produit, **afin de** l'acheter en ligne.
+
+Service : `commandes` · Priorité : indispensable
+
+| # | Critère d'acceptation |
+| --- | --- |
+| CA8.1 | **Étant donné** un membre connecté, **quand** il commande un produit et une quantité, **alors** la commande est enregistrée au statut `EN_ATTENTE` (202), à son nom : le client est identifié par son jeton, jamais par un paramètre |
+| CA8.2 | **Étant donné** un membre, **quand** il commande une quantité inférieure à 1 ou supérieure à 10, **alors** la demande est refusée (400) |
+| CA8.3 | **Étant donné** un visiteur non connecté, **quand** il tente de commander, **alors** la demande est refusée (401) |
+| CA8.4 | **Étant donné** une commande enregistrée, **alors** l'événement `CommandeCreee` est enregistré dans la même transaction (outbox) : il est publié même si Kafka était indisponible au moment de la commande |
+
+### US9 : réserver le stock (saga)
+
+> **En tant que** client, **je veux** que ma commande soit confirmée seulement si le produit est disponible, **afin de** ne jamais payer un produit qui n'existe plus.
+
+Services : `catalogue`, `commandes` · Priorité : indispensable
+
+| # | Critère d'acceptation |
+| --- | --- |
+| CA9.1 | **Étant donné** un produit en stock, **quand** une commande est créée, **alors** le stock diminue de la quantité commandée et la commande passe à `CONFIRMEE` en moins de 10 secondes, avec le nom, le prix unitaire et le montant fixés par le catalogue |
+| CA9.2 | **Étant donné** un stock insuffisant, **quand** une commande est créée, **alors** elle passe à `REFUSEE` avec le motif `RUPTURE`, et le stock est inchangé |
+| CA9.3 | **Étant donné** un produit inexistant, **quand** une commande le vise, **alors** elle passe à `REFUSEE` avec le motif `PRODUIT_INCONNU` |
+| CA9.4 | **Étant donné** un client qui a déjà acheté la quantité maximale autorisée pour un produit, **quand** il le commande de nouveau, **alors** la commande passe à `REFUSEE` avec le motif `LIMITE_PAR_CLIENT` |
+| CA9.5 | **Étant donné** un produit en S exemplaires et N commandes simultanées d'un exemplaire (N > S), **alors** exactement S commandes sont confirmées, N − S sont refusées pour rupture, et le stock n'est jamais négatif (vérifié par le test de charge) |
+| CA9.6 | **Étant donné** un événement de la saga reçu deux fois, **alors** il n'a d'effet qu'une fois : une seule réservation, un seul changement de statut |
+
+### US10 : suivre mes commandes
+
+> **En tant que** membre, **je veux** suivre le statut de mes commandes, **afin de** savoir si mon achat est confirmé.
+
+Service : `commandes` · Priorité : indispensable
+
+| # | Critère d'acceptation |
+| --- | --- |
+| CA10.1 | **Étant donné** un membre connecté, **quand** il consulte ses commandes, **alors** il les voit des plus récentes aux plus anciennes, avec leur statut, leur montant si elles sont confirmées et leur motif si elles sont refusées |
+| CA10.2 | **Étant donné** deux membres, **quand** l'un consulte ses commandes ou le détail d'une commande, **alors** il ne voit que les siennes : la commande d'un autre membre est introuvable (404) |
+| CA10.3 | **Étant donné** une commande en attente, **quand** la saga se termine, **alors** le front affiche le nouveau statut sans que le membre ait à recharger la page |
+
+### Écrans de l'incrément 2 (front Angular)
+
+| Écran | Accès | User stories |
+| --- | --- | --- |
+| Boutique : liste des produits filtrable par catégorie | Tout le monde | US6 |
+| Produit : détail et bouton « Commander » avec la quantité | Tout le monde (commander : membre connecté) | US6, US8 |
+| Mes commandes : liste et statut, mis à jour automatiquement | Membre connecté | US10 |
+| Gestion de la boutique : créer un produit, envoyer sa photo, régler son stock | Gestionnaire | US7 |
+
+### Après l'incrément 2
 
 | # | User story | Service |
 | --- | --- | --- |
-| US6 | En tant que visiteur, je consulte le catalogue des produits | `catalogue` |
-| US7 | En tant que gestionnaire, j'ajoute un produit et son stock | `catalogue` |
-| US8 | En tant que client, je passe une commande (paiement simulé) | `commandes` |
-| US9 | Le stock est réservé après une commande, qui est refusée en cas de rupture (saga par événements Kafka) | `catalogue`, `commandes` |
-| US10 | En tant que client, je suis le statut de mes commandes | `commandes` |
-
-Les critères d'acceptation de l'incrément 2 seront détaillés au lancement de celui-ci.
+| US13 | En tant que membre, j'ajoute une photo à mon annonce de troc (mêmes exigences de sécurité que l'image d'un produit, modérée avec l'annonce) | `troc` |
+| — | Photo de profil (optionnelle, à décider) | à définir |
 
 ## 6. Définition de « terminé »
 

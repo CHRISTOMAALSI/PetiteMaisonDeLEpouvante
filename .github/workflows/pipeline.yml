@@ -7,7 +7,9 @@
 #
 #   ci-troc ──────────┐
 #   ci-notifications ─┤
-#   ci-gateway ───────┼──► sonar ──┐   (Sonar reprend le build et la couverture des tests)
+#   ci-catalogue ─────┤
+#   ci-commandes ─────┼──► sonar ──┐   (Sonar reprend le build et la couverture des tests)
+#   ci-gateway ───────┤            │
 #   ci-frontend ──────┘            ├──► images  (build, scan, test de fumée ;
 #   securite ──────────────────────┘             publication sur ghcr.io au push sur main)
 #   (Gitleaks, Trivy, CodeQL)
@@ -49,6 +51,16 @@ jobs:
     name: CI notifications
     uses: ./.github/workflows/ci-notifications.yml
 
+  # Service catalogue : build, tests et couverture
+  ci-catalogue:
+    name: CI catalogue
+    uses: ./.github/workflows/ci-catalogue.yml
+
+  # Service commandes : build, tests et couverture
+  ci-commandes:
+    name: CI commandes
+    uses: ./.github/workflows/ci-commandes.yml
+
   # Gateway : build, tests et couverture
   ci-gateway:
     name: CI gateway
@@ -71,7 +83,7 @@ jobs:
   # Après les tests, dont elle réutilise le build et la couverture.
   sonar:
     name: Qualité (Sonar)
-    needs: [ci-troc, ci-notifications, ci-gateway, ci-frontend]
+    needs: [ci-troc, ci-notifications, ci-catalogue, ci-commandes, ci-gateway, ci-frontend]
     uses: ./.github/workflows/sonar.yml
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

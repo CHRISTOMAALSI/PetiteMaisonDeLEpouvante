@@ -72,6 +72,8 @@ jobs:
         run: |
           (cd services/troc && ./mvnw -B -q dependency:resolve)
           (cd services/notifications && ./mvnw -B -q dependency:resolve)
+          (cd services/catalogue && ./mvnw -B -q dependency:resolve)
+          (cd services/commandes && ./mvnw -B -q dependency:resolve)
           (cd gateway && ./mvnw -B -q dependency:resolve)
 
       # Image Trivy officielle, téléchargée depuis le registre GitHub (ghcr.io) plutôt que

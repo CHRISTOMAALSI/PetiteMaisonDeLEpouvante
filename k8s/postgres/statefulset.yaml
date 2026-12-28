@@ -1,6 +1,6 @@
 # PostgreSQL 16 : une instance, une base et un utilisateur par composant (keycloak, troc,
-# notifications), créés au premier démarrage. Volume persistant : les données survivent
-# au redémarrage du pod.
+# notifications, catalogue, commandes), créés au premier démarrage. Volume persistant :
+# les données survivent au redémarrage du pod.
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:

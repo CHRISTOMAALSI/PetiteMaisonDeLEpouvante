@@ -9,9 +9,9 @@ L'application tourne dans un vrai cluster Kubernetes local (Minikube), à partir
 | `namespace.yaml` | Espace de noms `petitemaison`, Pod Security « restricted » | |
 | `certificats/` | Autorité de certification de cert-manager (`ClusterIssuer`) | |
 | `postgres/` | PostgreSQL 16 : une base et un utilisateur par composant, volume persistant | interne : `postgres:5432` |
-| `kafka/` | Kafka 4 (opérateur Strimzi), 1 nœud KRaft, topic `troc.annonces` | interne : `petitemaison-kafka-bootstrap:9092` |
+| `kafka/` | Kafka 4 (opérateur Strimzi), 1 nœud KRaft, topics `troc.annonces`, `commandes.commandes`, `catalogue.stock` | interne : `petitemaison-kafka-bootstrap:9092` |
 | `keycloak/` | Keycloak 26 en mode production, realm du cluster | https://auth.petitemaison.local (pages de connexion uniquement) |
-| `troc/`, `notifications/` | Services métier, 2 exemplaires chacun | internes : `troc:8081`, `notifications:8082` (pas d'Ingress) |
+| `troc/`, `notifications/`, `catalogue/`, `commandes/` | Services métier, 2 exemplaires chacun | internes : `troc:8081`, `notifications:8082`, `catalogue:8083`, `commandes:8084` (pas d'Ingress) |
 | `gateway/` | Gateway, 2 exemplaires | https://api.petitemaison.local/api (seul `/api` est publié) |
 | `frontend/` | Front Angular (nginx), 2 exemplaires | https://petitemaison.local |
 | `outils/` | Réglages Helm de cert-manager, Strimzi, Argo CD et des outils de supervision | |
@@ -70,6 +70,10 @@ echo "$(minikube -p petitemaison-k8s ip) petitemaison.local api.petitemaison.loc
 
 Puis ouvrir https://petitemaison.local.
 
+### Cluster créé avant l'incrément 2 (boutique)
+
+Le volume de PostgreSQL et le realm existent déjà : leurs scripts d'initialisation ne repassent pas. Avant de déployer catalogue et commandes, une seule fois : ajouter `CATALOGUE_DB_PASSWORD` et `COMMANDES_DB_PASSWORD` (aléatoires) au secret `postgres-identifiants`, créer les bases et utilisateurs `catalogue` et `commandes` (comme dans `postgres/01-bases.sh`), créer le rôle `GESTIONNAIRE` dans le realm, puis relancer `./scripts/k8s-comptes-demo.sh` (crée le compte `gestionnaire`). Les topics sont créés par Strimzi.
+
 ## Déploiement continu : Argo CD et Image Updater
 
 Décision : [ADR 001](../docs/decisions/001-deploiement-argocd-image-updater.md). Argo CD aligne le cluster sur le dossier `k8s/` de la branche `main`, toutes les 60 secondes (pas de webhook possible vers un Minikube local). Il annule toute modification faite à la main dans le cluster et supprime ce qui a été retiré de Git. Les secrets, créés hors de Git, ne sont pas concernés.
@@ -88,7 +92,7 @@ Le circuit d'une mise en production :
 3. Après la CI, un humain fusionne cette pull request : Argo CD déploie la nouvelle version.
 4. Retour arrière : `git revert` de la pull request d'Image Updater.
 
-Les images doivent être **publiques** sur ghcr.io (réglage de chaque paquet, une seule fois). Penser à supprimer les branches `image-updater-…` après fusion (suppression automatique activable dans les réglages du dépôt).
+Les images doivent être **publiques** sur ghcr.io (réglage de chaque paquet, une seule fois, après sa première publication). Avant cette première publication, `catalogue` et `commandes` n'ont pas encore de tag `sha-…` dans `kustomization.yaml` : leurs pods prennent l'image `latest`, puis Image Updater fixe leur tag par pull request. Penser à supprimer les branches `image-updater-…` après fusion (suppression automatique activable dans les réglages du dépôt).
 
 ## Supervision : métriques, journaux, alertes
 
@@ -118,9 +122,9 @@ Le dossier `supervision/` est la partie propre au projet, gérée par Argo CD co
 | MemoireJvmSaturee | Tas JVM à plus de 90 % (10 min) | |
 | TauxErreursEleve | Plus de 1 % de réponses 5xx (seuil I4, 5 min) | |
 | ReponsesLentes | p95 au-dessus de 500 ms (seuil I4, 5 min) | Lenteur pendant la coupure de Kafka |
-| OutboxBloquee | Des événements de troc attendent et plus rien n'arrive sur Kafka depuis 2 min | Kafka rendu injoignable pour troc |
+| OutboxBloquee | Des événements d'un service (troc, commandes ou catalogue) attendent et plus rien n'arrive sur son topic depuis 2 min | Kafka rendu injoignable pour troc |
 | AbonneEnRetard | Un abonné Kafka a des messages non lus depuis 5 min | |
-| MessagesInvalidesIgnores | Un message illisible a été ignoré par notifications | Message invalide envoyé sur `troc.annonces` |
+| MessagesInvalidesIgnores | Un message illisible a été ignoré par un abonné (notifications, catalogue ou commandes) | Message invalide envoyé sur `troc.annonces` |
 | LimitationDebitSollicitee | Plus de 30 réponses 429 par minute (5 min) | Rafale de requêtes sur la gateway |
 | EchecsConnexionNombreux | Plus de 10 connexions échouées en 5 min (force brute) | Tentatives avec de faux identifiants |
 | CertificatBientotExpire | Un certificat expire dans moins de 7 jours | |

@@ -63,3 +63,45 @@ export interface Notification {
 export interface MesNotifications extends Page<Notification> {
   nonLues: number;
 }
+
+/** Produit de la boutique (US6). Prix en centimes, pour éviter les erreurs d'arrondi. */
+export interface Produit {
+  id: string;
+  nom: string;
+  description: string;
+  categorie: string;
+  prixCentimes: number;
+  stock: number;
+  exclusif: boolean;
+  limiteParClient: number;
+  imageId: string | null;
+}
+
+/** Produit créé par un gestionnaire (US7) */
+export interface NouveauProduit {
+  nom: string;
+  description: string;
+  categorie: string;
+  prixCentimes: number;
+  stock: number;
+  exclusif: boolean;
+  limiteParClient: number;
+}
+
+export type StatutCommande = 'EN_ATTENTE' | 'CONFIRMEE' | 'REFUSEE';
+
+export type MotifRefus = 'RUPTURE' | 'PRODUIT_INCONNU' | 'LIMITE_PAR_CLIENT';
+
+/** Commande du membre (US8, US10) : nom et prix connus une fois confirmée par le catalogue */
+export interface Commande {
+  id: string;
+  produitId: string;
+  quantite: number;
+  statut: StatutCommande;
+  nomProduit: string | null;
+  prixUnitaireCentimes: number | null;
+  montantCentimes: number | null;
+  motifRefus: MotifRefus | null;
+  dateCreation: string;
+  dateMiseAJour: string;
+}

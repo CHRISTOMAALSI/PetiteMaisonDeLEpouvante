@@ -87,16 +87,24 @@ spec:
         # d'événements en attente seul ne suffit pas : sous forte charge, la file n'est
         # presque jamais vide alors que tout fonctionne (constaté lors du test de charge).
         # Si Kafka est arrêté, la position du topic disparaît : l'alerte se déclenche aussi.
+        # Évaluée pour chaque service émetteur, avec le topic sur lequel il publie.
         - alert: OutboxBloquee
           expr: |
-            max(petitemaison_outbox_en_attente) > 0
-              unless on() (sum(rate(kafka_topic_partition_current_offset{topic="troc.annonces"}[2m])) > 0)
+            max by (application) (petitemaison_outbox_en_attente) > 0
+              unless on (application) (
+                  label_replace(sum(rate(kafka_topic_partition_current_offset{topic="troc.annonces"}[2m])) > 0,
+                                "application", "troc", "", "")
+                or label_replace(sum(rate(kafka_topic_partition_current_offset{topic="commandes.commandes"}[2m])) > 0,
+                                "application", "commandes", "", "")
+                or label_replace(sum(rate(kafka_topic_partition_current_offset{topic="catalogue.stock"}[2m])) > 0,
+                                "application", "catalogue", "", "")
+              )
           for: 2m
           labels:
             severity: critical
           annotations:
-            summary: "{{ $value }} événement(s) en attente, plus rien n'est publié sur Kafka"
-            description: "Des événements de troc attendent et aucun n'est arrivé sur troc.annonces depuis 2 minutes : troc n'arrive plus à publier sur Kafka. Les annonces sont créées, les notifications partiront au retour de Kafka."
+            summary: "{{ $labels.application }} : {{ $value }} événement(s) en attente, plus rien n'est publié sur Kafka"
+            description: "Des événements de {{ $labels.application }} attendent et plus rien n'arrive sur son topic depuis 2 minutes : le service n'arrive plus à publier sur Kafka. Rien n'est perdu : les événements partiront au retour de Kafka (troc : notifications ; commandes et catalogue : confirmation des commandes, qui restent en attente)."
 
         # Retard = fin de partition - position du groupe. kafka_consumergroup_lag n'est pas
         # utilisé : il vaut -1 pour une partition jamais lue et cacherait un abonné arrêté.
@@ -120,7 +128,7 @@ spec:
             severity: warning
           annotations:
             summary: "{{ $value | humanize }} message(s) invalide(s) ignoré(s) sur {{ $labels.topic }}"
-            description: "Un émetteur publie un format incorrect : les membres concernés ne sont pas notifiés. Voir les journaux de notifications."
+            description: "Un émetteur publie un format incorrect sur {{ $labels.topic }} : ces messages ne sont pas traités (notifications non créées, ou commandes restées en attente). Voir les journaux du service abonné."
 
     # -------------------------------------------------------------------------
     - name: petitemaison.securite

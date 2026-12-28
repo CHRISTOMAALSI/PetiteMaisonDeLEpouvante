@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { throwError } from 'rxjs';
 
-import { Annonce, Categorie, Page } from '../app/shared/modeles';
+import { Annonce, Categorie, Commande, Page, Produit } from '../app/shared/modeles';
 
 export const CATEGORIES: Categorie[] = [
   { code: 'FIGURINES', libelle: 'Figurines' },
@@ -18,6 +18,37 @@ export function uneAnnonce(modif: Partial<Annonce> = {}): Annonce {
     recherche: 'Un poster de Suspiria',
     auteur: 'lucie',
     datePublication: '2026-10-31T20:00:00Z',
+    ...modif,
+  };
+}
+
+export function unProduit(modif: Partial<Produit> = {}): Produit {
+  return {
+    id: 'p1',
+    nom: 'Figurine exclusive Chucky',
+    description: 'Édition limitée numérotée, 30 cm',
+    categorie: 'FIGURINES',
+    prixCentimes: 14990,
+    stock: 8,
+    exclusif: true,
+    limiteParClient: 2,
+    imageId: 'i1',
+    ...modif,
+  };
+}
+
+export function uneCommande(modif: Partial<Commande> = {}): Commande {
+  return {
+    id: 'c1',
+    produitId: 'p1',
+    quantite: 2,
+    statut: 'CONFIRMEE',
+    nomProduit: 'Figurine exclusive Chucky',
+    prixUnitaireCentimes: 14990,
+    montantCentimes: 29980,
+    motifRefus: null,
+    dateCreation: '2026-12-28T10:00:00Z',
+    dateMiseAJour: '2026-12-28T10:00:02Z',
     ...modif,
   };
 }

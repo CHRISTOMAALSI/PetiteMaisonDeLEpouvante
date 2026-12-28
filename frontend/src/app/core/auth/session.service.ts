@@ -5,7 +5,7 @@ import { map, of, switchMap } from 'rxjs';
 
 /**
  * État de connexion exposé sous forme de signaux, pour les composants.
- * Les rôles servent uniquement à l'affichage (bouton « Retirer ») : c'est le serveur
+ * Les rôles servent uniquement à l'affichage (bouton « Retirer », gestion de la boutique) : c'est le serveur
  * qui vérifie réellement les droits à chaque requête.
  */
 @Injectable({ providedIn: 'root' })
@@ -32,6 +32,8 @@ export class SessionService {
   readonly pseudo = computed(() => (this.utilisateur()?.preferred_username as string | undefined) ?? '');
 
   readonly estModerateur = computed(() => this.roles().includes('MODERATEUR'));
+
+  readonly estGestionnaire = computed(() => this.roles().includes('GESTIONNAIRE'));
 
   seConnecter(): void {
     this.oidc.authorize();
