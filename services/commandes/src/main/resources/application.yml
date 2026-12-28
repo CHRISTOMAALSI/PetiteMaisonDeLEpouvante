@@ -34,6 +34,13 @@ spring:
   kafka:
     # Kafka de docker-compose, publié sur ce PC
     bootstrap-servers: localhost:9095
+    consumer:
+      group-id: commandes
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # Première connexion du groupe : lire le topic depuis le début, pour ne manquer
+      # aucune réponse du catalogue publiée avant le premier démarrage du service
+      auto-offset-reset: earliest
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer

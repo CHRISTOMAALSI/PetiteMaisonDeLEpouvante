@@ -89,6 +89,24 @@ public class Produit {
         this.stock = nouveauStock;
     }
 
+    /** Le stock couvre-t-il la quantité demandée ? */
+    public boolean peutFournir(int quantite) {
+        return quantite <= stock;
+    }
+
+    /**
+     * Réservation d'une commande : le stock diminue de la quantité commandée (CA9.1).
+     *
+     * @throws IllegalArgumentException si la quantité n'est pas positive ou dépasse le stock
+     */
+    public void reserver(int quantite) {
+        if (quantite < 1 || !peutFournir(quantite)) {
+            throw new IllegalArgumentException("Réservation impossible : " + quantite + " demandé(s), "
+                    + stock + " en stock");
+        }
+        this.stock -= quantite;
+    }
+
     /** Remplace l'image : la nouvelle a toujours un nouvel identifiant. */
     public void changerImage(UUID nouvelleImageId) {
         this.imageId = nouvelleImageId;

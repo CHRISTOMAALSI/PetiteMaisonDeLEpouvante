@@ -31,6 +31,29 @@ spring:
   flyway:
     locations: classpath:db/migration
 
+  kafka:
+    # Kafka de docker-compose, publié sur ce PC
+    bootstrap-servers: localhost:9095
+    consumer:
+      group-id: catalogue
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # Première connexion du groupe : lire le topic depuis le début, pour ne manquer
+      # aucune commande passée avant le premier démarrage du service
+      auto-offset-reset: earliest
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # Message confirmé seulement une fois écrit par le broker ; jamais en double
+      # à cause d'une nouvelle tentative réseau (producteur idempotent)
+      acks: all
+      properties:
+        enable.idempotence: true
+        # Kafka arrêté : abandon rapide, l'outbox réessaiera (sinon blocage d'une minute)
+        max.block.ms: 5000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 8000
+
   servlet:
     multipart:
       # Image d'un produit : 5 Mo au plus (ADR 003). Au-delà, refus 413 avant toute lecture
@@ -54,6 +77,8 @@ petitemaison:
   securite:
     # audience exigée dans le JWT (claim « aud ») : le token doit être destiné à notre API
     audience: petitemaison-api
+  outbox:
+    intervalle-ms: 2000         # publication des événements en attente toutes les 2 s
 
 management:
   # Port technique, séparé de l'API (8083) : santé et métriques n'y passent jamais.
