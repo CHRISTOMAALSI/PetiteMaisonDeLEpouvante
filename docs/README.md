@@ -14,7 +14,7 @@ Documentation du processus de développement et de la V1 de la plateforme. Elle 
 
 | Document | Contenu |
 | --- | --- |
-| [Exigences et backlog](2-realisation/exigences-backlog.md) | Exigences de la plateforme, périmètre du prototype, backlog de l'incrément 1 (troc et notifications) avec ses critères d'acceptation |
+| [Exigences et backlog](2-realisation/exigences-backlog.md) | Exigences de la plateforme, périmètre du prototype, backlog de l'incrément 1 (troc et notifications) et de l'incrément 2 (boutique) avec leurs critères d'acceptation |
 | [Architecture technique](2-realisation/architecture.md) | Schéma du prototype, parcours publication → notification, choix techniques justifiés, sécurité par couche, architecture cible |
 | [Expérimentation en bac à sable : Argo CD](2-realisation/experimentation-argocd.md) | Protocole, environnement, étapes pour reproduire, résultats mesurés, difficultés, limites, conclusion |
 | [Test de charge](2-realisation/test-de-charge.md) | Vérification de l'indicateur I4 avec k6 : protocole, résultats à 50 et 200 membres, point de rupture, ce qu'a vu la supervision, suites |
@@ -32,3 +32,5 @@ Choix techniques justifiés, au format ADR (Architecture Decision Record) :
 | ADR | Décision |
 | --- | --- |
 | [001](decisions/001-deploiement-argocd-image-updater.md) | Déploiement continu par Argo CD et Image Updater en mode pull request |
+| [002](decisions/002-saga-commande-choregraphiee.md) | Saga de commande chorégraphiée par événements Kafka (incrément 2) |
+| [003](decisions/003-images-en-base.md) | Images stockées dans la base de chaque service |
