@@ -547,7 +547,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Événements en attente (outbox de troc)",
+      "title": "Événements en attente (outbox)",
       "description": "Normal : 0. S'il monte, Kafka est injoignable depuis troc ; les événements partiront à son retour.",
       "id": 13,
       "datasource": {
@@ -563,8 +563,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(petitemaison_outbox_en_attente)",
-          "legendFormat": "en attente",
+          "expr": "max by (application) (petitemaison_outbox_en_attente)",
+          "legendFormat": "{{application}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"

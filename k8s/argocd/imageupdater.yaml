@@ -34,6 +34,10 @@ spec:
           imageName: ghcr.io/christomaalsi/petitemaison-troc
         - alias: notifications
           imageName: ghcr.io/christomaalsi/petitemaison-notifications
+        - alias: catalogue
+          imageName: ghcr.io/christomaalsi/petitemaison-catalogue
+        - alias: commandes
+          imageName: ghcr.io/christomaalsi/petitemaison-commandes
         - alias: gateway
           imageName: ghcr.io/christomaalsi/petitemaison-gateway
         - alias: frontend

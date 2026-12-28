@@ -8,6 +8,9 @@ metadata:
     app.kubernetes.io/name: gateway
   annotations:
     cert-manager.io/cluster-issuer: autorite-petitemaison
+    # Photo d'un produit : 5 Mo au plus (ADR 003), requête multipart de 6 Mo au plus,
+    # comme le service catalogue (au-delà, il répond lui-même 413). Défaut de NGINX : 1 Mo.
+    nginx.ingress.kubernetes.io/proxy-body-size: 6m
 spec:
   ingressClassName: nginx
   # HTTPS ; HTTP est redirigé vers HTTPS par l'Ingress NGINX

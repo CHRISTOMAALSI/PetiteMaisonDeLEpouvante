@@ -14,7 +14,7 @@ set -uo pipefail
 FRONT=${FRONT:-http://localhost:4200}
 API=${API:-http://localhost:8080/api}
 TOKEN_URL=${TOKEN_URL:-http://localhost:8280/realms/petitemaison/protocol/openid-connect/token}
-# Temps laissé à un événement pour aller de troc à notifications via Kafka
+# Temps laissé à un événement pour traverser Kafka (troc vers notifications ; saga des commandes)
 ATTENTE_KAFKA=${ATTENTE_KAFKA:-30}
 
 TEMP=$(mktemp -d)
@@ -51,13 +51,16 @@ verifier "publication refusée sans jeton (401)" \
 echo "Isolement des services"
 verifier "troc non joignable directement (seulement via la gateway)" '[[ $(code http://localhost:8081/troc/annonces) == 000 ]]'
 verifier "notifications non joignable directement" '[[ $(code http://localhost:8082/notifications/mes-notifications) == 000 ]]'
+verifier "catalogue non joignable directement" '[[ $(code http://localhost:8083/catalogue/produits) == 000 ]]'
+verifier "commandes non joignable directement" '[[ $(code http://localhost:8084/commandes/mes-commandes) == 000 ]]'
 verifier "port technique de la gateway non publié" '[[ $(code http://localhost:8090/actuator/health) == 000 ]]'
 
 echo "Parcours membre : centres d'intérêt, publication, notification"
 LUCIE=$(jeton lucie 'Lucie#Frisson2026')
 VICTOR=$(jeton victor 'Victor#Frisson2026')
 MODERATEUR=$(jeton moderateur 'Moderateur#Frisson2026')
-verifier "jetons obtenus auprès de Keycloak" '[[ -n $LUCIE && -n $VICTOR && -n $MODERATEUR ]]'
+GESTIONNAIRE=$(jeton gestionnaire 'Gestionnaire#Frisson2026')
+verifier "jetons obtenus auprès de Keycloak" '[[ -n $LUCIE && -n $VICTOR && -n $MODERATEUR && -n $GESTIONNAIRE ]]'
 
 # victor ajoute GOODIES à ses centres d'intérêt (en gardant les autres)
 CENTRES=$(curl -s --max-time 30 "$API/notifications/centres-interet" -H "Authorization: Bearer $VICTOR" \
@@ -90,6 +93,42 @@ verifier "un membre ne peut pas retirer une annonce (403)" '[[ $(code -X POST "$
 verifier "le modérateur retire l'annonce (204)" '[[ $(code -X POST "$API/troc/annonces/$ANNONCE/retrait" \
   -H "Authorization: Bearer $MODERATEUR" -H "Content-Type: application/json" -d "$RETRAIT") == 204 ]]'
 verifier "l'annonce retirée n'est plus visible (404)" '[[ -n $ANNONCE && $(code "$API/troc/annonces/$ANNONCE") == 404 ]]'
+
+echo "Boutique : produit, commandes et saga (catalogue <-> commandes via Kafka)"
+verifier "produits publics (200)" '[[ $(code "$API/catalogue/produits") == 200 ]]'
+PRODUIT_JSON='{"nom":"Produit du test de fumée","description":"Produit créé par le test de fumée","categorie":"GOODIES","prixCentimes":1990,"stock":1,"exclusif":true,"limiteParClient":1}'
+verifier "un membre ne peut pas créer de produit (403)" '[[ $(code -X POST "$API/catalogue/produits" \
+  -H "Authorization: Bearer $LUCIE" -H "Content-Type: application/json" -d "$PRODUIT_JSON") == 403 ]]'
+STATUT=$(curl -s --max-time 30 -o "$TEMP/produit.json" -w '%{http_code}' -X POST "$API/catalogue/produits" \
+  -H "Authorization: Bearer $GESTIONNAIRE" -H "Content-Type: application/json" -d "$PRODUIT_JSON")
+PRODUIT=$(jq -r '.id // empty' "$TEMP/produit.json" 2>/dev/null)
+verifier "le gestionnaire crée un produit en 1 exemplaire (201)" '[[ $STATUT == 201 && -n $PRODUIT ]]'
+
+# Commande acceptée tout de suite (202, en attente), puis confirmée ou refusée par la saga
+commander() { # jeton -> identifiant de la commande
+  curl -s --max-time 30 -X POST "$API/commandes" -H "Authorization: Bearer $1" -H "Content-Type: application/json" \
+    -d "{\"produitId\":\"$PRODUIT\",\"quantite\":1}" | jq -r '.id // empty'
+}
+statut_final() { # jeton commande -> statut une fois la saga terminée (ou EN_ATTENTE après le délai)
+  local statut=""
+  for _ in $(seq 1 "$ATTENTE_KAFKA"); do
+    statut=$(curl -s --max-time 30 "$API/commandes/$2" -H "Authorization: Bearer $1" | jq -r '"\(.statut) \(.motifRefus) \(.montantCentimes)"')
+    [[ $statut != EN_ATTENTE* ]] && break
+    sleep 1
+  done
+  echo "$statut"
+}
+COMMANDE_LUCIE=$(commander "$LUCIE")
+verifier "lucie commande (202)" '[[ -n $COMMANDE_LUCIE ]]'
+verifier "sa commande est confirmée au prix du catalogue (saga via Kafka)" \
+  '[[ $(statut_final "$LUCIE" "$COMMANDE_LUCIE") == "CONFIRMEE null 1990" ]]'
+COMMANDE_VICTOR=$(commander "$VICTOR")
+verifier "victor commande le même produit, épuisé : refus pour rupture" \
+  '[[ -n $COMMANDE_VICTOR && $(statut_final "$VICTOR" "$COMMANDE_VICTOR") == "REFUSEE RUPTURE null" ]]'
+verifier "stock du produit à 0, jamais négatif" \
+  '[[ $(curl -s --max-time 30 "$API/catalogue/produits/$PRODUIT" | jq -r .stock) == 0 ]]'
+verifier "victor ne voit pas la commande de lucie (404)" \
+  '[[ $(code "$API/commandes/$COMMANDE_LUCIE" -H "Authorization: Bearer $VICTOR") == 404 ]]'
 
 echo
 if (( ECHECS == 0 )); then echo "Test de fumée réussi"; else echo "$ECHECS contrôle(s) en échec"; fi

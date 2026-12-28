@@ -99,7 +99,7 @@ jobs:
         run: |
           echo "$GHCR_TOKEN" | docker login ghcr.io -u "$ACTEUR" --password-stdin
           proprietaire="${GITHUB_REPOSITORY_OWNER,,}"   # ghcr exige des minuscules
-          for image in troc notifications gateway frontend; do
+          for image in troc notifications catalogue commandes gateway frontend; do
             for tag in "sha-${COMMIT::7}" latest; do
               cible="ghcr.io/${proprietaire}/petitemaison-${image}:${tag}"
               docker tag "petitemaison/${image}:dev" "$cible"

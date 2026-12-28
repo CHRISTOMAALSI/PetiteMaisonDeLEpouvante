@@ -14,7 +14,7 @@ spec:
     matchExpressions:
       - key: app.kubernetes.io/name
         operator: In
-        values: [troc, notifications, gateway]
+        values: [troc, notifications, catalogue, commandes, gateway]
   podMetricsEndpoints:
     - port: management
       path: /actuator/prometheus
