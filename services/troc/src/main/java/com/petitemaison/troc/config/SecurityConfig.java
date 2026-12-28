@@ -48,6 +48,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/troc/annonces").hasRole("MEMBRE")
                         // US3 : retirer est réservé aux modérateurs
                         .requestMatchers(HttpMethod.POST, "/troc/annonces/*/retrait").hasRole("MODERATEUR")
+                        // US12 : ses propres annonces, et la clôture (l'auteur est vérifié par le service)
+                        .requestMatchers(HttpMethod.GET, "/troc/mes-annonces").hasRole("MEMBRE")
+                        .requestMatchers(HttpMethod.POST, "/troc/annonces/*/cloture").hasRole("MEMBRE")
                         // Tout le reste est fermé
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth2 -> oauth2

@@ -69,3 +69,70 @@
     }
   }
 </section>
+
+<section aria-labelledby="titre-annonces">
+  <h2 id="titre-annonces">Mes annonces</h2>
+  <p class="aide">Clôturez une annonce quand l'objet a trouvé preneur : elle n'apparaîtra plus dans la liste publique.</p>
+
+  <div aria-live="polite">
+    @if (erreurAnnonces(); as message) {
+      <p class="message erreur" role="alert">{{ message }}</p>
+    }
+  </div>
+  @if (mesAnnonces(); as m) {
+    @if (m.contenu.length === 0) {
+      <p class="vide">Vous n'avez publié aucune annonce. <a routerLink="/publier">Publier une annonce</a></p>
+    } @else {
+      <ul class="mes-annonces">
+        @for (a of m.contenu; track a.id) {
+          <li>
+            <div>
+              <span class="statut statut-{{ a.statut.toLowerCase() }}">{{ libellesStatut[a.statut] }}</span>
+              @if (a.statut === 'PUBLIEE') {
+                <a [routerLink]="['/annonces', a.id]">{{ a.titre }}</a>
+              } @else {
+                <span class="titre">{{ a.titre }}</span>
+              }
+              <span class="meta">
+                publiée le {{ a.datePublication | date: 'd MMMM y' }}
+                @if (a.dateCloture) {
+                  · clôturée le {{ a.dateCloture | date: 'd MMMM y' }}
+                }
+                @if (a.dateRetrait) {
+                  · retirée le {{ a.dateRetrait | date: 'd MMMM y' }}
+                }
+              </span>
+              @if (a.motifRetrait) {
+                <span class="meta motif">Motif : {{ a.motifRetrait }}</span>
+              }
+            </div>
+            @if (a.statut === 'PUBLIEE') {
+              @if (aConfirmer() === a.id) {
+                <div class="confirmation">
+                  <span>Clôturer définitivement ?</span>
+                  <button type="button" class="bouton" (click)="cloturer(a.id)">
+                    Confirmer<span class="visuellement-cache"> la clôture : {{ a.titre }}</span>
+                  </button>
+                  <button type="button" class="bouton secondaire" (click)="aConfirmer.set(null)">Annuler</button>
+                </div>
+              } @else {
+                <button type="button" class="bouton secondaire" (click)="aConfirmer.set(a.id)">
+                  Clôturer<span class="visuellement-cache"> : {{ a.titre }}</span>
+                </button>
+              }
+            }
+          </li>
+        }
+      </ul>
+      @if (m.totalPages > 1) {
+        <nav class="pagination" aria-label="Pages de mes annonces">
+          <button type="button" class="bouton secondaire" [disabled]="m.page === 0"
+                  (click)="chargerMesAnnonces(m.page - 1)">Plus récentes</button>
+          <span>Page {{ m.page + 1 }} sur {{ m.totalPages }}</span>
+          <button type="button" class="bouton secondaire" [disabled]="m.page + 1 >= m.totalPages"
+                  (click)="chargerMesAnnonces(m.page + 1)">Plus anciennes</button>
+        </nav>
+      }
+    }
+  }
+</section>

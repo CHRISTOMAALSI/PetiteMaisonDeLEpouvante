@@ -74,7 +74,7 @@ Une annonce est un objet qu'un **particulier** propose à la communauté, en éc
 | Recherché en échange | Ce que l'auteur souhaite recevoir | Facultatif, 200 caractères au maximum, uniquement pour un échange |
 | Auteur | Pseudo public du membre | Issu du jeton, jamais saisi |
 | Date de publication | | Fixée par le serveur |
-| Statut | `PUBLIEE` ou `RETIREE` | `PUBLIEE` à la création |
+| Statut | `PUBLIEE`, `RETIREE` (par la modération) ou `CLOTUREE` (par l'auteur, US12) | `PUBLIEE` à la création. Seule une annonce publiée peut être retirée ou clôturée |
 
 **Catégories** : `FIGURINES`, `FILMS` (DVD, Blu-ray), `BANDES_DESSINEES`, `JEUX_DE_SOCIETE`, `GOODIES`, `FANZINES`.
 
@@ -181,13 +181,28 @@ Service : Keycloak (console de compte) · Priorité : importante
 
 Limite connue : la suppression efface le compte dans Keycloak, mais pas encore les données des services. Les centres d'intérêt et les notifications du membre restent en base sans être rattachés à un compte, et ses annonces gardent son pseudo. Il faudra une purge, par exemple en écoutant les événements de suppression de Keycloak.
 
+### US12 : gérer mes annonces
+
+> **En tant que** membre, **je veux** retrouver mes annonces et clôturer celles qui ont trouvé preneur, **afin que** la liste publique ne montre que des objets encore disponibles.
+
+Service : `troc` · Priorité : importante
+
+La clôture est distincte du retrait : le retrait est un acte de modération tracé (motif, date, modérateur), la clôture une décision de l'auteur. Rien n'est supprimé.
+
+| # | Critère d'acceptation |
+| --- | --- |
+| CA12.1 | **Étant donné** un membre connecté, **quand** il consulte ses annonces, **alors** il voit toutes les siennes, quel que soit leur statut, les plus récentes d'abord, avec le motif d'un éventuel retrait, mais jamais l'identité du modérateur |
+| CA12.2 | **Étant donné** l'auteur d'une annonce publiée, **quand** il la clôture, **alors** elle passe au statut `CLOTUREE` avec sa date de clôture, et n'apparaît plus dans la consultation publique (liste et détail) |
+| CA12.3 | **Étant donné** une annonce publiée, **quand** un autre membre, même modérateur, tente de la clôturer, **alors** la demande est refusée (403) ; sans jeton, 401 |
+| CA12.4 | **Étant donné** une annonce inexistante, déjà clôturée ou retirée, **quand** on tente de la clôturer, **alors** la demande est refusée (404) et une trace de retrait éventuelle reste intacte |
+
 ### Écrans (front Angular)
 
 | Écran | Accès | User stories |
 | --- | --- | --- |
 | Annonces : liste filtrable par catégorie et détail | Tout le monde | US1, et le bouton « Retirer » pour un modérateur (US3) |
 | Publier une annonce | Membre connecté | US2 |
-| Mon espace : mes centres d'intérêt et mes notifications | Membre connecté | US4, US5 |
+| Mon espace : mes centres d'intérêt, mes notifications et mes annonces (avec clôture) | Membre connecté | US4, US5, US12 |
 | Mon compte : console de compte Keycloak (profil, mot de passe, sessions, suppression) | Membre connecté | US11 |
 
 La connexion passe par Keycloak (OpenID Connect, Authorization Code + PKCE).

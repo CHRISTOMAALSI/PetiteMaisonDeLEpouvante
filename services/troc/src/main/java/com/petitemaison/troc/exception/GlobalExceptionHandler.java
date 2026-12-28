@@ -28,6 +28,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
+    @ExceptionHandler(PasAuteurException.class)
+    ProblemDetail pasAuteur(PasAuteurException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
+    }
+
     /** Deux modifications simultanées de la même annonce : la seconde est refusée. */
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     ProblemDetail conflit() {

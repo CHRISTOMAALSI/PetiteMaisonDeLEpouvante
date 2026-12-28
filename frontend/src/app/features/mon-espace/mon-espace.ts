@@ -5,11 +5,14 @@ import { RouterLink } from '@angular/router';
 
 import { CompteurNotificationsService } from '../../core/notifications/compteur-notifications.service';
 import { traduireErreur } from '../../shared/erreurs';
-import { Categorie, MesNotifications } from '../../shared/modeles';
+import { Categorie, MesNotifications, MonAnnonce, Page, StatutAnnonce } from '../../shared/modeles';
 import { TrocApiService } from '../annonces/troc-api.service';
 import { NotificationsApiService } from './notifications-api.service';
 
-/** US4 : choisir ses centres d'intérêt. US5 : consulter ses notifications et les marquer lues. */
+/**
+ * US4 : choisir ses centres d'intérêt. US5 : consulter ses notifications et les marquer lues.
+ * US12 : retrouver ses annonces et clôturer celles qui ont trouvé preneur.
+ */
 @Component({
   selector: 'app-mon-espace',
   imports: [DatePipe, ReactiveFormsModule, RouterLink],
@@ -31,6 +34,16 @@ export class MonEspace implements OnInit {
   protected readonly notifications = signal<MesNotifications | null>(null);
   protected readonly erreurNotifications = signal<string | null>(null);
 
+  protected readonly mesAnnonces = signal<Page<MonAnnonce> | null>(null);
+  protected readonly erreurAnnonces = signal<string | null>(null);
+  /** Annonce dont la clôture attend une confirmation */
+  protected readonly aConfirmer = signal<string | null>(null);
+  protected readonly libellesStatut: Record<StatutAnnonce, string> = {
+    PUBLIEE: 'Publiée',
+    CLOTUREE: 'Clôturée',
+    RETIREE: 'Retirée par la modération',
+  };
+
   ngOnInit(): void {
     this.troc.categories().subscribe({ next: (c) => this.categories.set(c), error: () => undefined });
     this.api.centresInteret().subscribe({
@@ -38,6 +51,7 @@ export class MonEspace implements OnInit {
       error: (e) => this.messageCentres.set({ texte: traduireErreur(e).message, erreur: true }),
     });
     this.chargerNotifications(0);
+    this.chargerMesAnnonces(0);
   }
 
   protected basculer(code: string, coche: boolean): void {
@@ -83,6 +97,29 @@ export class MonEspace implements OnInit {
         this.compteur.rafraichir();
       },
       error: (e) => this.erreurNotifications.set(traduireErreur(e).message),
+    });
+  }
+
+  protected chargerMesAnnonces(page: number): void {
+    this.troc.mesAnnonces(page).subscribe({
+      next: (r) => {
+        this.mesAnnonces.set(r);
+        this.erreurAnnonces.set(null);
+      },
+      error: (e) => this.erreurAnnonces.set(traduireErreur(e).message),
+    });
+  }
+
+  protected cloturer(id: string): void {
+    this.troc.cloturer(id).subscribe({
+      next: () => {
+        this.aConfirmer.set(null);
+        this.chargerMesAnnonces(this.mesAnnonces()?.page ?? 0);
+      },
+      error: (e) => {
+        this.aConfirmer.set(null);
+        this.erreurAnnonces.set(traduireErreur(e).message);
+      },
     });
   }
 }

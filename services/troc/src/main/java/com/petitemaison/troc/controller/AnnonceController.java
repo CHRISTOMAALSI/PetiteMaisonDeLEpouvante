@@ -3,6 +3,7 @@ package com.petitemaison.troc.controller;
 import com.petitemaison.troc.dto.AnnonceRequest;
 import com.petitemaison.troc.dto.AnnonceResponse;
 import com.petitemaison.troc.dto.CategorieResponse;
+import com.petitemaison.troc.dto.MonAnnonceResponse;
 import com.petitemaison.troc.dto.PageResponse;
 import com.petitemaison.troc.dto.RetraitRequest;
 import com.petitemaison.troc.model.Categorie;
@@ -69,6 +70,20 @@ public class AnnonceController {
     public ResponseEntity<Void> retirer(@PathVariable UUID id, @Valid @RequestBody RetraitRequest demande,
                                         @AuthenticationPrincipal Jwt jwt) {
         service.retirer(id, demande.motif(), jwt.getSubject());
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/mes-annonces")
+    public PageResponse<MonAnnonceResponse> mesAnnonces(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "" + AnnonceService.TAILLE_PAR_DEFAUT) int taille,
+            @AuthenticationPrincipal Jwt jwt) {
+        return service.mesAnnonces(jwt.getSubject(), page, taille);
+    }
+
+    @PostMapping("/annonces/{id}/cloture")
+    public ResponseEntity<Void> cloturer(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        service.cloturer(id, jwt.getSubject());
         return ResponseEntity.noContent().build();
     }
 

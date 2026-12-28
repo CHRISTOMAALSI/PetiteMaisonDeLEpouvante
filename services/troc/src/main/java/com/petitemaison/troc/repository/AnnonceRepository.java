@@ -17,5 +17,7 @@ public interface AnnonceRepository extends JpaRepository<Annonce, UUID> {
     Page<Annonce> findByStatutAndCategorieOrderByDatePublicationDesc(StatutAnnonce statut, Categorie categorie,
                                                                      Pageable page);
 
+    Page<Annonce> findByAuteurIdOrderByDatePublicationDesc(String auteurId, Pageable page);
+
     Optional<Annonce> findByIdAndStatut(UUID id, StatutAnnonce statut);
 }
