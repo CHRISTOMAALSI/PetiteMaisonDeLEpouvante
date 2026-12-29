@@ -11,11 +11,11 @@
 }
 
 @font-face {
-  font-family: 'Playfair Display Variable';
+  font-family: 'Cinzel Variable';
   font-style: normal;
   font-display: swap;
   font-weight: 400 900;
-  src: url('../fonts/playfair-display.woff2') format('woff2-variations');
+  src: url('../fonts/cinzel.woff2') format('woff2-variations');
 }
 
 :root,
@@ -32,7 +32,7 @@
 
   --keycloak-card-top-color: var(--pm-primaire);
   --pf-v5-global--FontFamily--text: 'Inter Variable', system-ui, sans-serif;
-  --pf-v5-global--FontFamily--heading: 'Playfair Display Variable', Georgia, serif;
+  --pf-v5-global--FontFamily--heading: 'Cinzel Variable', Georgia, serif;
   --pf-v5-global--BackgroundColor--100: var(--pm-surface);
   --pf-v5-global--Color--100: var(--pm-texte);
   --pf-v5-global--Color--200: var(--pm-aide);
@@ -83,7 +83,7 @@
 
 .pm-nom {
   font-family: var(--pf-v5-global--FontFamily--heading);
-  font-size: 1.9rem;
+  font-size: clamp(1.2rem, 4.5vw, 1.6rem);
   font-weight: 700;
   line-height: 1.1;
   color: var(--pm-accent);
@@ -152,4 +152,21 @@
 :focus-visible {
   outline: 3px solid var(--pm-accent);
   outline-offset: 2px;
+}
+
+/* Bouton « Montrer le mot de passe » : keycloak.v2 utilise des classes Font Awesome sans charger
+   leur feuille de styles, l'icône est donc dessinée ici (masque SVG à la couleur du texte) */
+.pf-v5-c-button.pf-m-control .fa-eye::before,
+.pf-v5-c-button.pf-m-control .fa-eye-slash::before {
+  content: '';
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: middle;
+  background: currentColor;
+  mask: url('../img/oeil.svg') center / contain no-repeat;
+}
+
+.pf-v5-c-button.pf-m-control .fa-eye-slash::before {
+  mask-image: url('../img/oeil-barre.svg');
 }

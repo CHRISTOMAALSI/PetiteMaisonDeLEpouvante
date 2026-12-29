@@ -66,6 +66,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/mon-compte/mon-compte').then((m) => m.MonCompte),
   },
   {
+    path: 'messages',
+    title: "Mes messages | La Petite Maison de l'Épouvante",
+    // Conversations avec les autres membres au sujet des annonces (US15)
+    canActivate: [autoLoginPartialRoutesGuard],
+    loadComponent: () => import('./features/messages/messages').then((m) => m.Messages),
+  },
+  {
     path: 'mes-commandes',
     title: "Mes commandes | La Petite Maison de l'Épouvante",
     canActivate: [autoLoginPartialRoutesGuard],

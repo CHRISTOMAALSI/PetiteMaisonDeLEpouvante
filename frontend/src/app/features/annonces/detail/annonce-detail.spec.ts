@@ -9,18 +9,27 @@ import { TrocApiService } from '../troc-api.service';
 import { AnnonceDetail } from './annonce-detail';
 
 describe('AnnonceDetail', () => {
-  const api = { categories: vi.fn(), annonce: vi.fn(), retirer: vi.fn(), urlPhoto: (id: string) => `/photos/${id}` };
+  const api = {
+    categories: vi.fn(),
+    annonce: vi.fn(),
+    retirer: vi.fn(),
+    contacter: vi.fn(),
+    urlPhoto: (id: string) => `/photos/${id}`,
+  };
   const estModerateur = signal(false);
+  const session = { estModerateur, connecte: signal(false), pseudo: signal('victor'), seConnecter: vi.fn() };
 
   beforeEach(() => {
     vi.clearAllMocks();
     estModerateur.set(false);
+    session.connecte.set(false);
+    session.pseudo.set('victor');
     api.categories.mockReturnValue(of(CATEGORIES));
     api.annonce.mockReturnValue(of(uneAnnonce()));
     api.retirer.mockReturnValue(of(undefined));
     TestBed.configureTestingModule({
       imports: [AnnonceDetail],
-      providers: [provideRouter([]), { provide: TrocApiService, useValue: api }, { provide: SessionService, useValue: { estModerateur } }],
+      providers: [provideRouter([]), { provide: TrocApiService, useValue: api }, { provide: SessionService, useValue: session }],
     });
   });
 
@@ -115,5 +124,63 @@ describe('AnnonceDetail', () => {
 
     expect(page.querySelector('img')).toBeNull();
     expect(page.querySelector('app-illustration')).not.toBeNull();
+  });
+
+  describe('contacter l’auteur (US15)', () => {
+    async function ecrire(fixture: Awaited<ReturnType<typeof afficher>>['fixture'], texte: string) {
+      const page = fixture.nativeElement as HTMLElement;
+      const champ = page.querySelector('#message-contact') as HTMLTextAreaElement;
+      champ.value = texte;
+      champ.dispatchEvent(new Event('input'));
+      (champ.closest('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+    }
+
+    it('propose à un visiteur de se connecter, pour revenir ensuite sur l’annonce', async () => {
+      const { page } = await afficher();
+
+      expect(page.querySelector('#titre-contact')?.textContent).toContain('Contacter lucie');
+      expect(page.querySelector('#message-contact')).toBeNull();
+      const bouton = Array.from(page.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('Se connecter pour contacter'),
+      );
+      bouton?.click();
+      expect(session.seConnecter).toHaveBeenCalledWith('/annonces/a1');
+    });
+
+    it('envoie le premier message puis ouvre la conversation', async () => {
+      session.connecte.set(true);
+      api.contacter.mockReturnValue(of({ id: 'c1' }));
+      const { fixture } = await afficher();
+      const navigation = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      await ecrire(fixture, '  Toujours disponible ?  ');
+
+      expect(api.contacter).toHaveBeenCalledWith('a1', 'Toujours disponible ?');
+      expect(navigation).toHaveBeenCalledWith(['/messages'], { queryParams: { conversation: 'c1' } });
+    });
+
+    it('n’envoie pas un message vide et affiche le refus du serveur (coordonnées)', async () => {
+      session.connecte.set(true);
+      const { fixture, page } = await afficher();
+
+      await ecrire(fixture, '   ');
+      expect(api.contacter).not.toHaveBeenCalled();
+
+      api.contacter.mockReturnValue(
+        echec(400, { erreurs: { texte: 'les coordonnées (email, téléphone, lien) sont interdites dans un message' } }),
+      );
+      await ecrire(fixture, 'Mon numéro : 06 12 34 56 78');
+      expect(page.querySelector('#erreur-contact')?.textContent).toContain('coordonnées');
+    });
+
+    it('renvoie l’auteur vers ses messages au lieu de lui proposer de se contacter', async () => {
+      session.connecte.set(true);
+      session.pseudo.set('lucie');
+      const { page } = await afficher();
+
+      expect(page.querySelector('#message-contact')).toBeNull();
+      expect(page.querySelector('.contact a[href="/messages"]')).not.toBeNull();
+    });
   });
 });

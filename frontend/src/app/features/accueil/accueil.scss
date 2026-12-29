@@ -64,8 +64,7 @@ h1 {
 
 .devise {
   margin: 0 0 1.25rem;
-  font-family: var(--police-titres);
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-style: italic;
   color: var(--couleur-accent);
 }
@@ -133,7 +132,6 @@ h1 {
 
   strong {
     display: block;
-    font-family: var(--police-titres);
     font-size: 2.4rem;
     line-height: 1.1;
     color: var(--couleur-accent);
@@ -157,14 +155,6 @@ h1 {
 .carte h3 {
   margin: 0 0 0.5rem;
   font-size: 1.2rem;
-
-  a {
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
 }
 
 
@@ -188,10 +178,12 @@ h1 {
   list-style: none;
 
   li {
+    position: relative;
     padding-top: 1rem;
     border-top: 2px solid var(--couleur-primaire);
   }
 
+  /* Article entièrement cliquable, comme les cartes */
   h3 {
     margin: 0.25rem 0 0.5rem;
     font-size: 1.2rem;
@@ -199,10 +191,16 @@ h1 {
     a {
       text-decoration: none;
 
-      &:hover {
-        text-decoration: underline;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
       }
     }
+  }
+
+  li:hover h3 a {
+    text-decoration: underline;
   }
 
   p:last-child {

@@ -84,4 +84,33 @@ describe('TrocApiService', () => {
     expect((requete.request.body as FormData).get('photo')).toBe(fichier);
     expect(service.urlPhoto('i/1')).toBe(`${API}/troc/images/i%2F1`);
   });
+
+  it('contacte l’auteur d’une annonce avec un premier message (US15)', () => {
+    service.contacter('a1', 'Toujours disponible ?').subscribe();
+    const requete = http.expectOne(`${API}/troc/annonces/a1/conversations`);
+
+    expect(requete.request.method).toBe('POST');
+    expect(requete.request.body).toEqual({ texte: 'Toujours disponible ?' });
+  });
+
+  it('liste les conversations, lit un fil et y répond', () => {
+    service.conversations().subscribe();
+    expect(http.expectOne(`${API}/troc/conversations`).request.method).toBe('GET');
+
+    service.conversation('c/1').subscribe();
+    expect(http.expectOne(`${API}/troc/conversations/c%2F1/messages`).request.method).toBe('GET');
+
+    service.repondre('c1', 'Samedi ?').subscribe();
+    const reponse = http.expectOne(`${API}/troc/conversations/c1/messages`);
+    expect(reponse.request.method).toBe('POST');
+    expect(reponse.request.body).toEqual({ texte: 'Samedi ?' });
+  });
+
+  it('donne le nombre de messages non lus', () => {
+    let nonLus = -1;
+    service.messagesNonLus().subscribe((n) => (nonLus = n));
+    http.expectOne(`${API}/troc/conversations/non-lus`).flush({ nonLus: 4 });
+
+    expect(nonLus).toBe(4);
+  });
 });

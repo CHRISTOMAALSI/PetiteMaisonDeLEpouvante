@@ -183,6 +183,7 @@ nav a {
 /* Panneau déroulant sous le bouton du compte */
 .panneau-compte {
   position: absolute;
+  z-index: 1; /* au-dessus du filet rouge de la barre */
   top: calc(100% + 0.6rem);
   right: 0;
   display: none;

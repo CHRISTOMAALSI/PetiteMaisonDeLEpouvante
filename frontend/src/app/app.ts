@@ -20,6 +20,6 @@ import { PiedDePage } from './core/layout/pied-de-page/pied-de-page';
 export class App {
   constructor() {
     // Retour d'une action de compte faite dans Keycloak (profil, mot de passe)
-    inject(SessionService).reprendreApresActionDeCompte();
+    inject(SessionService).reprendreApresKeycloak();
   }
 }

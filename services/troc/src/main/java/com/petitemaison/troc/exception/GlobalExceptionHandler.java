@@ -3,6 +3,7 @@ package com.petitemaison.troc.exception;
 import com.petitemaison.troc.image.ImageInvalideException;
 import com.petitemaison.troc.image.ImageTropLourdeException;
 import org.jspecify.annotations.Nullable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -28,6 +29,29 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(AnnonceIntrouvableException.class)
     ProblemDetail annonceIntrouvable(AnnonceIntrouvableException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(ConversationIntrouvableException.class)
+    ProblemDetail conversationIntrouvable(ConversationIntrouvableException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    /** CA15.2 : l'auteur ne se contacte pas lui-même. */
+    @ExceptionHandler(ContactInterditException.class)
+    ProblemDetail contactInterdit(ContactInterditException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    /** CA15.6 : annonce clôturée ou retirée, on ne répond plus. */
+    @ExceptionHandler(ConversationFermeeException.class)
+    ProblemDetail conversationFermee(ConversationFermeeException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    /** Deux premiers contacts simultanés pour la même annonce : la contrainte d'unicité refuse le second. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail doublon() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Demande en double, recommencez");
     }
 
     @ExceptionHandler(PasAuteurException.class)
@@ -62,7 +86,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         for (FieldError erreur : e.getBindingResult().getFieldErrors()) {
             erreurs.putIfAbsent(erreur.getField(), erreur.getDefaultMessage());
         }
-        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(status, "Annonce invalide");
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(status, "Données invalides");
         probleme.setProperty("erreurs", erreurs);
         return handleExceptionInternal(e, probleme, headers, status, request);
     }

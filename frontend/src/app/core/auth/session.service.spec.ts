@@ -84,6 +84,14 @@ describe('SessionService', () => {
 
     expect(oidc.authorize).toHaveBeenCalled();
     expect(oidc.logoff).toHaveBeenCalled();
+    expect(sessionStorage.getItem('petitemaison.retour-apres-action')).toBeNull();
+  });
+
+  it('retient la page où revenir après une connexion demandée depuis une page précise', () => {
+    TestBed.inject(SessionService).seConnecter('/annonces/a1');
+
+    expect(oidc.authorize).toHaveBeenCalled();
+    expect(sessionStorage.getItem('petitemaison.retour-apres-action')).toBe('/annonces/a1');
   });
 
   it('expose le profil du membre, lu dans ses informations d’identité', () => {
@@ -141,7 +149,7 @@ describe('SessionService', () => {
     const session = TestBed.inject(SessionService);
     const router = TestBed.inject(Router);
 
-    session.reprendreApresActionDeCompte();
+    session.reprendreApresKeycloak();
     expect(sessionStorage.getItem('petitemaison.retour-apres-action')).toBeNull();
     await router.navigateByUrl('/');
     await new Promise((r) => setTimeout(r));
@@ -153,7 +161,7 @@ describe('SessionService', () => {
     const session = TestBed.inject(SessionService);
     const router = TestBed.inject(Router);
 
-    session.reprendreApresActionDeCompte();
+    session.reprendreApresKeycloak();
     await router.navigateByUrl('/');
 
     expect(router.url).toBe('/');
