@@ -305,7 +305,7 @@ Services : `catalogue`, `commandes` · Priorité : indispensable
 | CA9.2 | **Étant donné** un stock insuffisant, **quand** une commande est créée, **alors** elle passe à `REFUSEE` avec le motif `RUPTURE`, et le stock est inchangé |
 | CA9.3 | **Étant donné** un produit inexistant, **quand** une commande le vise, **alors** elle passe à `REFUSEE` avec le motif `PRODUIT_INCONNU` |
 | CA9.4 | **Étant donné** un client qui a déjà acheté la quantité maximale autorisée pour un produit, **quand** il le commande de nouveau, **alors** la commande passe à `REFUSEE` avec le motif `LIMITE_PAR_CLIENT` |
-| CA9.5 | **Étant donné** un produit en S exemplaires et N commandes simultanées d'un exemplaire (N > S), **alors** exactement S commandes sont confirmées, N − S sont refusées pour rupture, et le stock n'est jamais négatif (vérifié par le test de charge) |
+| CA9.5 | **Étant donné** un produit en S exemplaires et N commandes simultanées d'un exemplaire (N > S), **alors** exactement S commandes sont confirmées, N − S sont refusées pour rupture, et le stock n'est jamais négatif (vérifié par le [test de charge « figurine exclusive »](test-de-charge-figurine-exclusive.md) : 200 commandes pour 50 exemplaires) |
 | CA9.6 | **Étant donné** un événement de la saga reçu deux fois, **alors** il n'a d'effet qu'une fois : une seule réservation, un seul changement de statut |
 
 ### US10 : suivre mes commandes
