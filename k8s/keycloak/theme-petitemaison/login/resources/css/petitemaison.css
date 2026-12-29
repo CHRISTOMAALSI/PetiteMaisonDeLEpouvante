@@ -1,0 +1,155 @@
+/*
+ * Pages de connexion aux couleurs du site : fond sombre, accent rouge sang, mêmes polices.
+ * Les couleurs de PatternFly sont remplacées par celles du site via ses variables.
+ */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../fonts/inter.woff2') format('woff2-variations');
+}
+
+@font-face {
+  font-family: 'Playfair Display Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('../fonts/playfair-display.woff2') format('woff2-variations');
+}
+
+:root,
+.pf-v5-theme-dark {
+  color-scheme: dark;
+  --pm-texte: #ece8e4;
+  --pm-fond: #121012;
+  --pm-surface: #1e1a1d;
+  --pm-primaire: #b3261e;
+  --pm-primaire-fonce: #8c1d17;
+  --pm-accent: #f07167;
+  --pm-bordure: #3d363b;
+  --pm-aide: #b5aeb2;
+
+  --keycloak-card-top-color: var(--pm-primaire);
+  --pf-v5-global--FontFamily--text: 'Inter Variable', system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: 'Playfair Display Variable', Georgia, serif;
+  --pf-v5-global--BackgroundColor--100: var(--pm-surface);
+  --pf-v5-global--Color--100: var(--pm-texte);
+  --pf-v5-global--Color--200: var(--pm-aide);
+  --pf-v5-global--primary-color--100: var(--pm-primaire);
+  --pf-v5-global--primary-color--200: var(--pm-primaire-fonce);
+  --pf-v5-global--link--Color: var(--pm-accent);
+  --pf-v5-global--link--Color--hover: #ff9a92;
+  --pf-v5-global--active-color--100: var(--pm-accent);
+  --pf-v5-global--BorderColor--100: var(--pm-bordure);
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--pm-primaire);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--pm-primaire-fonce);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--pm-primaire-fonce);
+  --pf-v5-c-button--m-primary--Color: #fff;
+  --pf-v5-c-form-control--BackgroundColor: var(--pm-fond);
+  --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--pm-accent);
+  --pf-v5-c-form-control--hover--after--BorderBottomColor: var(--pm-accent);
+  --pf-v5-c-login__main--BackgroundColor: var(--pm-surface);
+}
+
+/* Fond : la même lueur rouge discrète que le site, à la place de l'image de Keycloak */
+.login-pf body {
+  background:
+    radial-gradient(ellipse 80rem 30rem at 50% -10rem, rgb(179 38 30 / 18%), transparent 70%),
+    var(--pm-fond);
+  color: var(--pm-texte);
+  font-family: var(--pf-v5-global--FontFamily--text);
+}
+
+/* En-tête : logo, nom et devise du site */
+#kc-header-wrapper {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.85rem;
+  align-items: center;
+  text-align: left;
+  font-size: 1rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#kc-header-wrapper::before {
+  content: '';
+  grid-row: span 2;
+  width: 3rem;
+  height: 3rem;
+  background: url('../img/logo.svg') no-repeat center / contain;
+}
+
+.pm-nom {
+  font-family: var(--pf-v5-global--FontFamily--heading);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--pm-accent);
+}
+
+.pm-devise {
+  font-style: italic;
+  color: var(--pm-aide);
+}
+
+/* Carte du formulaire (PatternFly définit ses couleurs au niveau de chaque composant) */
+.pf-v5-c-login__main {
+  --pf-v5-c-login__main--BackgroundColor: var(--pm-surface);
+  background-color: var(--pm-surface);
+  border: 1px solid var(--pm-bordure);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 45%);
+  overflow: hidden;
+}
+
+.pf-v5-c-login__main-header {
+  border-top-width: 3px;
+}
+
+#kc-page-title {
+  font-family: var(--pf-v5-global--FontFamily--heading);
+  font-weight: 600;
+  color: var(--pm-texte);
+}
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: var(--pm-fond);
+  --pf-v5-c-form-control--before--BorderColor: var(--pm-bordure);
+  --pf-v5-c-form-control--after--BorderBottomColor: var(--pm-bordure);
+  --pf-v5-c-form-control--hover--after--BorderBottomColor: var(--pm-accent);
+  --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--pm-accent);
+  border-radius: 0.5rem;
+}
+
+.pf-v5-c-button.pf-m-primary {
+  border-radius: 0.5rem;
+  background: linear-gradient(180deg, var(--pm-primaire), var(--pm-primaire-fonce));
+  font-weight: 600;
+  transition: box-shadow 180ms ease-out;
+}
+
+.pf-v5-c-button.pf-m-primary:hover {
+  box-shadow: 0 0 0 1px rgb(240 113 103 / 35%), 0 0.75rem 2rem rgb(179 38 30 / 25%);
+}
+
+/* Messages (information, avertissement) aux couleurs du site plutôt qu'en bleu */
+.pf-v5-c-alert.pf-m-info {
+  --pf-v5-c-alert--BorderTopColor: var(--pm-accent);
+  --pf-v5-c-alert--m-info__title--Color: var(--pm-accent);
+  --pf-v5-c-alert--m-info__icon--Color: var(--pm-accent);
+  --pf-v5-c-alert--BackgroundColor: var(--pm-fond);
+}
+
+.pf-v5-c-alert.pf-m-warning {
+  --pf-v5-c-alert--BorderTopColor: #ffd27a;
+  --pf-v5-c-alert--m-warning__title--Color: #ffd27a;
+  --pf-v5-c-alert--m-warning__icon--Color: #ffd27a;
+  --pf-v5-c-alert--BackgroundColor: var(--pm-fond);
+}
+
+:focus-visible {
+  outline: 3px solid var(--pm-accent);
+  outline-offset: 2px;
+}

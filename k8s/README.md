@@ -74,6 +74,18 @@ Puis ouvrir https://petitemaison.local.
 
 Le volume de PostgreSQL et le realm existent déjà : leurs scripts d'initialisation ne repassent pas. Avant de déployer catalogue et commandes, une seule fois : ajouter `CATALOGUE_DB_PASSWORD` et `COMMANDES_DB_PASSWORD` (aléatoires) au secret `postgres-identifiants`, créer les bases et utilisateurs `catalogue` et `commandes` (comme dans `postgres/01-bases.sh`), créer le rôle `GESTIONNAIRE` dans le realm, puis relancer `./scripts/k8s-comptes-demo.sh` (crée le compte `gestionnaire`). Les topics sont créés par Strimzi.
 
+### Cluster créé avant le thème des pages de connexion
+
+Le thème `petitemaison` (dossier `keycloak/theme-petitemaison/`, monté par la ConfigMap `keycloak-theme`) est déclaré dans le realm (`loginTheme`), mais le realm existant n'est pas réimporté. Une seule fois, après le déploiement :
+
+```bash
+kubectl --context petitemaison-k8s -n petitemaison exec deploy/keycloak -c keycloak -- sh -c \
+  '/opt/keycloak/bin/kcadm.sh update realms/petitemaison -s loginTheme=petitemaison --no-config \
+   --server http://localhost:8080 --realm master --user "$KC_BOOTSTRAP_ADMIN_USERNAME" --password "$KC_BOOTSTRAP_ADMIN_PASSWORD"'
+```
+
+Le même dossier est monté par Docker Compose pour l'environnement local.
+
 ## Déploiement continu : Argo CD et Image Updater
 
 Décision : [ADR 001](../docs/decisions/001-deploiement-argocd-image-updater.md). Argo CD aligne le cluster sur le dossier `k8s/` de la branche `main`, toutes les 60 secondes (pas de webhook possible vers un Minikube local). Il annule toute modification faite à la main dans le cluster et supprime ce qui a été retiré de Git. Les secrets, créés hors de Git, ne sont pas concernés.

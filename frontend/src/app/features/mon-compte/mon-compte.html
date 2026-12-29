@@ -1,0 +1,91 @@
+<h1>Mon compte</h1>
+<p class="intro">Vos informations personnelles et la sécurité de votre compte.</p>
+
+<section class="panneau" aria-labelledby="titre-profil">
+  <h2 id="titre-profil">Mon profil</h2>
+  @if (session.profil(); as p) {
+    <dl class="profil">
+      <div>
+        <dt>Pseudo</dt>
+        <dd>{{ p.pseudo }}</dd>
+      </div>
+      <div>
+        <dt>Adresse e-mail</dt>
+        <dd>
+          {{ p.email ?? 'Non renseignée' }}
+          @if (p.email) {
+            <span class="etiquette" [class.verifiee]="p.emailVerifie">{{
+              p.emailVerifie ? 'vérifiée' : 'non vérifiée'
+            }}</span>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Prénom</dt>
+        <dd>{{ p.prenom ?? 'Non renseigné' }}</dd>
+      </div>
+      <div>
+        <dt>Nom</dt>
+        <dd>{{ p.nom ?? 'Non renseigné' }}</dd>
+      </div>
+      <div>
+        <dt>Rôles</dt>
+        <dd class="etiquettes">
+          @for (role of roles(); track role) {
+            <span class="etiquette">{{ role }}</span>
+          } @empty {
+            <span>Aucun</span>
+          }
+        </dd>
+      </div>
+    </dl>
+  }
+  <button type="button" class="bouton" (click)="session.agirSurLeCompte('UPDATE_PROFILE')">
+    Modifier mon profil
+  </button>
+</section>
+
+<section class="panneau" aria-labelledby="titre-securite">
+  <h2 id="titre-securite">Sécurité</h2>
+  <p class="aide">
+    Les formulaires de mot de passe sont servis par notre service d'authentification : votre mot de
+    passe ne passe jamais par l'application.
+  </p>
+  <p class="actions">
+    <button
+      type="button"
+      class="bouton secondaire"
+      (click)="session.agirSurLeCompte('UPDATE_PASSWORD')"
+    >
+      Changer mon mot de passe
+    </button>
+    <a class="lien-sessions" [href]="lienSessions">Voir mes sessions et appareils connectés</a>
+  </p>
+</section>
+
+<section class="panneau zone-sensible" aria-labelledby="titre-suppression">
+  <h2 id="titre-suppression">Supprimer mon compte</h2>
+  <p>
+    La suppression est définitive : vous ne pourrez plus vous connecter. Vos annonces restent
+    visibles avec votre pseudo jusqu'à leur clôture ou leur retrait.
+  </p>
+  @if (confirmationSuppression()) {
+    <div class="confirmation" role="group" aria-label="Confirmer la suppression du compte">
+      <span>Supprimer définitivement votre compte ?</span>
+      <button
+        type="button"
+        class="bouton danger"
+        (click)="session.agirSurLeCompte('delete_account')"
+      >
+        Oui, supprimer mon compte
+      </button>
+      <button type="button" class="bouton secondaire" (click)="confirmationSuppression.set(false)">
+        Annuler
+      </button>
+    </div>
+  } @else {
+    <button type="button" class="bouton secondaire" (click)="confirmationSuppression.set(true)">
+      Supprimer mon compte
+    </button>
+  }
+</section>

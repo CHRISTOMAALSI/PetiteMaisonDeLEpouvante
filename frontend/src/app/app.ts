@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+import { SessionService } from './core/auth/session.service';
 import { Entete } from './core/layout/entete/entete';
 import { PiedDePage } from './core/layout/pied-de-page/pied-de-page';
 
@@ -16,4 +17,9 @@ import { PiedDePage } from './core/layout/pied-de-page/pied-de-page';
     <app-pied-de-page />
   `,
 })
-export class App {}
+export class App {
+  constructor() {
+    // Retour d'une action de compte faite dans Keycloak (profil, mot de passe)
+    inject(SessionService).reprendreApresActionDeCompte();
+  }
+}
