@@ -20,4 +20,7 @@ public interface AnnonceRepository extends JpaRepository<Annonce, UUID> {
     Page<Annonce> findByAuteurIdOrderByDatePublicationDesc(String auteurId, Pageable page);
 
     Optional<Annonce> findByIdAndStatut(UUID id, StatutAnnonce statut);
+
+    /** CA13.4 : une photo n'est servie que si son annonce est dans ce statut (publiée). */
+    boolean existsByImageIdAndStatut(UUID imageId, StatutAnnonce statut);
 }

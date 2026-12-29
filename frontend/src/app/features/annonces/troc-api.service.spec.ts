@@ -74,4 +74,14 @@ describe('TrocApiService', () => {
 
     expect(requete.request.method).toBe('POST');
   });
+
+  it('envoie la photo d’une annonce dans un formulaire multipart, champ « photo » (US13)', () => {
+    const fichier = new File(['octets'], 'photo.jpg', { type: 'image/jpeg' });
+    service.changerPhoto('a/1', fichier).subscribe();
+    const requete = http.expectOne(`${API}/troc/annonces/a%2F1/photo`);
+
+    expect(requete.request.method).toBe('PUT');
+    expect((requete.request.body as FormData).get('photo')).toBe(fichier);
+    expect(service.urlPhoto('i/1')).toBe(`${API}/troc/images/i%2F1`);
+  });
 });

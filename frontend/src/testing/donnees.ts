@@ -18,6 +18,7 @@ export function uneAnnonce(modif: Partial<Annonce> = {}): Annonce {
     recherche: 'Un poster de Suspiria',
     auteur: 'lucie',
     datePublication: '2026-10-31T20:00:00Z',
+    imageId: null,
     ...modif,
   };
 }

@@ -130,6 +130,11 @@ jobs:
           languages: ${{ matrix.langage }}
           build-mode: none # analyse le code source sans le compiler
           queries: security-extended
+          # Rapports de test de charge générés par k6 : ils embarquent le code JavaScript
+          # minifié du tableau de bord de k6, qui n'est ni le nôtre ni exécuté par l'application
+          config: |
+            paths-ignore:
+              - docs/2-realisation/rapports
 
       - name: Analyser
         uses: github/codeql-action/analyze@v4

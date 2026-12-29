@@ -2,10 +2,14 @@ package com.petitemaison.troc.exception;
 
 import java.util.UUID;
 
-/** Annonce inexistante, ou retirée (invisible pour le public). */
+/** Annonce (ou photo d'annonce) inexistante, ou retirée (invisible pour le public). */
 public class AnnonceIntrouvableException extends RuntimeException {
 
     public AnnonceIntrouvableException(UUID id) {
-        super("Annonce introuvable : " + id);
+        this("Annonce", id);
+    }
+
+    public AnnonceIntrouvableException(String quoi, UUID id) {
+        super(quoi + " introuvable : " + id);
     }
 }

@@ -41,9 +41,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Santé et métriques : servies uniquement sur le port technique
                         .requestMatchers(HttpMethod.GET, "/actuator/health/**", "/actuator/prometheus").permitAll()
-                        // US1 : les annonces sont consultables sans compte
+                        // US1 et US13 : les annonces et leurs photos sont consultables sans compte
                         .requestMatchers(HttpMethod.GET, "/troc/categories", "/troc/annonces",
-                                "/troc/annonces/*").permitAll()
+                                "/troc/annonces/*", "/troc/images/*").permitAll()
                         // US2 : publier est réservé aux membres
                         .requestMatchers(HttpMethod.POST, "/troc/annonces").hasRole("MEMBRE")
                         // US3 : retirer est réservé aux modérateurs
@@ -51,6 +51,8 @@ public class SecurityConfig {
                         // US12 : ses propres annonces, et la clôture (l'auteur est vérifié par le service)
                         .requestMatchers(HttpMethod.GET, "/troc/mes-annonces").hasRole("MEMBRE")
                         .requestMatchers(HttpMethod.POST, "/troc/annonces/*/cloture").hasRole("MEMBRE")
+                        // US13 : photo de son annonce (l'auteur est vérifié par le service)
+                        .requestMatchers(HttpMethod.PUT, "/troc/annonces/*/photo").hasRole("MEMBRE")
                         // Tout le reste est fermé
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth2 -> oauth2

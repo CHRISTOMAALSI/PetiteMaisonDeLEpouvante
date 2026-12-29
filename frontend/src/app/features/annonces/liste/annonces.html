@@ -28,6 +28,9 @@
       <ul class="cartes">
         @for (annonce of page.contenu; track annonce.id) {
           <li class="carte">
+            @if (annonce.imageId) {
+              <img [src]="api.urlPhoto(annonce.imageId)" alt="" class="photo" loading="lazy" width="320" height="240" />
+            }
             <h2><a [routerLink]="['/annonces', annonce.id]">{{ annonce.titre }}</a></h2>
             <p class="etiquettes">
               <span class="etiquette">{{ libelle(annonce.categorie) }}</span>

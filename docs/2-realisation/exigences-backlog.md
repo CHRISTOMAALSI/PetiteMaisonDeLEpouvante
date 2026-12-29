@@ -76,6 +76,7 @@ Une annonce est un objet qu'un **particulier** propose à la communauté, en éc
 | Auteur | Pseudo public du membre | Issu du jeton, jamais saisi |
 | Date de publication | | Fixée par le serveur |
 | Statut | `PUBLIEE`, `RETIREE` (par la modération) ou `CLOTUREE` (par l'auteur, US12) | `PUBLIEE` à la création. Seule une annonce publiée peut être retirée ou clôturée |
+| Photo | Photo de l'objet (US13) | Facultative. JPEG, PNG ou WebP, 5 Mo au maximum, réencodée et sans métadonnées (ADR 003). Servie uniquement tant que l'annonce est publiée |
 
 **Catégories** : `FIGURINES`, `FILMS` (DVD, Blu-ray), `BANDES_DESSINEES`, `JEUX_DE_SOCIETE`, `GOODIES`, `FANZINES`.
 
@@ -201,8 +202,8 @@ La clôture est distincte du retrait : le retrait est un acte de modération tra
 
 | Écran | Accès | User stories |
 | --- | --- | --- |
-| Annonces : liste filtrable par catégorie et détail | Tout le monde | US1, et le bouton « Retirer » pour un modérateur (US3) |
-| Publier une annonce | Membre connecté | US2 |
+| Annonces : liste filtrable par catégorie et détail, avec la photo | Tout le monde | US1, US13, et le bouton « Retirer » pour un modérateur (US3) |
+| Publier une annonce, avec une photo facultative | Membre connecté | US2, US13 |
 | Mon espace : mes centres d'intérêt, mes notifications et mes annonces (avec clôture) | Membre connecté | US4, US5, US12 |
 | Mon compte : console de compte Keycloak (profil, mot de passe, sessions, suppression) | Membre connecté | US11 |
 
@@ -305,7 +306,7 @@ Services : `catalogue`, `commandes` · Priorité : indispensable
 | CA9.2 | **Étant donné** un stock insuffisant, **quand** une commande est créée, **alors** elle passe à `REFUSEE` avec le motif `RUPTURE`, et le stock est inchangé |
 | CA9.3 | **Étant donné** un produit inexistant, **quand** une commande le vise, **alors** elle passe à `REFUSEE` avec le motif `PRODUIT_INCONNU` |
 | CA9.4 | **Étant donné** un client qui a déjà acheté la quantité maximale autorisée pour un produit, **quand** il le commande de nouveau, **alors** la commande passe à `REFUSEE` avec le motif `LIMITE_PAR_CLIENT` |
-| CA9.5 | **Étant donné** un produit en S exemplaires et N commandes simultanées d'un exemplaire (N > S), **alors** exactement S commandes sont confirmées, N − S sont refusées pour rupture, et le stock n'est jamais négatif (vérifié par le test de charge) |
+| CA9.5 | **Étant donné** un produit en S exemplaires et N commandes simultanées d'un exemplaire (N > S), **alors** exactement S commandes sont confirmées, N − S sont refusées pour rupture, et le stock n'est jamais négatif (vérifié par le [test de charge « figurine exclusive »](test-de-charge-figurine-exclusive.md) : 200 commandes pour 50 exemplaires) |
 | CA9.6 | **Étant donné** un événement de la saga reçu deux fois, **alors** il n'a d'effet qu'une fois : une seule réservation, un seul changement de statut |
 
 ### US10 : suivre mes commandes
@@ -329,12 +330,27 @@ Service : `commandes` · Priorité : indispensable
 | Mes commandes : liste et statut, mis à jour automatiquement | Membre connecté | US10 |
 | Gestion de la boutique : créer un produit, envoyer sa photo, régler son stock | Gestionnaire | US7 |
 
-### Après l'incrément 2
+### Après l'incrément 2 : US13, ajouter une photo à mon annonce
 
-| # | User story | Service |
-| --- | --- | --- |
-| US13 | En tant que membre, j'ajoute une photo à mon annonce de troc (mêmes exigences de sécurité que l'image d'un produit, modérée avec l'annonce) | `troc` |
-| — | Photo de profil (optionnelle, à décider) | à définir |
+> **En tant que** membre, **je veux** ajouter une photo à mon annonce de troc, **afin que** les autres membres voient l'objet proposé.
+
+Service : `troc` · Priorité : importante
+
+Mêmes exigences de sécurité que la photo d'un produit (ADR 003). La photo est **modérée avec l'annonce** : une annonce retirée emporte sa photo. Sa mise en cache est donc limitée à une heure, contre un an pour les images du catalogue, pour qu'une photo retirée disparaisse vite des navigateurs.
+
+| # | Critère d'acceptation |
+| --- | --- |
+| CA13.1 | **Étant donné** l'auteur d'une annonce publiée, **quand** il envoie une photo JPEG, PNG ou WebP, **alors** elle est réencodée en JPEG sans métadonnées (dont la position GPS), remplace la précédente, et s'affiche dans la liste et le détail de l'annonce |
+| CA13.2 | **Étant donné** un fichier d'un autre type (SVG, PDF…), illisible, aux dimensions excessives ou de plus de 5 Mo, **quand** il est envoyé, **alors** il est refusé (400, ou 413 pour la taille) avec un message clair, et la photo courante est conservée |
+| CA13.3 | **Étant donné** une annonce publiée, **quand** un autre membre tente d'y ajouter une photo, **alors** la demande est refusée (403) ; sans jeton, 401 ; pour une annonce retirée, clôturée ou inexistante, 404 |
+| CA13.4 | **Étant donné** une annonce avec photo, **quand** elle est retirée par la modération ou clôturée, **alors** sa photo n'est plus servie (404). Elle reste en base avec l'annonce, pour la traçabilité |
+| CA13.5 | **Étant donné** une annonce sans photo, **quand** elle est consultée, **alors** elle s'affiche normalement : la photo est facultative |
+
+### Versions suivantes
+
+| User story | Décision |
+| --- | --- |
+| Photo de profil des membres | Non retenue pour le prototype (décidé le 29/12/2026) : elle n'apporte rien de plus à la démonstration que la photo des annonces |
 
 ## 6. Définition de « terminé »
 

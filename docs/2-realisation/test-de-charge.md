@@ -1,5 +1,7 @@
 # Test de charge : indicateur I4
 
+> Ce rapport porte sur l'incrément 1 (troc et notifications). La boutique de l'incrément 2 a son propre rapport : [test de charge « figurine exclusive »](test-de-charge-figurine-exclusive.md).
+
 ## 1. Objectif
 
 Vérifier l'indicateur **I4** (voir [Indicateurs qualité](../1-processus/indicateurs-qualite.md)) sur l'application déployée dans Kubernetes : **p95 < 500 ms et moins de 1 % d'erreurs pour 50 utilisateurs simultanés** sur le parcours de la fonctionnalité métier. Le test répondait à deux autres questions :

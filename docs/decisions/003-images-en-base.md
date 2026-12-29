@@ -20,7 +20,7 @@ Exigences de sécurité, communes à tout envoi d'image :
 2. **Taille limitée** à 5 Mo, à la gateway comme dans le service.
 3. **Réencodage systématique** : l'image est redimensionnée et réenregistrée par le service. Cela neutralise un fichier piégé et **supprime les métadonnées EXIF**, dont les coordonnées GPS que contiennent souvent les photos prises au téléphone (RGPD).
 4. **Identifiants aléatoires** : le nom du fichier envoyé n'est jamais réutilisé.
-5. **Mise en cache** : une image enregistrée ne change jamais (une nouvelle image reçoit un nouvel identifiant). Elle est servie avec `Cache-Control: public, max-age=31536000, immutable` : chaque navigateur ne la télécharge qu'une fois, ce qui protège la base.
+5. **Mise en cache** : une image enregistrée ne change jamais (une nouvelle image reçoit un nouvel identifiant). Elle est servie avec `Cache-Control: public, max-age=31536000, immutable` : chaque navigateur ne la télécharge qu'une fois, ce qui protège la base. **Exception** : la photo d'une annonce de troc (US13) est modérée avec son annonce. Elle n'est mise en cache qu'**une heure**, pour qu'une photo retirée par la modération disparaisse vite des navigateurs.
 
 ## Alternatives écartées
 

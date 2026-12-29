@@ -5,11 +5,13 @@ import com.petitemaison.troc.dto.AnnonceResponse;
 import com.petitemaison.troc.evenement.AnnoncePubliee;
 import com.petitemaison.troc.evenement.Outbox;
 import com.petitemaison.troc.exception.AnnonceIntrouvableException;
+import com.petitemaison.troc.image.TraitementImage;
 import com.petitemaison.troc.model.Annonce;
 import com.petitemaison.troc.model.Categorie;
 import com.petitemaison.troc.model.StatutAnnonce;
 import com.petitemaison.troc.model.TypeAnnonce;
 import com.petitemaison.troc.repository.AnnonceRepository;
+import com.petitemaison.troc.repository.ImageAnnonceRepository;
 import com.petitemaison.troc.service.AnnonceService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,7 +48,8 @@ class AnnonceServiceTest {
     void preparer() {
         repository = mock(AnnonceRepository.class);
         outbox = mock(Outbox.class);
-        service = new AnnonceService(repository, outbox, Clock.fixed(MAINTENANT, ZoneOffset.UTC));
+        service = new AnnonceService(repository, mock(ImageAnnonceRepository.class), mock(TraitementImage.class), outbox,
+                Clock.fixed(MAINTENANT, ZoneOffset.UTC));
     }
 
     @Test

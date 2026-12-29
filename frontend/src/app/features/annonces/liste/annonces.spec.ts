@@ -7,7 +7,7 @@ import { TrocApiService } from '../troc-api.service';
 import { Annonces } from './annonces';
 
 describe('Annonces', () => {
-  const api = { categories: vi.fn(), annonces: vi.fn() };
+  const api = { categories: vi.fn(), annonces: vi.fn(), urlPhoto: (id: string) => `/photos/${id}` };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -77,5 +77,14 @@ describe('Annonces', () => {
     history.replaceState({ message: "L'annonce a été retirée." }, '');
 
     expect((await afficher()).page.querySelector('[role="status"]')?.textContent).toContain('retirée');
+  });
+
+  it('affiche la photo d’une annonce qui en a une, et rien pour une annonce sans photo (US13)', async () => {
+    api.annonces.mockReturnValue(of(unePage([uneAnnonce({ id: 'a1', imageId: 'i1' }), uneAnnonce({ id: 'a2' })])));
+    const { page } = await afficher();
+
+    const cartes = page.querySelectorAll('.carte');
+    expect(cartes[0].querySelector('img')?.getAttribute('src')).toBe('/photos/i1');
+    expect(cartes[1].querySelector('img')).toBeNull();
   });
 });

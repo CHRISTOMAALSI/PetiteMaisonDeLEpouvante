@@ -86,6 +86,8 @@ Le service notifications lit ces événements et crée une notification pour cha
 | `GET /api/troc/categories` | Public | US1 |
 | `POST /api/troc/annonces` | MEMBRE | US2 |
 | `POST /api/troc/annonces/{id}/retrait` | MODERATEUR | US3 |
+| `PUT /api/troc/annonces/{id}/photo` (multipart, champ `photo`, auteur de l'annonce) | MEMBRE | US13 |
+| `GET /api/troc/images/{imageId}` (photo d'une annonce publiée) | Public | US13 |
 | `GET /api/notifications/centres-interet` | MEMBRE | US4 |
 | `PUT /api/notifications/centres-interet` avec `{"categories": [...]}` | MEMBRE | US4 |
 | `GET /api/notifications/mes-notifications?page=&taille=` | MEMBRE | US5 |

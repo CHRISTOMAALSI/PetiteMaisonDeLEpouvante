@@ -43,3 +43,15 @@
   gap: 1rem;
   margin-top: 2rem;
 }
+
+/* US13 : photo facultative de l'annonce */
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin-bottom: 0.75rem;
+  border-radius: 0.25rem;
+  background: var(--couleur-fond);
+}

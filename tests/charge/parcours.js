@@ -9,17 +9,11 @@
 // Au-delà de 200 utilisateurs virtuels, un compte sert à plusieurs utilisateurs virtuels,
 // comme un membre connecté sur plusieurs appareils.
 // =============================================================================
-import http from 'k6/http';
-import { check, sleep } from 'k6';
-import { Counter } from 'k6/metrics';
-import encoding from 'k6/encoding';
+import { sleep } from 'k6';
+import {
+  appel, horodatage, jetonValide, ms, pseudoMembre, seuilsRespectes, valeur as stat,
+} from './commun.js';
 
-const FRONT = 'https://petitemaison.local';
-const API = 'https://api.petitemaison.local/api';
-const REALM = 'https://auth.petitemaison.local/realms/petitemaison/protocol/openid-connect';
-const CLIENT = 'petitemaison-front';
-const COMPTES = 200;
-const MOT_DE_PASSE = __ENV.MOT_DE_PASSE;
 const PROFIL = __ENV.PROFIL || 'charge';
 
 // Seuils de l'indicateur I4, appliqués aux appels de l'API (pas à la connexion Keycloak).
@@ -78,74 +72,10 @@ export const options = {
   summaryTrendStats: ['avg', 'med', 'p(90)', 'p(95)', 'max'],
 };
 
-const reponses429 = new Counter('reponses_429');
-
 // État propre à chaque utilisateur virtuel
-let session = null; // { acces, renouvellement, expiration }
 let abonne = false;
 
-const aleatoire = (octets) => {
-  const tableau = new Uint8Array(octets);
-  crypto.getRandomValues(tableau);
-  return encoding.b64encode(tableau.buffer, 'rawurl');
-};
 const pause = () => AVEC_PAUSES && sleep(1 + Math.random() * 2); // 1 à 3 s, comme un humain
-const pseudo = () => `charge-${String(((__VU - 1) % COMPTES) + 1).padStart(3, '0')}`;
-
-/** Connexion par le parcours du front : code d'autorisation avec PKCE. */
-async function connexion() {
-  const verificateur = aleatoire(32);
-  const empreinte = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verificateur));
-  const retour = `${FRONT}/`;
-  const tags = { type: 'connexion' };
-
-  const page = http.get(`${REALM}/auth?client_id=${CLIENT}&response_type=code&scope=openid`
-    + `&redirect_uri=${encodeURIComponent(retour)}&state=${aleatoire(16)}`
-    + `&code_challenge=${encoding.b64encode(empreinte, 'rawurl')}&code_challenge_method=S256`,
-  { tags: { ...tags, name: 'connexion : page' } });
-  const action = page.html().find('#kc-form-login').attr('action');
-  if (!check(page, { 'page de connexion affichée': () => Boolean(action) })) return false;
-
-  const formulaire = http.post(action, { username: pseudo(), password: MOT_DE_PASSE, credentialId: '' },
-    { redirects: 0, tags: { ...tags, name: 'connexion : identifiants' } });
-  const code = /[?&]code=([^&]+)/.exec(formulaire.headers.Location || '')?.[1];
-  if (!check(formulaire, { 'identifiants acceptés': () => Boolean(code) })) return false;
-
-  return obtenirJetons({ grant_type: 'authorization_code', code, redirect_uri: retour, code_verifier: verificateur },
-    'connexion : jetons');
-}
-
-function obtenirJetons(corps, nom) {
-  const reponse = http.post(`${REALM}/token`, { client_id: CLIENT, ...corps }, { tags: { type: 'connexion', name: nom } });
-  if (!check(reponse, { 'jetons obtenus': (r) => r.status === 200 })) return false;
-  const jetons = reponse.json();
-  session = {
-    acces: jetons.access_token,
-    renouvellement: jetons.refresh_token,
-    expiration: Date.now() + jetons.expires_in * 1000,
-  };
-  return true;
-}
-
-/** Jeton d'accès valide : renouvelé 30 s avant son expiration (il dure 5 minutes). */
-async function jetonValide() {
-  if (session && Date.now() < session.expiration - 30_000) return true;
-  if (session && obtenirJetons({ grant_type: 'refresh_token', refresh_token: session.renouvellement },
-    'connexion : renouvellement')) return true;
-  session = null;
-  return connexion();
-}
-
-function appel(methode, chemin, nom, corps = null) {
-  const parametres = {
-    headers: { Authorization: `Bearer ${session.acces}`, 'Content-Type': 'application/json' },
-    tags: { type: 'api', name: nom },
-  };
-  const reponse = http.request(methode, `${API}${chemin}`, corps && JSON.stringify(corps), parametres);
-  if (reponse.status === 429) reponses429.add(1);
-  check(reponse, { [`${nom} : succès`]: (r) => r.status >= 200 && r.status < 300 });
-  return reponse;
-}
 
 export default async function () {
   if (!(await jetonValide())) {
@@ -177,7 +107,7 @@ export default async function () {
   // US2 : publication, une fois sur cinq
   if (Math.random() < 0.2) {
     appel('POST', '/troc/annonces', 'POST /troc/annonces', {
-      titre: `Test de charge : fanzine de ${pseudo()}`,
+      titre: `Test de charge : fanzine de ${pseudoMembre()}`,
       description: 'Annonce créée par le test de charge, supprimée à la fin de la campagne.',
       categorie: 'FANZINES',
       type: 'DON',
@@ -188,11 +118,7 @@ export default async function () {
 
 /** Résumé : verdict I4 à l'écran, détail complet en JSON pour le rapport. */
 export function handleSummary(donnees) {
-  const m = donnees.metrics;
-  const valeur = (nom, stat) => m[nom]?.values?.[stat];
-  const ms = (v) => (v === undefined ? '-' : `${Math.round(v)} ms`);
-  const seuilsOk = Object.entries(m).every(([, metrique]) =>
-    Object.values(metrique.thresholds || {}).every((t) => t.ok));
+  const valeur = (nom, s) => stat(donnees, nom, s);
   const lignes = [
     '',
     `Test de charge, profil « ${PROFIL} »`,
@@ -204,12 +130,11 @@ export function handleSummary(donnees) {
     ...['GET /troc/annonces', 'GET /troc/annonces/{id}', 'POST /troc/annonces', 'GET /notifications/mes-notifications']
       .map((nom) => `  p95 ${nom.padEnd(38)}: ${ms(valeur(`http_req_duration{name:${nom}}`, 'p(95)'))}`),
     `  utilisateurs virtuels max                 : ${valeur('vus_max', 'max')}`,
-    `  verdict                                   : ${seuilsOk ? 'seuils respectés' : 'SEUILS DÉPASSÉS'}`,
+    `  verdict                                   : ${seuilsRespectes(donnees) ? 'seuils respectés' : 'SEUILS DÉPASSÉS'}`,
     '',
   ];
-  const horodatage = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
   return {
     stdout: lignes.join('\n'),
-    [`/resultats/${PROFIL}-${horodatage}.json`]: JSON.stringify(donnees, null, 2),
+    [`/resultats/${PROFIL}-${horodatage()}.json`]: JSON.stringify(donnees, null, 2),
   };
 }
