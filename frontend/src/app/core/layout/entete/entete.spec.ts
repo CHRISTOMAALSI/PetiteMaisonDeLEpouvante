@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { configTest } from '../../../../testing/config-test';
 import { SessionService } from '../../auth/session.service';
@@ -27,7 +27,7 @@ describe('Entete', () => {
     TestBed.configureTestingModule({
       imports: [Entete],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'boutique', children: [] }]),
         configTest,
         { provide: SessionService, useValue: session },
         { provide: CompteurNotificationsService, useValue: compteur },
@@ -49,7 +49,7 @@ describe('Entete', () => {
     expect(page.textContent).not.toContain('Publier');
     expect(page.textContent).not.toContain('Mon espace');
     expect(page.textContent).not.toContain('Mes commandes');
-    page.querySelector('button')?.click();
+    page.querySelector<HTMLButtonElement>('.compte button')?.click();
     expect(session.seConnecter).toHaveBeenCalled();
   });
 
@@ -58,12 +58,13 @@ describe('Entete', () => {
     const page = await afficher();
 
     expect(page.textContent).toContain('Bonjour lucie');
+    expect(page.querySelector('nav')?.textContent).toContain('Publier');
     expect(page.textContent).toContain('Publier');
     expect(page.textContent).toContain('Mon espace');
     expect(page.querySelector('a[href="/mes-commandes"]')?.textContent).toContain('Mes commandes');
     expect(page.textContent).not.toContain('modérateur');
     expect(page.querySelector('a[href="/gestion-boutique"]')).toBeNull();
-    page.querySelector('button')?.click();
+    page.querySelector<HTMLButtonElement>('.deconnexion')?.click();
     expect(session.seDeconnecter).toHaveBeenCalled();
   });
 
@@ -72,7 +73,9 @@ describe('Entete', () => {
     const lien = (await afficher()).querySelector<HTMLAnchorElement>('a.lien-compte');
 
     expect(lien?.textContent).toContain('Mon compte');
-    expect(lien?.getAttribute('href')).toMatch(/^http:\/\/idp\/account\?referrer=front&referrer_uri=/);
+    expect(lien?.getAttribute('href')).toMatch(
+      /^http:\/\/idp\/account\?referrer=front&referrer_uri=/,
+    );
   });
 
   it('ne propose pas le lien Mon compte à un visiteur', async () => {
@@ -90,21 +93,106 @@ describe('Entete', () => {
     session.connecte.set(true);
     session.estGestionnaire.set(true);
 
-    expect((await afficher()).querySelector('a[href="/gestion-boutique"]')?.textContent).toContain('Gestion');
+    expect((await afficher()).querySelector('a[href="/gestion-boutique"]')?.textContent).toContain(
+      'Gestion',
+    );
   });
 
   it('affiche le nombre de notifications non lues, avec un texte pour les lecteurs d’écran', async () => {
     session.connecte.set(true);
     compteur.nonLues.set(2);
-    const badge = (await afficher()).querySelector('.badge');
+    const page = await afficher();
+    const badge = page.querySelector('#panneau-compte .badge');
+    const badgeBouton = page.querySelector('.bouton-compte .badge');
 
     expect(badge?.textContent).toContain('2');
     expect(badge?.textContent).toContain('notifications non lues');
+    // Rappel visuel sur le bouton du compte, sans doublon pour les lecteurs d'écran
+    expect(badgeBouton?.textContent?.trim()).toBe('2');
+    expect(badgeBouton?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('n’affiche pas de badge sans notification non lue', async () => {
     session.connecte.set(true);
 
     expect((await afficher()).querySelector('.badge')).toBeNull();
+  });
+
+  it('ouvre et ferme le menu des petits écrans, et le referme après un changement de page', async () => {
+    const fixture = TestBed.createComponent(Entete);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const bouton = page.querySelector<HTMLButtonElement>('.bouton-menu')!;
+    const menu = page.querySelector('#menu-principal')!;
+
+    expect(bouton.getAttribute('aria-controls')).toBe('menu-principal');
+    expect(bouton.getAttribute('aria-expanded')).toBe('false');
+    expect(bouton.textContent).toContain('Ouvrir le menu');
+
+    bouton.click();
+    await fixture.whenStable();
+    expect(bouton.getAttribute('aria-expanded')).toBe('true');
+    expect(bouton.textContent).toContain('Fermer le menu');
+    expect(menu.classList).toContain('ouvert');
+
+    await TestBed.inject(Router).navigateByUrl('/boutique');
+    await fixture.whenStable();
+    expect(bouton.getAttribute('aria-expanded')).toBe('false');
+    expect(menu.classList).not.toContain('ouvert');
+  });
+
+  it('regroupe les liens personnels dans le menu du compte, refermé par Échap, un clic extérieur ou un changement de page', async () => {
+    session.connecte.set(true);
+    const fixture = TestBed.createComponent(Entete);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const bouton = page.querySelector<HTMLButtonElement>('.bouton-compte')!;
+    const panneau = page.querySelector('#panneau-compte')!;
+    // jsdom (fenêtre de 1024 px) applique le style petit écran qui masque ce bouton et refuse de lui donner
+    // le focus : on vérifie donc l'appel à focus()
+    const focus = vi.spyOn(bouton, 'focus');
+    const ouvrir = async () => {
+      bouton.click();
+      await fixture.whenStable();
+    };
+
+    expect(bouton.textContent).toContain('Menu du compte de');
+    expect(bouton.textContent).toContain('lucie');
+    expect(bouton.getAttribute('aria-controls')).toBe('panneau-compte');
+    expect(bouton.getAttribute('aria-expanded')).toBe('false');
+    expect(panneau.classList).not.toContain('ouvert');
+
+    await ouvrir();
+    expect(bouton.getAttribute('aria-expanded')).toBe('true');
+    expect(panneau.classList).toContain('ouvert');
+    // Un clic dans le panneau ne le referme pas
+    panneau.querySelector<HTMLElement>('.bonjour')!.click();
+    await fixture.whenStable();
+    expect(panneau.classList).toContain('ouvert');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(panneau.classList).not.toContain('ouvert');
+    expect(focus).toHaveBeenCalled();
+
+    await ouvrir();
+    document.body.click();
+    await fixture.whenStable();
+    expect(panneau.classList).not.toContain('ouvert');
+
+    await ouvrir();
+    await TestBed.inject(Router).navigateByUrl('/boutique');
+    await fixture.whenStable();
+    expect(panneau.classList).not.toContain('ouvert');
+  });
+
+  it('Échap sans menu du compte ouvert ne déplace pas le focus', async () => {
+    session.connecte.set(true);
+    const page = await afficher();
+    const focus = vi.spyOn(page.querySelector<HTMLButtonElement>('.bouton-compte')!, 'focus');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+    expect(focus).not.toHaveBeenCalled();
   });
 });
