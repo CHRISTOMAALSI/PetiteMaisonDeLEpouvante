@@ -2,6 +2,8 @@
  * Styles globaux de La Petite Maison de l'Épouvante : thème sombre, accent rouge sang.
  * Toutes les couleurs sont des variables (thème facile à faire évoluer) ; les contrastes
  * texte/fond respectent le niveau AA du RGAA / WCAG (4,5:1 minimum).
+ * Polices hébergées par le site (la CSP interdit les polices externes) : Playfair Display
+ * pour les titres, Inter pour le texte.
  */
 :root {
   --couleur-texte: #ece8e4;
@@ -9,6 +11,7 @@
   --couleur-fond: #121012;
   --couleur-fond-entete: #0a090a;
   --couleur-surface: #1e1a1d;
+  --couleur-surface-haute: #272226;
   --couleur-primaire: #b3261e;
   --couleur-primaire-fonce: #8c1d17;
   --couleur-accent: #f07167;
@@ -16,10 +19,15 @@
   --couleur-succes: #7ed09a;
   --couleur-erreur: #ff8a80;
   --couleur-aide: #b5aeb2;
-  --police-titres: Georgia, 'Times New Roman', serif;
+  --police-titres: 'Playfair Display Variable', Georgia, 'Times New Roman', serif;
+  --police-texte: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --rayon: 0.5rem;
+  --ombre: 0 0.75rem 2rem rgb(0 0 0 / 45%);
+  --halo: 0 0 0 1px rgb(240 113 103 / 35%), 0 0.75rem 2rem rgb(179 38 30 / 25%);
+  --transition: 180ms ease-out;
 
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
+  font-family: var(--police-texte);
+  line-height: 1.6;
   color: var(--couleur-texte);
   background: var(--couleur-fond);
   color-scheme: dark;
@@ -27,26 +35,66 @@
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
+  /* Lueur rouge très discrète en haut de page, comme une lanterne dans le brouillard */
+  background:
+    radial-gradient(ellipse 80rem 30rem at 50% -10rem, rgb(179 38 30 / 14%), transparent 70%),
+    var(--couleur-fond);
+  background-attachment: fixed;
+}
+
+app-root {
+  display: contents;
 }
 
 main {
-  max-width: 62rem;
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 68rem;
   margin: 0 auto;
-  padding: 2rem 1.5rem 4rem;
+  padding: 2.5rem 1.5rem 5rem;
 }
 
 h1,
-h2 {
+h2,
+h3 {
   font-family: var(--police-titres);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
 }
 
 h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 3.5vw, 2.6rem);
   color: var(--couleur-accent);
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+h3 {
+  font-size: 1.2rem;
 }
 
 a {
   color: var(--couleur-accent);
+  text-underline-offset: 0.2em;
+  transition: color var(--transition);
+}
+
+img {
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--couleur-primaire);
+  color: var(--couleur-texte-inverse);
 }
 
 /* Focus clavier toujours visible */
@@ -62,7 +110,7 @@ a {
   padding: 0.5rem 1rem;
   background: var(--couleur-surface);
   color: var(--couleur-texte);
-  z-index: 10;
+  z-index: 60;
 
   &:focus {
     top: 0.5rem;
@@ -80,17 +128,33 @@ a {
 
 /* Boutons */
 .bouton {
-  padding: 0.5rem 1rem;
-  border: 2px solid var(--couleur-primaire);
-  border-radius: 0.35rem;
-  background: var(--couleur-primaire);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--couleur-primaire);
+  border-radius: var(--rayon);
+  background: linear-gradient(180deg, var(--couleur-primaire), var(--couleur-primaire-fonce));
   color: var(--couleur-texte-inverse);
   font: inherit;
   font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
   cursor: pointer;
+  transition:
+    background var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition),
+    transform var(--transition);
 
   &:hover:not(:disabled) {
-    background: var(--couleur-primaire-fonce);
+    box-shadow: var(--halo);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
   }
 
   &:disabled {
@@ -102,6 +166,11 @@ a {
     background: transparent;
     color: var(--couleur-texte);
     border-color: var(--couleur-bordure);
+
+    &:hover:not(:disabled) {
+      border-color: var(--couleur-accent);
+      box-shadow: none;
+    }
   }
 
   &.danger {
@@ -116,15 +185,29 @@ legend {
 }
 
 input[type='text'],
+input[type='number'],
+input[type='email'],
 textarea,
 select {
   box-sizing: border-box;
-  padding: 0.5rem 0.75rem;
+  padding: 0.55rem 0.8rem;
   border: 1px solid var(--couleur-bordure);
-  border-radius: 0.35rem;
+  border-radius: var(--rayon);
   background: var(--couleur-surface);
   color: var(--couleur-texte);
   font: inherit;
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+
+  &:hover {
+    border-color: var(--couleur-aide);
+  }
+
+  &:focus {
+    border-color: var(--couleur-accent);
+    box-shadow: 0 0 0 3px rgb(240 113 103 / 20%);
+  }
 }
 
 [aria-invalid='true'] {
@@ -150,7 +233,7 @@ select {
 
 fieldset.champ {
   border: 1px solid var(--couleur-bordure);
-  border-radius: 0.35rem;
+  border-radius: var(--rayon);
   padding: 0.75rem 1rem;
 }
 
@@ -176,7 +259,9 @@ fieldset.champ {
 .message {
   padding: 0.75rem 1rem;
   border-left: 4px solid currentColor;
+  border-radius: 0 var(--rayon) var(--rayon) 0;
   background: var(--couleur-surface);
+  animation: apparaitre 240ms ease-out;
 
   &.erreur {
     color: var(--couleur-erreur);
@@ -201,8 +286,8 @@ fieldset.champ {
 
 .etiquette {
   display: inline-block;
-  padding: 0.1rem 0.5rem;
-  border-radius: 0.25rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 1rem;
   background: var(--couleur-bordure);
   color: var(--couleur-texte);
   font-size: 0.8rem;
@@ -210,5 +295,96 @@ fieldset.champ {
   &.type {
     background: transparent;
     border: 1px solid var(--couleur-bordure);
+  }
+}
+
+/* Cartes (listes d'annonces et de produits) : légère élévation au survol */
+.cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carte {
+  padding: 1rem 1.25rem 1.25rem;
+  background: linear-gradient(180deg, var(--couleur-surface-haute), var(--couleur-surface));
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  transition:
+    transform var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition);
+
+  &:hover,
+  &:focus-within {
+    transform: translateY(-3px);
+    border-color: rgb(240 113 103 / 45%);
+    box-shadow: var(--ombre);
+  }
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+  }
+
+  h2 a {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+/* Pagination des listes */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+/* Animations : courtes et discrètes */
+@keyframes apparaitre {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* Changement de page : fondu enchaîné (View Transitions API, ignorée par les navigateurs qui ne la gèrent pas) */
+::view-transition-old(root) {
+  animation: 160ms ease-in both disparaitre-page;
+}
+
+::view-transition-new(root) {
+  animation: 260ms ease-out both apparaitre;
+}
+
+@keyframes disparaitre-page {
+  to {
+    opacity: 0;
+  }
+}
+
+/*
+ * Utilisateurs qui demandent moins de mouvement (réglage du système) : animations quasi coupées.
+ * Sauf la roue du paiement, seul signe que l'attente continue (ralentie dans son composant).
+ */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.roue),
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
   }
 }

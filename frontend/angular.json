@@ -30,6 +30,8 @@
               }
             ],
             "styles": [
+              "@fontsource-variable/playfair-display/wght.css",
+              "@fontsource-variable/inter/wght.css",
               "src/styles.scss"
             ]
           },
@@ -43,7 +45,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
+                  "maximumWarning": "6kB",
                   "maximumError": "8kB"
                 }
               ],

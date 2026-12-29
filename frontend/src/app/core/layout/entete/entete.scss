@@ -1,53 +1,122 @@
+/* En-tête collant, légèrement translucide : le contenu défile dessous */
 .entete {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgb(10 9 10 / 88%);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--couleur-bordure);
+
+  /* Filet rouge dégradé sous la barre */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--couleur-primaire) 30%,
+      var(--couleur-primaire) 70%,
+      transparent
+    );
+  }
+}
+
+.barre {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 1rem 2rem;
-  padding: 1rem 1.5rem;
-  background: var(--couleur-fond-entete);
-  border-bottom: 2px solid var(--couleur-primaire);
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0.85rem 1.5rem;
 }
 
 .logo {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
   color: var(--couleur-texte);
   text-decoration: none;
+
+  &:hover .logo-maison .fenetre {
+    fill: #ffd27a;
+  }
+}
+
+.logo-maison {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  fill: var(--couleur-primaire);
+
+  /* Les fenêtres s'allument au survol du logo */
+  .fenetre {
+    fill: var(--couleur-fond);
+    transition: fill 400ms ease-out;
+  }
+}
+
+.logo-texte {
+  display: flex;
+  flex-direction: column;
 }
 
 .logo-nom {
   font-family: var(--police-titres);
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 700;
+  line-height: 1.15;
   color: var(--couleur-accent);
 }
 
 .logo-devise {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-style: italic;
   color: var(--couleur-aide);
 }
 
+.menu {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 1rem 2rem;
+}
+
 nav ul {
   display: flex;
-  gap: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.4rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 nav a {
+  position: relative;
+  display: inline-block;
+  padding: 0.35rem 0;
   color: var(--couleur-texte);
   text-decoration: none;
-  padding: 0.25rem 0;
-  border-bottom: 2px solid transparent;
 
-  &.actif {
-    border-bottom-color: var(--couleur-accent);
+  /* Soulignement qui se dessine depuis le centre */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--couleur-accent);
+    transform: scaleX(0);
+    transition: transform var(--transition);
   }
 
   &:hover {
     color: var(--couleur-accent);
+  }
+
+  &:hover::after,
+  &.actif::after {
+    transform: scaleX(1);
   }
 }
 
@@ -65,15 +134,101 @@ nav a {
 }
 
 .compte {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.75rem;
   margin-left: auto;
 }
 
-.lien-compte {
-  color: inherit;
-  font-weight: 600;
+/* Bouton du menu du compte : pseudo, notifications non lues, chevron */
+.bouton-compte {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 2rem;
+  background: var(--couleur-surface);
+  color: var(--couleur-texte);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--transition);
+
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: var(--couleur-accent);
+  }
+
+  .badge {
+    margin-left: 0;
+  }
+}
+
+.chevron {
+  width: 0.45rem;
+  height: 0.45rem;
+  margin: -0.2rem 0 0 0.1rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--transition);
+
+  [aria-expanded='true'] & {
+    margin-top: 0.2rem;
+    transform: rotate(-135deg);
+  }
+}
+
+/* Panneau déroulant sous le bouton du compte */
+.panneau-compte {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  display: none;
+  min-width: 15rem;
+  padding: 0.75rem;
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+
+  &.ouvert {
+    display: block;
+    animation: apparaitre 160ms ease-out;
+  }
+
+  .bonjour {
+    margin: 0 0 0.5rem;
+    padding: 0 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--couleur-bordure);
+    color: var(--couleur-aide);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    padding: 0.45rem 0.5rem;
+    border-radius: 0.35rem;
+    color: var(--couleur-texte);
+    text-decoration: none;
+
+    &:hover,
+    &.actif {
+      background: var(--couleur-surface-haute);
+      color: var(--couleur-accent);
+    }
+  }
+
+  .deconnexion {
+    width: 100%;
+    margin-top: 0.6rem;
+  }
 }
 
 .role {
@@ -83,4 +238,133 @@ nav a {
   border-radius: 0.25rem;
   font-size: 0.75rem;
   color: var(--couleur-accent);
+}
+
+/* Bouton du menu : visible seulement sur petit écran */
+.bouton-menu {
+  display: none;
+  margin-left: auto;
+  padding: 0.6rem;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  background: transparent;
+  color: var(--couleur-texte);
+  cursor: pointer;
+}
+
+/* Trois barres qui se changent en croix quand le menu est ouvert */
+.icone-menu,
+.icone-menu::before,
+.icone-menu::after {
+  display: block;
+  width: 1.25rem;
+  height: 2px;
+  background: currentColor;
+  transition:
+    transform var(--transition),
+    opacity var(--transition);
+}
+
+.icone-menu {
+  position: relative;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+  }
+
+  &::before {
+    top: -6px;
+  }
+
+  &::after {
+    top: 6px;
+  }
+}
+
+[aria-expanded='true'] .icone-menu {
+  background: transparent;
+
+  &::before {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  &::after {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+}
+
+@media (max-width: 64rem) {
+  .barre {
+    flex-wrap: wrap;
+  }
+
+  .bouton-menu {
+    display: block;
+  }
+
+  .logo {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .menu {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.5rem 0 0.75rem;
+
+    &.ouvert {
+      display: flex;
+      animation: apparaitre 200ms ease-out;
+    }
+  }
+
+  nav ul {
+    flex-direction: column;
+  }
+
+  .compte {
+    flex-wrap: wrap;
+    margin-left: 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--couleur-bordure);
+  }
+
+  /* Petit écran : pas de second menu déroulant, les liens du compte sont affichés à plat */
+  .bouton-compte {
+    display: none;
+  }
+
+  .panneau-compte {
+    position: static;
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+
+    .bonjour,
+    a {
+      padding-left: 0;
+    }
+
+    .deconnexion {
+      width: auto;
+    }
+  }
+}
+
+/* Téléphones : nom du site plus petit, pour garder le bouton du menu sur la même ligne */
+@media (max-width: 30rem) {
+  .logo-nom {
+    font-size: 1rem;
+  }
+
+  .logo-devise {
+    font-size: 0.75rem;
+  }
 }
