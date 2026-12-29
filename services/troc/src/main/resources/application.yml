@@ -22,6 +22,11 @@ spring:
     url: jdbc:postgresql://localhost:5433/troc
     username: troc
     password: ${TROC_DB_PASSWORD}
+    hikari:
+      # 5 connexions par exemplaire (10 par défaut) : au plus 1 active mesurée pendant le test de
+      # charge « figurine exclusive ». Les 4 services à 2 exemplaires, plus les exemplaires
+      # supplémentaires d'un déploiement, restent sous les 100 connexions de PostgreSQL
+      maximum-pool-size: 5
 
   jpa:
     open-in-view: false

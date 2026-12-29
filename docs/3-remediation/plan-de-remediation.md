@@ -62,3 +62,15 @@ Ensemble, ils exposaient l'administration de Keycloak à une attaque par force b
 | Déploiement | Par Argo CD après fusion dans `main`, comme tout changement |
 
 Ce cycle (constat, correction, vérification, déploiement GitOps) s'applique à chaque action du plan.
+
+### Deuxième exemple : l'épuisement des connexions à PostgreSQL
+
+Au déploiement de la photo des annonces (US13), Image Updater a mis à jour plusieurs services en même temps. Deux nouveaux exemplaires (`troc`, `catalogue`) ont échoué au démarrage : « remaining connection slots are reserved ». PostgreSQL accepte 100 connexions et chaque exemplaire en réservait 10 (valeur par défaut de HikariCP). Les 4 services à 2 exemplaires en occupaient déjà 88 au repos ; pendant un déploiement, Kubernetes démarre un exemplaire de plus par service avant d'arrêter l'ancien, et la limite était dépassée. Kubernetes a fini par relancer les exemplaires, mais un déploiement de plus aurait pu échouer, ou un exemplaire redémarré se retrouver sans base.
+
+| Étape | Réalisation |
+| --- | --- |
+| Correction | Pool ramené à 5 connexions par exemplaire dans chaque service (`spring.datasource.hikari.maximum-pool-size`). Le [test de charge « figurine exclusive »](../2-realisation/test-de-charge-figurine-exclusive.md) a mesuré au plus 1 connexion active par service, même pendant la rafale : 5 laissent de la marge |
+| Vérification | Environ 40 connexions au repos et 60 pendant un déploiement de tous les services, sous la limite de 100 |
+| Déploiement | Par Argo CD après fusion dans `main` |
+
+Pour la production, la même règle s'applique : le nombre d'exemplaires maximal (autoscaling compris) multiplié par la taille du pool doit rester sous la limite de la base, ou passer par un répartiteur de connexions (PgBouncer).

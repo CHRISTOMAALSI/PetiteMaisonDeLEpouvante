@@ -58,9 +58,10 @@ if [[ ${1:-} == "--supprimer" ]]; then
     appel -X DELETE "$API/users/$id"
   done
   echo "  comptes supprimés : ${#ids[@]}"
-  # Annonces publiées par les comptes de test, leurs événements, et les notifications
+  # Annonces publiées par les comptes de test avec leurs photos, leurs événements, et les notifications
   # qu'elles ont produites (y compris chez des membres abonnés à la même catégorie)
-  sql troc "DELETE FROM annonce WHERE auteur_pseudo LIKE 'charge-%';
+  sql troc "WITH supprimees AS (DELETE FROM annonce WHERE auteur_pseudo LIKE 'charge-%' RETURNING image_id)
+            DELETE FROM image_annonce WHERE id IN (SELECT image_id FROM supprimees);
             DELETE FROM evenement_sortant WHERE contenu LIKE '%Test de charge%';"
   sql notifications "DELETE FROM notification WHERE titre LIKE 'Test de charge%';"
   # Figurines du test « figurine exclusive », avec leurs photos, réservations et commandes
