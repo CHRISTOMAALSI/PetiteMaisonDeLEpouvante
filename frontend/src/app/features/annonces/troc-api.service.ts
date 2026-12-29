@@ -1,9 +1,18 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 import { APP_CONFIG } from '../../core/config/app-config';
-import { Annonce, Categorie, MonAnnonce, NouvelleAnnonce, Page } from '../../shared/modeles';
+import {
+  Annonce,
+  Categorie,
+  Conversation,
+  ConversationDetail,
+  MessageConversation,
+  MonAnnonce,
+  NouvelleAnnonce,
+  Page,
+} from '../../shared/modeles';
 
 /** Appels au service troc, via la gateway. Le jeton est ajouté par l'intercepteur. */
 @Injectable({ providedIn: 'root' })
@@ -53,5 +62,37 @@ export class TrocApiService {
 
   retirer(id: string, motif: string): Observable<void> {
     return this.http.post<void>(`${this.url}/annonces/${encodeURIComponent(id)}/retrait`, { motif });
+  }
+
+  /** US15 : contacter l'auteur (crée la conversation, ou y ajoute le message si elle existe) */
+  contacter(annonceId: string, texte: string): Observable<Conversation> {
+    return this.http.post<Conversation>(
+      `${this.url}/annonces/${encodeURIComponent(annonceId)}/conversations`,
+      { texte },
+    );
+  }
+
+  conversations(): Observable<Conversation[]> {
+    return this.http.get<Conversation[]>(`${this.url}/conversations`);
+  }
+
+  /** Le fil d'une conversation ; l'ouvrir le marque comme lu */
+  conversation(id: string): Observable<ConversationDetail> {
+    return this.http.get<ConversationDetail>(
+      `${this.url}/conversations/${encodeURIComponent(id)}/messages`,
+    );
+  }
+
+  repondre(id: string, texte: string): Observable<MessageConversation> {
+    return this.http.post<MessageConversation>(
+      `${this.url}/conversations/${encodeURIComponent(id)}/messages`,
+      { texte },
+    );
+  }
+
+  messagesNonLus(): Observable<number> {
+    return this.http
+      .get<{ nonLus: number }>(`${this.url}/conversations/non-lus`)
+      .pipe(map((r) => r.nonLus));
   }
 }

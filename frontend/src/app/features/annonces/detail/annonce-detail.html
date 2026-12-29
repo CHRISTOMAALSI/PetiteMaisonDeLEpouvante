@@ -30,6 +30,42 @@
           <p>{{ a.recherche }}</p>
         </div>
       }
+
+      @if (estAuteur()) {
+        <p class="panneau contact">
+          C'est votre annonce : les messages des membres intéressés arrivent dans
+          <a routerLink="/messages">Mes messages</a>.
+        </p>
+      } @else {
+        <section class="panneau contact" aria-labelledby="titre-contact">
+          <h2 id="titre-contact">Contacter {{ a.auteur }}</h2>
+          @if (session.connecte()) {
+            <form [formGroup]="formulaireContact" (ngSubmit)="contacter()" novalidate>
+              <label for="message-contact">Votre message</label>
+              <p id="aide-contact" class="aide">
+                Posez vos questions ou proposez un rendez-vous. Les coordonnées (e-mail, téléphone, lien) sont
+                refusées : la suite se passe dans Mes messages.
+              </p>
+              <textarea id="message-contact" rows="3" maxlength="1000" formControlName="texte"
+                        aria-describedby="aide-contact erreur-contact"
+                        [attr.aria-invalid]="(messageContact.touched && messageContact.invalid) || erreurContact() ? true : null"></textarea>
+              <p id="erreur-contact" class="erreur-champ" aria-live="polite">
+                @if (messageContact.touched && messageContact.invalid) {
+                  Écrivez votre message (1 000 caractères au plus).
+                } @else if (erreurContact(); as message) {
+                  {{ message }}
+                }
+              </p>
+              <button type="submit" class="bouton" [disabled]="contactEnCours()">Envoyer</button>
+            </form>
+          } @else {
+            <p>Connectez-vous pour écrire à {{ a.auteur }} et organiser l'échange.</p>
+            <button type="button" class="bouton" (click)="session.seConnecter('/annonces/' + a.id)">
+              Se connecter pour contacter
+            </button>
+          }
+        </section>
+      }
     </div>
   </article>
 

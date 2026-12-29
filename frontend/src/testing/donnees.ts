@@ -1,7 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { throwError } from 'rxjs';
 
-import { Annonce, Categorie, Commande, Page, Produit } from '../app/shared/modeles';
+import {
+  Annonce,
+  Categorie,
+  Commande,
+  Conversation,
+  MessageConversation,
+  Page,
+  Produit,
+} from '../app/shared/modeles';
 
 export const CATEGORIES: Categorie[] = [
   { code: 'FIGURINES', libelle: 'Figurines' },
@@ -50,6 +58,34 @@ export function uneCommande(modif: Partial<Commande> = {}): Commande {
     motifRefus: null,
     dateCreation: '2026-12-28T10:00:00Z',
     dateMiseAJour: '2026-12-28T10:00:02Z',
+    ...modif,
+  };
+}
+
+export function uneConversation(modif: Partial<Conversation> = {}): Conversation {
+  return {
+    id: 'c1',
+    annonceId: 'a1',
+    annonceTitre: 'Figurine de Nosferatu',
+    annonceCategorie: 'FIGURINES',
+    annonceImageId: null,
+    ouverte: true,
+    jeSuisAuteur: false,
+    correspondant: 'lucie',
+    apercu: 'Toujours disponible ?',
+    dateDernierMessage: '2026-12-29T18:00:00Z',
+    nonLus: 0,
+    ...modif,
+  };
+}
+
+export function unMessage(modif: Partial<MessageConversation> = {}): MessageConversation {
+  return {
+    id: 'm1',
+    auteur: 'victor',
+    deMoi: true,
+    texte: 'Toujours disponible ?',
+    dateEnvoi: '2026-12-29T18:00:00Z',
     ...modif,
   };
 }

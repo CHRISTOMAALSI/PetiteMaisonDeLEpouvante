@@ -25,6 +25,38 @@ export interface Annonce {
 
 export type StatutAnnonce = 'PUBLIEE' | 'CLOTUREE' | 'RETIREE';
 
+/** Conversation privée avec l'auteur d'une annonce, ou avec un membre intéressé (US15) */
+export interface Conversation {
+  id: string;
+  annonceId: string;
+  annonceTitre: string;
+  annonceCategorie: string;
+  /** Photo de l'annonce, tant qu'elle est publiée */
+  annonceImageId: string | null;
+  /** Fausse quand l'annonce est clôturée ou retirée : on n'y répond plus */
+  ouverte: boolean;
+  jeSuisAuteur: boolean;
+  /** Pseudo de l'autre membre */
+  correspondant: string;
+  apercu: string;
+  dateDernierMessage: string;
+  nonLus: number;
+}
+
+export interface MessageConversation {
+  id: string;
+  auteur: string;
+  deMoi: boolean;
+  texte: string;
+  dateEnvoi: string;
+}
+
+export interface ConversationDetail {
+  conversation: Conversation;
+  /** Du plus ancien au plus récent */
+  messages: MessageConversation[];
+}
+
 /** Annonce vue par son auteur (US12) : statut, et motif si la modération l'a retirée */
 export interface MonAnnonce {
   id: string;
