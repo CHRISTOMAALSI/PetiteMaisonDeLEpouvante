@@ -56,3 +56,23 @@
     width: 100%;
   }
 }
+
+/* US15 : contacter l'auteur */
+.contact {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-color: rgb(240 113 103 / 45%);
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+  }
+
+  textarea {
+    width: 100%;
+  }
+}
+
+p.contact {
+  margin-bottom: 0;
+}

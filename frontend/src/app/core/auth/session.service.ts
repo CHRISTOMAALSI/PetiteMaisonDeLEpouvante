@@ -10,7 +10,7 @@ import { filter, map, of, switchMap, take } from 'rxjs';
  */
 export type ActionCompte = 'UPDATE_PROFILE' | 'UPDATE_PASSWORD' | 'delete_account';
 
-/** Page où revenir après une action de compte (Keycloak renvoie toujours à l'accueil) */
+/** Page où revenir après un passage par Keycloak (qui renvoie toujours à l'accueil) */
 const CLE_RETOUR = 'petitemaison.retour-apres-action';
 
 /** Profil du membre, lu dans les informations d'identité fournies par Keycloak */
@@ -70,7 +70,11 @@ export class SessionService {
 
   readonly estGestionnaire = computed(() => this.roles().includes('GESTIONNAIRE'));
 
-  seConnecter(): void {
+  /** Connexion ; avec une page de retour, le membre y revient ensuite au lieu de l'accueil */
+  seConnecter(retour?: string): void {
+    if (retour) {
+      sessionStorage.setItem(CLE_RETOUR, retour);
+    }
     this.oidc.authorize();
   }
 
@@ -89,8 +93,8 @@ export class SessionService {
     this.oidc.authorize(undefined, { customParams: { kc_action: action } });
   }
 
-  /** Au retour de Keycloak, une fois la première page affichée, rouvre la page d'où l'action est partie */
-  reprendreApresActionDeCompte(): void {
+  /** Au retour de Keycloak, une fois la première page affichée, rouvre la page d'où le membre est parti */
+  reprendreApresKeycloak(): void {
     const retour = sessionStorage.getItem(CLE_RETOUR);
     if (!retour) {
       return;

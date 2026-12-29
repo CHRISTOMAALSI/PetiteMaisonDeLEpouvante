@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
@@ -16,13 +16,16 @@ describe('Entete', () => {
     seConnecter: vi.fn(),
     seDeconnecter: vi.fn(),
   };
-  const compteur = { nonLues: signal(0) };
+  const nonLues = signal(0);
+  const messagesNonLus = signal(0);
+  const compteur = { nonLues, messagesNonLus, total: computed(() => nonLues() + messagesNonLus()) };
 
   beforeEach(() => {
     session.connecte.set(false);
     session.estModerateur.set(false);
     session.estGestionnaire.set(false);
     compteur.nonLues.set(0);
+    compteur.messagesNonLus.set(0);
     vi.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [Entete],
@@ -111,6 +114,19 @@ describe('Entete', () => {
     // Rappel visuel sur le bouton du compte, sans doublon pour les lecteurs d'écran
     expect(badgeBouton?.textContent?.trim()).toBe('2');
     expect(badgeBouton?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('propose Mes messages avec le nombre de messages non lus, additionné sur le bouton du compte', async () => {
+    session.connecte.set(true);
+    compteur.nonLues.set(2);
+    compteur.messagesNonLus.set(1);
+    const page = await afficher();
+    const lien = page.querySelector('a[href="/messages"]');
+
+    expect(lien?.textContent).toContain('Mes messages');
+    expect(lien?.querySelector('.badge')?.textContent).toContain('1');
+    expect(lien?.querySelector('.badge')?.textContent).toContain('message non lu');
+    expect(page.querySelector('.bouton-compte .badge')?.textContent?.trim()).toBe('3');
   });
 
   it('n’affiche pas de badge sans notification non lue', async () => {
