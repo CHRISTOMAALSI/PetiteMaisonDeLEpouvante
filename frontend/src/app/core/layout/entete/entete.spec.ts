@@ -41,8 +41,11 @@ describe('Entete', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('propose seulement les annonces, la boutique et la connexion à un visiteur', async () => {
+  it('propose seulement les annonces, la boutique, le journal et la connexion à un visiteur', async () => {
     const page = await afficher();
+
+    expect(page.querySelector('a.logo')?.getAttribute('href')).toBe('/');
+    expect(page.querySelector('a[href="/articles"]')?.textContent).toContain('Le journal');
 
     expect(page.textContent).toContain('Annonces');
     expect(page.querySelector('a[href="/boutique"]')?.textContent).toContain('Boutique');

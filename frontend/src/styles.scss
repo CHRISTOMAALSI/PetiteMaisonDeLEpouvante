@@ -39,6 +39,8 @@ body {
   flex-direction: column;
   min-height: 100vh;
   margin: 0;
+  /* Le bandeau de l'accueil occupe toute la largeur : pas de défilement horizontal parasite */
+  overflow-x: clip;
   /* Lueur rouge très discrète en haut de page, comme une lanterne dans le brouillard */
   background:
     radial-gradient(ellipse 80rem 30rem at 50% -10rem, rgb(179 38 30 / 14%), transparent 70%),
@@ -353,6 +355,20 @@ fieldset.champ {
   from {
     opacity: 0;
     transform: translateY(0.5rem);
+  }
+}
+
+/* Blocs qui apparaissent en fondu au défilement (directive appApparition) */
+.apparition {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition:
+    opacity 600ms ease-out,
+    transform 600ms ease-out;
+
+  &.visible {
+    opacity: 1;
+    transform: none;
   }
 }
 

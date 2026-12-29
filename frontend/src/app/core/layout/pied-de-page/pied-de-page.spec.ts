@@ -11,7 +11,7 @@ describe('PiedDePage', () => {
     const el: HTMLElement = fixture.nativeElement;
 
     const liens = [...el.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
-    expect(liens).toEqual(['/boutique', '/annonces', '/publier']);
+    expect(liens).toEqual(['/boutique', '/annonces', '/articles', '/publier']);
     expect(el.querySelector('.mentions')?.textContent).toContain('paiements sont simulés');
     expect(el.querySelector('.mentions')?.textContent).toContain(String(new Date().getFullYear()));
   });

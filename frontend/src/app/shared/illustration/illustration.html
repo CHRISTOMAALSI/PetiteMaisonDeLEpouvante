@@ -1,0 +1,117 @@
+<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" focusable="false">
+  <defs>
+    <linearGradient [attr.id]="id + '-ciel'" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a1416" />
+      <stop offset="0.6" stop-color="#151014" />
+      <stop offset="1" stop-color="#0a090a" />
+    </linearGradient>
+    <radialGradient [attr.id]="id + '-halo'">
+      <stop offset="0" stop-color="#ece8e4" stop-opacity="0.35" />
+      <stop offset="1" stop-color="#ece8e4" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="400" height="240" [attr.fill]="'url(#' + id + '-ciel)'" />
+  <g class="etoiles" fill="#ece8e4">
+    <circle cx="40" cy="30" r="1" />
+    <circle cx="120" cy="18" r="0.8" />
+    <circle cx="200" cy="44" r="1.1" />
+    <circle cx="350" cy="24" r="0.9" />
+    <circle cx="260" cy="14" r="0.7" />
+    <circle cx="80" cy="70" r="0.8" />
+  </g>
+
+  @switch (motif()) {
+    @case ('maison') {
+      <circle cx="300" cy="70" r="60" [attr.fill]="'url(#' + id + '-halo)'" />
+      <circle cx="300" cy="70" r="26" fill="#ece8e4" opacity="0.9" />
+      <path d="M0 200 Q120 150 230 175 T400 165 V240 H0z" fill="#0d0b0d" />
+      <path d="M150 178 l50 -42 50 42 v40 h-100z M188 105 h10 v20 l-10 9z" fill="#0d0b0d" />
+      <rect class="fenetre" x="170" y="168" width="12" height="14" fill="#ffd27a" />
+      <rect class="fenetre lente" x="218" y="168" width="12" height="14" fill="#ffd27a" />
+      <path
+        d="M60 196 v-50 M60 160 l-16 -14 M60 170 l18 -18 M78 152 l8 -10"
+        stroke="#0d0b0d"
+        stroke-width="4"
+        fill="none"
+      />
+    }
+    @case ('lune') {
+      <circle cx="200" cy="105" r="90" [attr.fill]="'url(#' + id + '-halo)'" />
+      <circle cx="200" cy="105" r="56" fill="#ece8e4" opacity="0.92" />
+      <!-- La lame qui se reflète sur la lune -->
+      <path d="M200 40 l9 80 h-18z" fill="#121012" />
+      <rect x="182" y="120" width="36" height="7" rx="2" fill="#121012" />
+      <rect x="195" y="127" width="10" height="32" rx="3" fill="#121012" />
+      <path d="M0 215 Q200 185 400 215 V240 H0z" fill="#0d0b0d" />
+      <path
+        d="M0 222 Q200 200 400 222"
+        stroke="#b3261e"
+        stroke-width="2"
+        fill="none"
+        opacity="0.6"
+      />
+    }
+    @case ('pellicule') {
+      <circle cx="70" cy="60" r="50" [attr.fill]="'url(#' + id + '-halo)'" />
+      <!-- Faisceau du projecteur -->
+      <path d="M60 60 L400 20 V200z" fill="#ece8e4" opacity="0.07" />
+      <g transform="rotate(-8 200 140)">
+        <rect x="20" y="110" width="360" height="70" fill="#0d0b0d" />
+        @for (x of [30, 70, 110, 150, 190, 230, 270, 310, 350]; track x) {
+          <rect [attr.x]="x" y="116" width="14" height="8" rx="2" fill="#2a2427" />
+          <rect [attr.x]="x" y="166" width="14" height="8" rx="2" fill="#2a2427" />
+        }
+        <rect x="40" y="128" width="90" height="34" fill="#3a1a1a" />
+        <rect x="150" y="128" width="90" height="34" fill="#b3261e" opacity="0.55" />
+        <rect x="260" y="128" width="90" height="34" fill="#3a1a1a" />
+      </g>
+    }
+    @case ('epee') {
+      <circle cx="90" cy="70" r="55" [attr.fill]="'url(#' + id + '-halo)'" />
+      <circle cx="90" cy="70" r="22" fill="#ece8e4" opacity="0.85" />
+      <path d="M0 190 L90 120 L150 160 L240 90 L330 150 L400 120 V240 H0z" fill="#151014" />
+      <path d="M0 215 Q200 180 400 210 V240 H0z" fill="#0d0b0d" />
+      <!-- Épée plantée dans le sol -->
+      <path d="M262 80 l8 -18 8 18 v110 h-16z" fill="#0d0b0d" />
+      <rect x="244" y="80" width="52" height="8" rx="3" fill="#0d0b0d" />
+      <rect x="265" y="58" width="10" height="10" rx="5" fill="#b3261e" />
+    }
+    @case ('figurine') {
+      <circle cx="200" cy="100" r="80" [attr.fill]="'url(#' + id + '-halo)'" />
+      <!-- Buste sur son socle, éclairé par derrière -->
+      <circle cx="200" cy="80" r="26" fill="#0d0b0d" />
+      <path
+        d="M200 74 l-26 -26 M200 74 l26 -26"
+        stroke="#0d0b0d"
+        stroke-width="6"
+        stroke-linecap="round"
+      />
+      <path d="M150 170 Q152 118 200 110 Q248 118 250 170z" fill="#0d0b0d" />
+      <rect x="140" y="170" width="120" height="16" rx="2" fill="#1e1a1d" />
+      <rect x="130" y="186" width="140" height="54" fill="#151014" />
+      <circle cx="191" cy="78" r="3" fill="#b3261e" />
+      <circle cx="209" cy="78" r="3" fill="#b3261e" />
+    }
+    @case ('echange') {
+      <circle cx="320" cy="55" r="45" [attr.fill]="'url(#' + id + '-halo)'" />
+      <circle cx="320" cy="55" r="18" fill="#ece8e4" opacity="0.85" />
+      <path d="M0 205 Q200 175 400 205 V240 H0z" fill="#0d0b0d" />
+      <!-- Deux colis et les flèches de l'échange -->
+      <rect x="85" y="125" width="70" height="60" rx="4" fill="#1e1a1d" stroke="#3d363b" />
+      <path d="M85 145 h70 M120 125 v20" stroke="#3d363b" />
+      <rect x="245" y="125" width="70" height="60" rx="4" fill="#1e1a1d" stroke="#3d363b" />
+      <path d="M245 145 h70 M280 125 v20" stroke="#3d363b" />
+      <path d="M170 135 Q200 110 230 135" stroke="#f07167" stroke-width="3" fill="none" />
+      <path d="M224 126 l6 9 -11 2" stroke="#f07167" stroke-width="3" fill="none" />
+      <path d="M230 175 Q200 200 170 175" stroke="#f07167" stroke-width="3" fill="none" />
+      <path d="M176 184 l-6 -9 11 -2" stroke="#f07167" stroke-width="3" fill="none" />
+    }
+  }
+
+  <!-- Brume qui dérive lentement au ras du sol -->
+  <g class="brume" fill="#ece8e4">
+    <ellipse cx="100" cy="225" rx="160" ry="14" opacity="0.06" />
+    <ellipse cx="320" cy="232" rx="180" ry="12" opacity="0.05" />
+  </g>
+</svg>

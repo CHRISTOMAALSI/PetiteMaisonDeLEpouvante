@@ -2,7 +2,26 @@ import { Routes } from '@angular/router';
 import { autoLoginPartialRoutesGuard } from 'angular-auth-oidc-client';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'annonces' },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: "La Petite Maison de l'Épouvante : le lieu de rêve pour frissonner",
+    // Public : présentation de la maison, nouveautés et derniers articles
+    loadComponent: () => import('./features/accueil/accueil').then((m) => m.Accueil),
+  },
+  {
+    path: 'articles',
+    title: "Le journal | La Petite Maison de l'Épouvante",
+    // Public : news et articles de fond accessibles à tout internaute (US14)
+    loadComponent: () =>
+      import('./features/articles/liste/articles-liste').then((m) => m.ArticlesListe),
+  },
+  {
+    path: 'articles/:slug',
+    // Titre de l'onglet fixé par le composant, d'après l'article
+    loadComponent: () =>
+      import('./features/articles/detail/article-detail').then((m) => m.ArticleDetail),
+  },
   {
     path: 'annonces',
     title: "Annonces | La Petite Maison de l'Épouvante",
@@ -52,5 +71,5 @@ export const routes: Routes = [
     canActivate: [autoLoginPartialRoutesGuard],
     loadComponent: () => import('./features/gestion-boutique/gestion-boutique').then((m) => m.GestionBoutique),
   },
-  { path: '**', redirectTo: 'annonces' },
+  { path: '**', redirectTo: '' },
 ];
