@@ -9,6 +9,7 @@ import { Illustration, motifCategorie } from '../../shared/illustration/illustra
 import { Annonce, Produit } from '../../shared/modeles';
 import { TrocApiService } from '../annonces/troc-api.service';
 import { ARTICLES } from '../articles/articles';
+import { DecorAccueil } from './decor/decor-accueil';
 import { CatalogueApiService } from '../boutique/catalogue-api.service';
 
 /** Nombre de produits, d'annonces et d'articles mis en avant */
@@ -23,7 +24,7 @@ type Chargement<T> = T[] | null | 'erreur';
  */
 @Component({
   selector: 'app-accueil',
-  imports: [DatePipe, RouterLink, EurosPipe, Illustration, ApparitionDirective],
+  imports: [DecorAccueil, DatePipe, RouterLink, EurosPipe, Illustration, ApparitionDirective],
   templateUrl: './accueil.html',
   styleUrl: './accueil.scss',
 })

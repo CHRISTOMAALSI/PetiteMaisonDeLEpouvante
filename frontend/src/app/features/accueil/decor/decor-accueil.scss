@@ -1,0 +1,203 @@
+:host {
+  display: block;
+  overflow: hidden;
+  background: #0a090a;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Ambiance permanente, comme l'illustration d'origine --- */
+
+.brume {
+  animation: deriver 14s ease-in-out infinite alternate;
+}
+
+.etoiles {
+  animation: scintiller 5s ease-in-out infinite alternate;
+}
+
+/* Les fenêtres grésillent : longs moments stables, puis une rafale de coupures */
+.fenetre {
+  animation: gresiller 6s steps(1) infinite;
+
+  &.lente {
+    animation-duration: 9.5s;
+    animation-delay: -3s;
+  }
+}
+
+/* De temps en temps, le halo s'éteint en grésillant : les fenêtres retrouvent leur lumière d'origine */
+.lueur {
+  animation: lueur 28s steps(1) infinite;
+}
+
+/* --- La comète noire qui traverse la lune --- */
+
+.etoile-filante {
+  opacity: 0;
+
+  &.descendante {
+    opacity: 1;
+    animation: filer-descendante 1s linear both;
+  }
+
+  &.montante {
+    opacity: 1;
+    animation: filer-montante 1s linear both;
+  }
+}
+
+/* --- Les oiseaux de l'arbre mort --- */
+
+.oiseau {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.vol {
+  display: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.oiseaux.envol {
+  .oiseau {
+    animation: senfuir 4.5s cubic-bezier(0.4, 0, 0.8, 0.6) both;
+  }
+
+  .pose {
+    display: none;
+  }
+
+  .vol {
+    display: inline;
+    stroke: #050405;
+    animation: battre 0.18s ease-in-out infinite alternate;
+  }
+}
+
+.oiseaux.retour .oiseau {
+  animation: revenir 3s ease-out both;
+}
+
+@keyframes deriver {
+  to {
+    transform: translateX(-30px);
+  }
+}
+
+@keyframes scintiller {
+  to {
+    opacity: 0.4;
+  }
+}
+
+@keyframes gresiller {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  80% {
+    opacity: 0.25;
+  }
+
+  81% {
+    opacity: 1;
+  }
+
+  83% {
+    opacity: 0.1;
+  }
+
+  84% {
+    opacity: 0.9;
+  }
+
+  86% {
+    opacity: 0.3;
+  }
+
+  88% {
+    opacity: 1;
+  }
+}
+
+/* La comète entre et sort du cadre en passant devant la lune (300, 70) */
+@keyframes filer-descendante {
+  from {
+    transform: translate(450px, -30px) rotate(146deg);
+  }
+
+  to {
+    transform: translate(150px, 170px) rotate(146deg);
+  }
+}
+
+@keyframes filer-montante {
+  from {
+    transform: translate(140px, -26px) rotate(31deg);
+  }
+
+  to {
+    transform: translate(440px, 154px) rotate(31deg);
+  }
+}
+
+/* Envol en panique : chacun part dans sa direction en grossissant, jusqu'à sortir du cadre */
+@keyframes senfuir {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(2.2);
+  }
+}
+
+@keyframes battre {
+  to {
+    transform: scaleY(-0.6);
+  }
+}
+
+@keyframes revenir {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lueur {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.2;
+  }
+
+  50.5% {
+    opacity: 1;
+  }
+
+  51.5% {
+    opacity: 0;
+  }
+
+  90% {
+    opacity: 0.6;
+  }
+
+  90.7% {
+    opacity: 0;
+  }
+
+  91.4% {
+    opacity: 1;
+  }
+}
