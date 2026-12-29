@@ -5,7 +5,9 @@ import com.petitemaison.troc.model.Annonce;
 import com.petitemaison.troc.model.Categorie;
 import com.petitemaison.troc.model.TypeAnnonce;
 import com.petitemaison.troc.repository.AnnonceRepository;
+import com.petitemaison.troc.repository.ConversationRepository;
 import com.petitemaison.troc.repository.ImageAnnonceRepository;
+import com.petitemaison.troc.repository.MessageRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -37,8 +39,16 @@ abstract class AcceptationBase {
     @Autowired
     protected ImageAnnonceRepository images;
 
+    @Autowired
+    protected ConversationRepository conversations;
+
+    @Autowired
+    protected MessageRepository messages;
+
     @BeforeEach
     void viderLaBase() {
+        messages.deleteAll();
+        conversations.deleteAll();
         repository.deleteAll();
         images.deleteAll();
     }
