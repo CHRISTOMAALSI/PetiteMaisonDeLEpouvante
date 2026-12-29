@@ -42,6 +42,7 @@ describe('MesCommandes', () => {
     expect(api.mesCommandes).toHaveBeenCalledWith(0);
     expect(commande.textContent).toContain('Figurine exclusive Chucky');
     expect(commande.querySelector('.statut')?.textContent).toContain('Confirmée');
+    expect(commande.querySelector('.explication')?.textContent).toContain('votre achat est validé');
     expect(commande.textContent?.replace(/\s/g, ' ')).toContain('299,80 €');
     expect(commande.querySelector('a')?.getAttribute('href')).toBe('/boutique/p1');
   });
@@ -60,6 +61,8 @@ describe('MesCommandes', () => {
     expect(refus[0]).toContain('rupture de stock');
     expect(refus[1]).toContain('quantité maximale');
     expect(refus[2]).toContain("n'est plus proposé");
+    expect(refus[0]).toContain('Rien ne vous est débité');
+    expect(page.querySelector('.explication')).toBeNull();
   });
 
   it('se met à jour tant qu’une commande est en cours de confirmation', () => {
@@ -69,6 +72,7 @@ describe('MesCommandes', () => {
     const { fixture, page } = afficherAvecHorlogeSimulee();
     expect(page.querySelector('.statut')?.textContent).toContain('En cours de confirmation');
     expect(page.querySelector('.commande strong')?.textContent).toContain('Produit en cours de vérification');
+    expect(page.querySelector('.explication')?.textContent).toContain('Nous vérifions le stock');
 
     vi.advanceTimersByTime(INTERVALLE_SUIVI_MS);
     fixture.detectChanges();

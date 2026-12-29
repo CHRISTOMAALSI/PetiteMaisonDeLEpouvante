@@ -2,8 +2,8 @@
  * Styles globaux de La Petite Maison de l'Épouvante : thème sombre, accent rouge sang.
  * Toutes les couleurs sont des variables (thème facile à faire évoluer) ; les contrastes
  * texte/fond respectent le niveau AA du RGAA / WCAG (4,5:1 minimum).
- * Polices hébergées par le site (la CSP interdit les polices externes) : Playfair Display
- * pour les titres, Inter pour le texte.
+ * Polices hébergées par le site (la CSP interdit les polices externes) : Cinzel, capitales
+ * gravées, pour le logo et les titres de page ; Inter pour le reste, titres secondaires compris.
  */
 :root {
   --couleur-texte: #ece8e4;
@@ -19,7 +19,7 @@
   --couleur-succes: #7ed09a;
   --couleur-erreur: #ff8a80;
   --couleur-aide: #b5aeb2;
-  --police-titres: 'Playfair Display Variable', Georgia, 'Times New Roman', serif;
+  --police-titres: 'Cinzel Variable', Georgia, 'Times New Roman', serif;
   --police-texte: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --rayon: 0.5rem;
   --ombre: 0 0.75rem 2rem rgb(0 0 0 / 45%);
@@ -64,10 +64,15 @@ main {
 h1,
 h2,
 h3 {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Cinzel réservée aux titres de page : les titres secondaires restent en Inter */
+h1 {
   font-family: var(--police-titres);
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
 }
 
 h1 {
@@ -431,6 +436,7 @@ fieldset.champ {
 }
 
 .carte {
+  position: relative;
   padding: 1rem 1.25rem 1.25rem;
   background: linear-gradient(180deg, var(--couleur-surface-haute), var(--couleur-surface));
   border: 1px solid var(--couleur-bordure);
@@ -452,12 +458,30 @@ fieldset.champ {
     font-size: 1.2rem;
   }
 
-  h2 a {
+  /* Toute la carte est cliquable : le lien du titre s'étend sur la carte (un seul lien,
+     lu une seule fois par les lecteurs d'écran et atteint une seule fois au clavier) */
+  :is(h2, h3) a {
     text-decoration: none;
 
-    &:hover {
-      text-decoration: underline;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
     }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  &:hover :is(h2, h3) a {
+    text-decoration: underline;
+  }
+
+  &:has(a:focus-visible) {
+    outline: 3px solid var(--couleur-accent);
+    outline-offset: 2px;
   }
 }
 

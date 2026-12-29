@@ -137,7 +137,9 @@ spec:
               - { key: messages_en.properties, path: login/messages/messages_en.properties }
               - { key: petitemaison.css, path: login/resources/css/petitemaison.css }
               - { key: logo.svg, path: login/resources/img/logo.svg }
+              - { key: oeil.svg, path: login/resources/img/oeil.svg }
+              - { key: oeil-barre.svg, path: login/resources/img/oeil-barre.svg }
               - { key: inter.woff2, path: login/resources/fonts/inter.woff2 }
-              - { key: playfair-display.woff2, path: login/resources/fonts/playfair-display.woff2 }
+              - { key: cinzel.woff2, path: login/resources/fonts/cinzel.woff2 }
               - { key: LICENSE-inter.txt, path: login/resources/fonts/LICENSE-inter.txt }
-              - { key: LICENSE-playfair-display.txt, path: login/resources/fonts/LICENSE-playfair-display.txt }
+              - { key: LICENSE-cinzel.txt, path: login/resources/fonts/LICENSE-cinzel.txt }
