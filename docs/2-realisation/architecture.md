@@ -10,7 +10,7 @@ La plateforme suit une architecture en **microservices** :
 
 **Pourquoi des microservices ?** Les domaines de la plateforme sont nombreux et indépendants (boutique, fanzine, communauté, puis enchères et diffusion en V2 et V3), et leurs contraintes de charge diffèrent : la boutique subit des pics lors du festival ou d'une mise en vente exclusive, pas l'espace communautaire. Les microservices permettent de faire évoluer et de dimensionner chaque domaine séparément. Le coût de ce choix (complexité de la plateforme, cohérence entre services) est compensé par l'automatisation : CI/CD, déploiement GitOps et observabilité.
 
-## 2. Architecture du prototype (incrément 1)
+## 2. Architecture du prototype (incréments 1 et 2)
 
 ```mermaid
 flowchart LR
@@ -24,9 +24,11 @@ flowchart LR
             gw["Gateway<br/>Spring Cloud Gateway<br/>vérification JWT, CORS,<br/>limitation de débit"]
             troc["Service troc<br/>Spring Boot 4<br/>vérification JWT + rôles"]
             notif["Service notifications<br/>Spring Boot 4<br/>vérification JWT"]
-            kafka[["Kafka 4<br/>opérateur Strimzi<br/>topic troc.annonces"]]
-            pg[("PostgreSQL 16<br/>base troc<br/>base notifications<br/>base keycloak")]
-            kc["Keycloak 26<br/>realm petitemaison<br/>rôles MEMBRE, MODERATEUR"]
+            catalogue["Service catalogue<br/>Spring Boot 4<br/>vérification JWT + rôles"]
+            commandes["Service commandes<br/>Spring Boot 4<br/>vérification JWT"]
+            kafka[["Kafka 4<br/>opérateur Strimzi<br/>topics troc.annonces,<br/>commandes.commandes, catalogue.stock"]]
+            pg[("PostgreSQL 16<br/>bases troc, notifications,<br/>catalogue, commandes<br/>et keycloak")]
+            kc["Keycloak 26<br/>realm petitemaison<br/>rôles MEMBRE, MODERATEUR,<br/>GESTIONNAIRE"]
         end
 
         subgraph obs ["Namespace monitoring"]
@@ -44,20 +46,17 @@ flowchart LR
     ingress -- "HTTP" --> kc
     user -. "OIDC : Authorization Code + PKCE" .-> kc
 
-    gw -- "REST / JSON<br/>+ jeton JWT" --> troc
-    gw -- "REST / JSON<br/>+ jeton JWT" --> notif
-    gw -. "clés publiques JWKS" .-> kc
-    troc -. "JWKS" .-> kc
-    notif -. "JWKS" .-> kc
+    gw -- "REST / JSON + jeton JWT" --> troc & notif & catalogue & commandes
+    gw -. "clés publiques JWKS<br/>(lues aussi par chaque service)" .-> kc
 
-    troc -- "JDBC" --> pg
-    notif -- "JDBC" --> pg
-    kc -- "JDBC" --> pg
+    troc & notif & catalogue & commandes & kc --> pg
 
     troc -- "publie AnnoncePubliee<br/>(outbox)" --> kafka
     kafka -- "consomme<br/>groupe notifications" --> notif
+    commandes <-- "saga : CommandeCreee,<br/>StockReserve ou StockRefuse<br/>(outbox)" --> kafka
+    catalogue <-- "saga" --> kafka
 
-    prom -. "collecte /actuator/prometheus<br/>(port technique)" .-> gw & troc & notif
+    prom -. "collecte /actuator/prometheus<br/>de la gateway et de chaque service<br/>(port technique)" .-> gw
     graf --> prom & loki
     argo -. "synchronise depuis Git" .-> app
 ```
@@ -69,11 +68,13 @@ flowchart LR
 | **Ingress NGINX** | Seule porte d'entrée du cluster. Termine le TLS, redirige HTTP vers HTTPS, aiguille selon le nom d'hôte | Oui (HTTPS uniquement) |
 | **Front** | Application Angular, fichiers statiques servis par nginx | Oui, via l'Ingress |
 | **Gateway** | Point d'entrée unique de l'API : routage `/api/<service>/**`, vérification du jeton, CORS, limitation de débit | Oui, via l'Ingress (chemin `/api` seulement) |
-| **troc** | Annonces : consultation, publication, modération (US1 à US3). Publie l'événement `AnnoncePubliee` | Non |
+| **troc** | Annonces : consultation, publication, modération, gestion par l'auteur, photo (US1 à US3, US12, US13), messagerie entre membres (US15). Publie l'événement `AnnoncePubliee` | Non |
 | **notifications** | Centres d'intérêt et notifications (US4, US5). Consomme `AnnoncePubliee` | Non |
+| **catalogue** | Produits, images et stock de la boutique (US6, US7, US9). Réserve le stock de chaque commande | Non |
+| **commandes** | Commandes et leur suivi (US8, US10), paiement simulé | Non |
 | **Kafka** | Transport des événements entre services, avec conservation des messages | Non |
 | **PostgreSQL** | Une base logique et un utilisateur dédiés par service, plus une base pour Keycloak | Non |
-| **Keycloak** | Fournisseur d'identité OpenID Connect : comptes, connexion, rôles, émission des jetons | Oui, via l'Ingress (pages de connexion) |
+| **Keycloak** | Fournisseur d'identité OpenID Connect : comptes, connexion, rôles, émission des jetons. Pages de connexion aux couleurs du site (thème `petitemaison`) | Oui, via l'Ingress (pages de connexion) |
 | **Prometheus, Grafana, Loki** | Métriques, tableaux de bord, journaux centralisés, alertes | Grafana uniquement, via l'Ingress |
 | **Argo CD** | Déploiement continu : aligne le cluster sur l'état décrit dans Git | Interface via l'Ingress |
 
@@ -124,7 +125,7 @@ sequenceDiagram
 
 **Pourquoi l'idempotence ?** Kafka garantit qu'un message est livré **au moins une fois** : en cas de panne, un message peut être reçu deux fois. Le service `notifications` mémorise les événements déjà traités et ignore les doublons (critère CA5.5).
 
-## 3 bis. Incrément 2 : la boutique (en cours)
+## 3 bis. Incrément 2 : la boutique
 
 Deux services s'ajoutent, sur le même modèle que ceux de l'incrément 1 : une base par service, une vérification du jeton dans chaque service, et des échanges par événements Kafka publiés par une outbox.
 
@@ -133,7 +134,7 @@ Deux services s'ajoutent, sur le même modèle que ceux de l'incrément 1 : une 
 | **catalogue** | Produits, images et stock (US6, US7). Réserve le stock de chaque commande par une requête atomique (US9) | Consomme `CommandeCreee`, publie `StockReserve` ou `StockRefuse` (topic `catalogue.stock`) |
 | **commandes** | Commandes des clients et leur suivi (US8, US10). Paiement simulé | Publie `CommandeCreee` (topic `commandes.commandes`), consomme `StockReserve` et `StockRefuse` |
 
-Une commande touche deux bases : elle suit donc une **saga chorégraphiée**, décrite et justifiée dans l'[ADR 002](../decisions/002-saga-commande-choregraphiee.md). Les images des produits sont stockées dans la base de `catalogue` ([ADR 003](../decisions/003-images-en-base.md)). Le schéma de la section 2 sera complété quand les services seront déployés.
+Une commande touche deux bases : elle suit donc une **saga chorégraphiée**, décrite et justifiée dans l'[ADR 002](../decisions/002-saga-commande-choregraphiee.md). Les images des produits sont stockées dans la base de `catalogue` ([ADR 003](../decisions/003-images-en-base.md)). Les deux services figurent sur le schéma de la section 2.
 
 ## 4. Choix techniques
 
@@ -187,7 +188,7 @@ flowchart TB
         troc["troc"]
         notif["notifications"]
     end
-    subgraph v1i2 ["Incrément 2"]
+    subgraph v1i2 ["Prototype : incrément 2"]
         catalogue["catalogue<br/>produits, stock"]
         commandes["commandes"]
     end

@@ -35,7 +35,7 @@ Le prototype n'a pas vocation à couvrir l'ensemble des épopées. Il sert de **
 | Incrément | Fonctionnalité | Services | Statut |
 | --- | --- | --- | --- |
 | **1** | **Troc et notifications** (épopée E4) : un membre publie une annonce, les membres intéressés par sa catégorie sont notifiés | `troc`, `notifications` | **Réalisé** |
-| 2 | **Vente** (épopée E1) : catalogue, commande, réservation du stock, mise en vente d'une figurine exclusive en quantité limitée | `catalogue`, `commandes` | **En cours** : conception validée le 28/12/2026 (section 5) |
+| 2 | **Vente** (épopée E1) : catalogue, commande, réservation du stock, mise en vente d'une figurine exclusive en quantité limitée | `catalogue`, `commandes` | **Réalisé** (section 5) |
 
 L'incrément 1 couvre à lui seul toutes les exigences techniques de la mission. Il est le plus simple des deux (pas de paiement, pas de gestion de stock) : il permet de mettre en place la plateforme complète sans cumuler les difficultés. L'incrément 2 s'appuie ensuite sur une chaîne déjà opérationnelle.
 
