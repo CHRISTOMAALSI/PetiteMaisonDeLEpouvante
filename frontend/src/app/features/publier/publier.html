@@ -1,10 +1,10 @@
 <h1>Publier une annonce</h1>
-<p class="aide">
+<p class="intro">
   Proposez un objet à échanger ou à donner. Pour votre sécurité, n'indiquez ni email, ni téléphone,
   ni lien : les échanges passent par la plateforme.
 </p>
 
-<form [formGroup]="formulaire" (ngSubmit)="publier()" novalidate class="formulaire">
+<form [formGroup]="formulaire" (ngSubmit)="publier()" novalidate class="formulaire panneau">
   <div aria-live="assertive">
     @if (erreurGenerale(); as message) {
       <p class="message erreur" role="alert">{{ message }}</p>

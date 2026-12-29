@@ -1,3 +1,31 @@
+/* Fiche : visuel à gauche, informations à droite (l'un sous l'autre sur petit écran) */
+.fiche {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 2rem 3rem;
+  align-items: start;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+}
+
+.infos h1 {
+  margin-top: 0.75rem;
+}
+
+.etiquette.don {
+  border-color: var(--couleur-succes);
+  color: var(--couleur-succes);
+}
+
 .meta {
   color: var(--couleur-aide);
 }
@@ -6,22 +34,25 @@
   white-space: pre-line;
 }
 
-.moderation {
-  margin-top: 2.5rem;
+.recherche {
+  margin-top: 1.5rem;
   padding: 1rem 1.25rem;
-  border: 1px solid var(--couleur-erreur);
-  border-radius: 0.5rem;
+
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.15rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.moderation {
+  margin-top: 3rem;
+  border-color: var(--couleur-erreur);
 
   textarea {
     width: 100%;
   }
-}
-
-/* US13 : photo facultative de l'annonce */
-.photo {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin: 1rem 0;
-  border-radius: 0.5rem;
 }

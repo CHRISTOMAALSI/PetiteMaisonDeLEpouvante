@@ -8,6 +8,7 @@ import { forkJoin, timer } from 'rxjs';
 import { SessionService } from '../../../core/auth/session.service';
 import { traduireErreur } from '../../../shared/erreurs';
 import { EurosPipe } from '../../../shared/euros.pipe';
+import { Illustration, motifCategorie } from '../../../shared/illustration/illustration';
 import { Categorie, Produit } from '../../../shared/modeles';
 import { CommandesApiService } from '../../mes-commandes/commandes-api.service';
 import { CatalogueApiService } from '../catalogue-api.service';
@@ -27,11 +28,14 @@ export const DUREE_PAIEMENT_SIMULE_MS = new InjectionToken<number>('DUREE_PAIEME
  */
 @Component({
   selector: 'app-produit-detail',
-  imports: [EurosPipe, ReactiveFormsModule, RouterLink],
+  imports: [EurosPipe, ReactiveFormsModule, RouterLink, Illustration],
   templateUrl: './produit-detail.html',
   styleUrl: './produit-detail.scss',
 })
 export class ProduitDetail implements OnInit {
+  /** Illustration de la catégorie, pour un produit sans photo */
+  protected readonly motif = motifCategorie;
+
   protected readonly api = inject(CatalogueApiService);
   private readonly commandes = inject(CommandesApiService);
   private readonly router = inject(Router);

@@ -1,42 +1,28 @@
-.intro {
-  color: var(--couleur-aide);
+/* Prix et disponibilité en pied de carte */
+.prix {
+  margin: 0.5rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
 }
-
-.filtres {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 1.5rem 0;
-}
-
 
 .meta {
-  margin: 0.5rem 0 0;
+  margin: 0.25rem 0 0;
   font-size: 0.9rem;
   color: var(--couleur-aide);
 }
 
-
-.photo {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  margin-bottom: 0.75rem;
-  border-radius: 0.25rem;
-  background: var(--couleur-fond);
+/* Pastille de disponibilité : verte en stock, rouge en rupture */
+.stock::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: var(--couleur-succes);
+  vertical-align: 0.1em;
 }
 
-.sans-photo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--couleur-aide);
-}
-
-.prix {
-  margin: 0.5rem 0 0;
-  font-size: 1.2rem;
-  font-weight: bold;
+.stock.rupture::before {
+  background: var(--couleur-erreur);
 }

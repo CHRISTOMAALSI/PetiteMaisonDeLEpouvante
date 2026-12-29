@@ -1,9 +1,10 @@
 <h1>Gestion de la boutique</h1>
+<p class="intro">Créez les produits, envoyez leur photo et réglez leur stock.</p>
 
 @if (!session.estGestionnaire()) {
   <p class="message erreur" role="alert">Cet espace est réservé aux gestionnaires de la boutique.</p>
 } @else {
-  <section aria-labelledby="titre-creation">
+  <section class="panneau" aria-labelledby="titre-creation">
     <h2 id="titre-creation">Nouveau produit</h2>
     <form [formGroup]="formulaire" (ngSubmit)="creer()" novalidate class="formulaire">
       <div aria-live="assertive">
@@ -79,7 +80,7 @@
               @if (p.imageId) {
                 <img [src]="api.urlImage(p.imageId)" alt="" class="vignette" width="96" height="72" />
               } @else {
-                <div class="vignette sans-photo" aria-hidden="true">Pas de photo</div>
+                <app-illustration class="vignette" [motif]="motif(p.categorie)" />
               }
               <div class="infos">
                 <p><strong>{{ p.nom }}</strong> · {{ libelle(p.categorie) }} · {{ p.prixCentimes | euros }}</p>

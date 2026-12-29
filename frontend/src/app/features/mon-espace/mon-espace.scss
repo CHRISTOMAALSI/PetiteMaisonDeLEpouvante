@@ -1,5 +1,5 @@
 section {
-  margin-bottom: 2.5rem;
+  margin-bottom: 2rem;
 }
 
 .cases {
@@ -11,7 +11,33 @@ section {
   border: none;
 }
 
+/* Centres d'intérêt : cases à cocher présentées comme des pastilles */
+.cases .choix {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  background: var(--couleur-fond);
+  cursor: pointer;
+  transition:
+    border-color var(--transition),
+    background var(--transition);
+
+  &:hover {
+    border-color: var(--couleur-aide);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--couleur-accent);
+    background: rgb(179 38 30 / 15%);
+  }
+}
+
 .compteur {
+  font-family: var(--police-texte);
   font-size: 1rem;
   font-weight: 400;
   color: var(--couleur-aide);
@@ -34,7 +60,7 @@ section {
 
     &.non-lue {
       border-left: 4px solid var(--couleur-primaire);
-      background: var(--couleur-surface);
+      background: var(--couleur-surface-haute);
     }
   }
 }

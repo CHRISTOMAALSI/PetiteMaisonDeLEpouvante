@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { SessionService } from '../../core/auth/session.service';
 import { ApparitionDirective } from '../../shared/apparition.directive';
 import { EurosPipe } from '../../shared/euros.pipe';
-import { Illustration } from '../../shared/illustration/illustration';
+import { Illustration, motifCategorie } from '../../shared/illustration/illustration';
 import { Annonce, Produit } from '../../shared/modeles';
 import { TrocApiService } from '../annonces/troc-api.service';
 import { ARTICLES } from '../articles/articles';
@@ -35,6 +35,8 @@ export class Accueil implements OnInit {
   protected readonly produits = signal<Chargement<Produit>>(null);
   protected readonly annonces = signal<Chargement<Annonce>>(null);
   protected readonly articles = ARTICLES.slice(0, A_LA_UNE);
+  /** Illustration de la catégorie, pour un produit ou une annonce sans photo */
+  protected readonly motif = motifCategorie;
 
   ngOnInit(): void {
     // Les deux listes sont triées des plus récentes aux plus anciennes par les services
