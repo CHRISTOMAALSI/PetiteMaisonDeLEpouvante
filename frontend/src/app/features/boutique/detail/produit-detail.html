@@ -50,3 +50,17 @@
 } @else {
   <p aria-live="polite">Chargement du produit…</p>
 }
+
+@if (envoiEnCours()) {
+  <div class="voile">
+    <div #fenetrePaiement class="fenetre-paiement" role="dialog" aria-modal="true" tabindex="-1"
+         aria-labelledby="titre-paiement" aria-describedby="detail-paiement">
+      <span class="roue" aria-hidden="true"></span>
+      <h2 id="titre-paiement">Paiement en cours…</h2>
+      <p id="detail-paiement">
+        Montant : <strong>{{ montant() | euros }}</strong>.<br />
+        Ne fermez pas cette page. Paiement simulé : aucune donnée bancaire n'est demandée.
+      </p>
+    </div>
+  </div>
+}
