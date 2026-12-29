@@ -1,30 +1,11 @@
-.intro {
-  color: var(--couleur-aide);
+/* Type de l'annonce : le don est mis en valeur */
+.etiquette.don {
+  border-color: var(--couleur-succes);
+  color: var(--couleur-succes);
 }
-
-.filtres {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 1.5rem 0;
-}
-
 
 .meta {
   margin: 0.5rem 0 0;
   font-size: 0.9rem;
   color: var(--couleur-aide);
-}
-
-
-/* US13 : photo facultative de l'annonce */
-.photo {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  margin-bottom: 0.75rem;
-  border-radius: 0.25rem;
-  background: var(--couleur-fond);
 }

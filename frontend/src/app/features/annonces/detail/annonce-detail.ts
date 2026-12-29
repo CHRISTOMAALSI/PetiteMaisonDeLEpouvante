@@ -5,17 +5,21 @@ import { Router, RouterLink } from '@angular/router';
 
 import { SessionService } from '../../../core/auth/session.service';
 import { traduireErreur } from '../../../shared/erreurs';
+import { Illustration, motifCategorie } from '../../../shared/illustration/illustration';
 import { Annonce, Categorie } from '../../../shared/modeles';
 import { TrocApiService } from '../troc-api.service';
 
 /** Détail d'une annonce (US1) et retrait par un modérateur (US3). */
 @Component({
   selector: 'app-annonce-detail',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink, Illustration],
   templateUrl: './annonce-detail.html',
   styleUrl: './annonce-detail.scss',
 })
 export class AnnonceDetail implements OnInit {
+  /** Illustration de la catégorie, pour une annonce sans photo */
+  protected readonly motifIllustration = motifCategorie;
+
   protected readonly api = inject(TrocApiService);
   private readonly router = inject(Router);
   protected readonly session = inject(SessionService);

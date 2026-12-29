@@ -92,6 +92,8 @@
                 width="320"
                 height="240"
               />
+            } @else {
+              <app-illustration class="photo" [motif]="motif(produit.categorie)" />
             }
             <h3>
               <a [routerLink]="['/boutique', produit.id]">{{ produit.nom }}</a>
@@ -105,7 +107,7 @@
       </ul>
     }
   } @else {
-    <p>Chargement des nouveautés…</p>
+    <p class="chargement">Chargement des nouveautés</p>
   }
 </section>
 
@@ -132,6 +134,8 @@
                 width="320"
                 height="240"
               />
+            } @else {
+              <app-illustration class="photo" [motif]="motif(annonce.categorie)" />
             }
             <h3>
               <a [routerLink]="['/annonces', annonce.id]">{{ annonce.titre }}</a>
@@ -145,7 +149,7 @@
       </ul>
     }
   } @else {
-    <p>Chargement des annonces…</p>
+    <p class="chargement">Chargement des annonces</p>
   }
 </section>
 

@@ -2,6 +2,20 @@ import { Component, input } from '@angular/core';
 
 export type Motif = 'maison' | 'lune' | 'pellicule' | 'epee' | 'figurine' | 'echange';
 
+/** Illustration qui remplace la photo absente d'un produit ou d'une annonce, selon sa catégorie */
+const MOTIFS_PAR_CATEGORIE: Record<string, Motif> = {
+  FIGURINES: 'figurine',
+  FILMS: 'pellicule',
+  BANDES_DESSINEES: 'epee',
+  JEUX_DE_SOCIETE: 'maison',
+  GOODIES: 'echange',
+  FANZINES: 'lune',
+};
+
+export function motifCategorie(categorie: string): Motif {
+  return MOTIFS_PAR_CATEGORIE[categorie] ?? 'maison';
+}
+
 let compteur = 0;
 
 /**

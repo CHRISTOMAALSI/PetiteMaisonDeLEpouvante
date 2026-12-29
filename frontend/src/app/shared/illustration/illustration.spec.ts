@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { Illustration, Motif } from './illustration';
+import { Illustration, Motif, motifCategorie } from './illustration';
 
 describe('Illustration', () => {
   const motifs: Motif[] = ['maison', 'lune', 'pellicule', 'epee', 'figurine', 'echange'];
@@ -27,5 +27,11 @@ describe('Illustration', () => {
     );
 
     expect(ids[0]).not.toBe(ids[1]);
+  });
+
+  it('choisit un motif selon la catégorie, la maison par défaut', () => {
+    expect(motifCategorie('FIGURINES')).toBe('figurine');
+    expect(motifCategorie('FILMS')).toBe('pellicule');
+    expect(motifCategorie('INCONNUE')).toBe('maison');
   });
 });

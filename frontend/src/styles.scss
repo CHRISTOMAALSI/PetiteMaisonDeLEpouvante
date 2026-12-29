@@ -180,6 +180,101 @@ img {
   }
 }
 
+/* Présentation commune des pages */
+.intro {
+  max-width: 44rem;
+  margin: 0 0 2rem;
+  font-size: 1.1rem;
+  color: var(--couleur-aide);
+}
+
+/* Lien de retour vers la liste, en haut des pages de détail */
+.retour {
+  margin: 0 0 1.5rem;
+
+  a {
+    color: var(--couleur-aide);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--couleur-accent);
+    }
+  }
+}
+
+/* Panneau : formulaires et sections de page */
+.panneau {
+  padding: 1.5rem;
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+
+  > h2:first-child {
+    margin-top: 0;
+  }
+}
+
+/* Barre de filtres au-dessus des listes */
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+}
+
+/* Message de chargement : trois points qui pulsent */
+.chargement {
+  color: var(--couleur-aide);
+
+  &::after {
+    content: '';
+    display: inline-block;
+    width: 1.2em;
+    text-align: left;
+    animation: points 1.2s steps(4) infinite;
+  }
+}
+
+@keyframes points {
+  0% {
+    content: '';
+  }
+
+  25% {
+    content: '.';
+  }
+
+  50% {
+    content: '..';
+  }
+
+  75% {
+    content: '...';
+  }
+}
+
+/* Photo d'une carte, ou illustration de la catégorie quand il n'y en a pas */
+.carte .photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin-bottom: 0.9rem;
+  border-radius: calc(var(--rayon) - 0.15rem);
+  background: var(--couleur-fond);
+  transition: transform 400ms ease-out;
+}
+
+.carte:hover .photo {
+  transform: scale(1.02);
+}
+
 /* Formulaires */
 label,
 legend {
@@ -233,7 +328,32 @@ select {
   }
 }
 
+/* Bouton de choix de fichier, aux couleurs du site */
+input[type='file'] {
+  max-width: 100%;
+  color: var(--couleur-aide);
+  font: inherit;
+
+  &::file-selector-button {
+    margin-right: 0.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--rayon);
+    background: var(--couleur-surface-haute);
+    color: var(--couleur-texte);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--transition);
+  }
+
+  &:hover::file-selector-button {
+    border-color: var(--couleur-accent);
+  }
+}
+
 fieldset.champ {
+  flex-flow: row wrap;
   border: 1px solid var(--couleur-bordure);
   border-radius: var(--rayon);
   padding: 0.75rem 1rem;

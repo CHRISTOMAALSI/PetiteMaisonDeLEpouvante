@@ -4,16 +4,20 @@ import { RouterLink } from '@angular/router';
 
 import { Annonce, Categorie, Page } from '../../../shared/modeles';
 import { traduireErreur } from '../../../shared/erreurs';
+import { Illustration, motifCategorie } from '../../../shared/illustration/illustration';
 import { TrocApiService } from '../troc-api.service';
 
 /** US1 : annonces publiées, les plus récentes d'abord, filtrables par catégorie. */
 @Component({
   selector: 'app-annonces',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, Illustration],
   templateUrl: './annonces.html',
   styleUrl: './annonces.scss',
 })
 export class Annonces implements OnInit {
+  /** Illustration de la catégorie, pour une annonce ou un produit sans photo */
+  protected readonly motif = motifCategorie;
+
   protected readonly api = inject(TrocApiService);
 
   protected readonly categories = signal<Categorie[]>([]);

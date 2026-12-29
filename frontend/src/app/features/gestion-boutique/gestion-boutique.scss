@@ -2,6 +2,11 @@ section {
   margin-bottom: 2.5rem;
 }
 
+/* Le formulaire de création garde la largeur d'un formulaire, comme « Publier une annonce » */
+section.panneau {
+  max-width: 40rem;
+}
+
 .ligne {
   display: flex;
   flex-wrap: wrap;
@@ -21,7 +26,12 @@ section {
   padding: 1rem;
   background: var(--couleur-surface);
   border: 1px solid var(--couleur-bordure);
-  border-radius: 0.5rem;
+  border-radius: var(--rayon);
+  transition: border-color var(--transition);
+
+  &:hover {
+    border-color: var(--couleur-aide);
+  }
 
   p {
     margin: 0 0 0.5rem;
@@ -34,15 +44,6 @@ section {
   height: 4.5rem;
   object-fit: cover;
   border-radius: 0.25rem;
-}
-
-.sans-photo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.8rem;
-  color: var(--couleur-aide);
-  background: var(--couleur-fond);
 }
 
 .actions {
