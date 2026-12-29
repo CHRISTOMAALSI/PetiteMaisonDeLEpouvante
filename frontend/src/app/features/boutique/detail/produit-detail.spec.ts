@@ -1,13 +1,14 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 import { SessionService } from '../../../core/auth/session.service';
+import { Commande } from '../../../shared/modeles';
 import { CATEGORIES, echec, unProduit, uneCommande } from '../../../../testing/donnees';
 import { CommandesApiService } from '../../mes-commandes/commandes-api.service';
 import { CatalogueApiService } from '../catalogue-api.service';
-import { ProduitDetail } from './produit-detail';
+import { DUREE_PAIEMENT_SIMULE_MS, ProduitDetail } from './produit-detail';
 
 describe('ProduitDetail', () => {
   const api = { categories: vi.fn(), produit: vi.fn(), urlImage: (id: string) => `http://gateway/api/catalogue/images/${id}` };
@@ -27,6 +28,7 @@ describe('ProduitDetail', () => {
         { provide: CatalogueApiService, useValue: api },
         { provide: CommandesApiService, useValue: commandes },
         { provide: SessionService, useValue: session },
+        { provide: DUREE_PAIEMENT_SIMULE_MS, useValue: 0 },
       ],
     });
   });
@@ -36,6 +38,12 @@ describe('ProduitDetail', () => {
     fixture.componentRef.setInput('id', 'p1');
     await fixture.whenStable();
     return { fixture, page: fixture.nativeElement as HTMLElement };
+  }
+
+  /** La durée minimale du paiement simulé (0 ms en test) passe par un minuteur : on le laisse s'écouler */
+  async function finDuPaiement(fixture: Awaited<ReturnType<typeof afficher>>['fixture']) {
+    await new Promise((fin) => setTimeout(fin, 0));
+    await fixture.whenStable();
   }
 
   it('affiche le détail du produit, sa photo, son prix et la limite par client', async () => {
@@ -64,7 +72,7 @@ describe('ProduitDetail', () => {
     choix.value = choix.options[1].value;
     choix.dispatchEvent(new Event('change'));
     (page.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
-    await fixture.whenStable();
+    await finDuPaiement(fixture);
 
     expect(commandes.commander).toHaveBeenCalledWith('p1', 2);
     expect(naviguer).toHaveBeenCalledWith(['/mes-commandes'], {
@@ -105,5 +113,53 @@ describe('ProduitDetail', () => {
     api.produit.mockReturnValue(echec(404));
 
     expect((await afficher()).page.querySelector('h1')?.textContent).toContain('Produit indisponible');
+  });
+
+  describe('paiement en cours', () => {
+    it('bloque le bouton et affiche la fenêtre de paiement, avec le montant, jusqu’à la réponse', async () => {
+      const reponse = new Subject<Commande>();
+      commandes.commander.mockReturnValue(reponse);
+      const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      api.produit.mockReturnValue(of(unProduit({ prixCentimes: 14990 })));
+      const { fixture, page } = await afficher();
+
+      (page.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+
+      const fenetre = page.querySelector('[role="dialog"]') as HTMLElement;
+      expect(fenetre.getAttribute('aria-modal')).toBe('true');
+      expect(fenetre.textContent).toContain('Paiement en cours');
+      expect(fenetre.textContent?.replace(/\s/g, ' ')).toContain('149,90 €');
+      expect(document.activeElement).toBe(fenetre);
+      expect((page.querySelector('button[type="submit"]') as HTMLButtonElement).disabled).toBe(true);
+
+      reponse.next(uneCommande({ statut: 'EN_ATTENTE' }));
+      reponse.complete();
+      await finDuPaiement(fixture);
+      expect(naviguer).toHaveBeenCalled();
+    });
+
+    it('un double clic ne crée qu’une seule commande', async () => {
+      commandes.commander.mockReturnValue(new Subject<Commande>());
+      const { fixture, page } = await afficher();
+      const formulaire = page.querySelector('form') as HTMLFormElement;
+
+      formulaire.dispatchEvent(new Event('submit'));
+      formulaire.dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+
+      expect(commandes.commander).toHaveBeenCalledTimes(1);
+    });
+
+    it('ferme la fenêtre et réactive le bouton si la commande est refusée', async () => {
+      commandes.commander.mockReturnValue(echec(503));
+      const { fixture, page } = await afficher();
+
+      (page.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+
+      expect(page.querySelector('[role="dialog"]')).toBeNull();
+      expect((page.querySelector('button[type="submit"]') as HTMLButtonElement).disabled).toBe(false);
+    });
   });
 });
