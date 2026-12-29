@@ -66,6 +66,13 @@ export class MesCommandes implements OnInit {
     return { EN_ATTENTE: 'En cours de confirmation', CONFIRMEE: 'Confirmée', REFUSEE: 'Refusée' }[statut];
   }
 
+  /** Ce que le statut veut dire pour le membre (le statut REFUSEE est expliqué par son motif) */
+  protected explication(statut: StatutCommande): string {
+    return statut === 'EN_ATTENTE'
+      ? 'Nous vérifions le stock et la quantité autorisée : cela prend quelques secondes.'
+      : 'Le produit vous est réservé et le paiement (simulé) est accepté : votre achat est validé.';
+  }
+
   protected motif(motif: MotifRefus | null): string {
     switch (motif) {
       case 'RUPTURE':

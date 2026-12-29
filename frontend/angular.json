@@ -30,7 +30,7 @@
               }
             ],
             "styles": [
-              "@fontsource-variable/playfair-display/wght.css",
+              "@fontsource-variable/cinzel/wght.css",
               "@fontsource-variable/inter/wght.css",
               "src/styles.scss"
             ]

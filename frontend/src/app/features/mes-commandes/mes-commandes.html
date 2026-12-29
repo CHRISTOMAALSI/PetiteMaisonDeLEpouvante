@@ -27,7 +27,9 @@
               }
             </p>
             @if (c.statut === 'REFUSEE') {
-              <p class="refus">Commande refusée : {{ motif(c.motifRefus) }}</p>
+              <p class="refus">Commande refusée : {{ motif(c.motifRefus) }} Rien ne vous est débité.</p>
+            } @else {
+              <p class="explication">{{ explication(c.statut) }}</p>
             }
             <p><a [routerLink]="['/boutique', c.produitId]">Voir le produit</a></p>
           </li>
