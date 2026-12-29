@@ -1,0 +1,21 @@
+<h1>Le journal de la Maison</h1>
+<p class="intro">Actualités, dossiers et conseils de l'équipe et des rédacteurs du fanzine.</p>
+
+<ul class="cartes articles">
+  @for (article of articles; track article.slug) {
+    <li class="carte carte-article" appApparition>
+      <app-illustration class="vignette" [motif]="article.motif" />
+      <p class="etiquettes">
+        <span class="etiquette">{{ article.rubrique }}</span>
+      </p>
+      <h2>
+        <a [routerLink]="['/articles', article.slug]">{{ article.titre }}</a>
+      </h2>
+      <p class="chapo">{{ article.chapo }}</p>
+      <p class="meta">
+        <time [attr.datetime]="article.date">{{ article.date | date: 'longDate' }}</time>
+        · {{ minutes(article) }} min de lecture
+      </p>
+    </li>
+  }
+</ul>

@@ -1,6 +1,6 @@
 <header class="entete">
   <div class="barre">
-    <a routerLink="/annonces" class="logo">
+    <a routerLink="/" class="logo">
       <svg class="logo-maison" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M16 2 3 13v17h9v-9h8v9h9V13z" />
         <circle class="fenetre" cx="12.5" cy="14" r="1.8" />
@@ -36,6 +36,11 @@
           <li>
             <a routerLink="/boutique" routerLinkActive="actif" ariaCurrentWhenActive="page"
               >Boutique</a
+            >
+          </li>
+          <li>
+            <a routerLink="/articles" routerLinkActive="actif" ariaCurrentWhenActive="page"
+              >Le journal</a
             >
           </li>
           @if (session.connecte()) {

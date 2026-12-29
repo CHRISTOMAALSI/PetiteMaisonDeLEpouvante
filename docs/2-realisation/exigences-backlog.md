@@ -346,6 +346,26 @@ Mêmes exigences de sécurité que la photo d'un produit (ADR 003). La photo est
 | CA13.4 | **Étant donné** une annonce avec photo, **quand** elle est retirée par la modération ou clôturée, **alors** sa photo n'est plus servie (404). Elle reste en base avec l'annonce, pour la traçabilité |
 | CA13.5 | **Étant donné** une annonce sans photo, **quand** elle est consultée, **alors** elle s'affiche normalement : la photo est facultative |
 
+### Après l'incrément 2 : US14, lire les actualités et les articles
+
+> **En tant qu'**internaute, **je veux** lire les actualités et les articles de fond de la maison, **afin de** suivre la vie de la communauté (festival, Evil Ed, fanzine) et découvrir son univers.
+
+Épopée E6 · Front uniquement · Priorité : importante
+
+Pour le prototype, les articles sont écrits dans le front (décidé le 29/12/2026) : un service éditorial avec back-office de rédaction n'apporterait rien de plus à la démonstration. Ce service viendra avec l'épopée E6 complète.
+
+| # | Critère d'acceptation |
+| --- | --- |
+| CA14.1 | **Étant donné** un internaute, connecté ou non, **quand** il ouvre le journal, **alors** il voit tous les articles, du plus récent au plus ancien, avec leur rubrique (actualité, dossier, conseils), leur date et leur durée de lecture |
+| CA14.2 | **Étant donné** un article, **quand** il est ouvert, **alors** il s'affiche en entier avec son auteur, et le titre de l'onglet reprend celui de l'article ; trois autres articles sont proposés à la suite |
+| CA14.3 | **Étant donné** une adresse d'article inconnue, **quand** elle est ouverte, **alors** la page l'indique et renvoie vers la liste des articles |
+| CA14.4 | **Étant donné** un internaute sur la page d'accueil, **alors** il voit la présentation de la maison, les trois derniers articles, et les dernières nouveautés de la boutique et du troc ; si un service ne répond pas, le reste de la page reste lisible |
+
+| Écran | Accès | User stories |
+| --- | --- | --- |
+| Accueil : présentation de la maison, univers, nouveautés de la boutique, dernières annonces, derniers articles | Tout le monde | US14, US6, US1 |
+| Le journal : liste des articles et lecture d'un article | Tout le monde | US14 |
+
 ### Versions suivantes
 
 | User story | Décision |

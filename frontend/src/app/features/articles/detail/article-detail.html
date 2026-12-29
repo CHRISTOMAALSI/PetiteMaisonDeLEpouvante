@@ -1,0 +1,46 @@
+<p><a routerLink="/articles">← Tous les articles</a></p>
+
+@if (article(); as a) {
+  <article>
+    <header class="entete-article">
+      <p class="etiquettes">
+        <span class="etiquette">{{ a.rubrique }}</span>
+      </p>
+      <h1>{{ a.titre }}</h1>
+      <p class="chapo">{{ a.chapo }}</p>
+      <p class="meta">
+        Par {{ a.auteur }} · <time [attr.datetime]="a.date">{{ a.date | date: 'longDate' }}</time> ·
+        {{ minutes() }} min de lecture
+      </p>
+    </header>
+
+    <app-illustration class="banniere" [motif]="a.motif" />
+
+    <div class="corps">
+      @for (section of a.corps; track $index) {
+        @if (section.intertitre) {
+          <h2>{{ section.intertitre }}</h2>
+        }
+        @for (paragraphe of section.paragraphes; track $index) {
+          <p>{{ paragraphe }}</p>
+        }
+      }
+    </div>
+  </article>
+
+  <section class="a-lire" aria-labelledby="titre-a-lire">
+    <h2 id="titre-a-lire">À lire aussi</h2>
+    <ul>
+      @for (s of suggestions(); track s.slug) {
+        <li>
+          <a [routerLink]="['/articles', s.slug]">{{ s.titre }}</a>
+          <span class="meta">{{ s.rubrique }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+} @else {
+  <h1>Article introuvable</h1>
+  <p class="vide">Cet article n'existe pas ou n'est plus en ligne.</p>
+  <p><a class="bouton" routerLink="/articles">Voir tous les articles</a></p>
+}
