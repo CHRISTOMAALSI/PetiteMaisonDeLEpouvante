@@ -1,5 +1,7 @@
 package com.petitemaison.troc.exception;
 
+import com.petitemaison.troc.image.ImageInvalideException;
+import com.petitemaison.troc.image.ImageTropLourdeException;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -31,6 +33,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(PasAuteurException.class)
     ProblemDetail pasAuteur(PasAuteurException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
+    }
+
+    /** CA13.2 : type non accepté, image illisible ou dimensions excessives. */
+    @ExceptionHandler(ImageInvalideException.class)
+    ProblemDetail imageInvalide(ImageInvalideException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    /** CA13.2 : fichier trop lourd (contrôle du service, en plus de la limite multipart → 413). */
+    @ExceptionHandler(ImageTropLourdeException.class)
+    ProblemDetail imageTropLourde(ImageTropLourdeException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONTENT_TOO_LARGE, e.getMessage());
     }
 
     /** Deux modifications simultanées de la même annonce : la seconde est refusée. */

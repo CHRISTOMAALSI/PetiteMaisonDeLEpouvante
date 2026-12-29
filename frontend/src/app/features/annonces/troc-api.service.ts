@@ -31,6 +31,18 @@ export class TrocApiService {
     return this.http.post<Annonce>(`${this.url}/annonces`, annonce);
   }
 
+  /** US13 : photo de l'annonce, envoyée par son auteur (formulaire multipart, champ « photo ») */
+  changerPhoto(id: string, fichier: File): Observable<Annonce> {
+    const formulaire = new FormData();
+    formulaire.append('photo', fichier);
+    return this.http.put<Annonce>(`${this.url}/annonces/${encodeURIComponent(id)}/photo`, formulaire);
+  }
+
+  /** Adresse de la photo d'une annonce publiée */
+  urlPhoto(imageId: string): string {
+    return `${this.url}/images/${encodeURIComponent(imageId)}`;
+  }
+
   mesAnnonces(page: number): Observable<Page<MonAnnonce>> {
     return this.http.get<Page<MonAnnonce>>(`${this.url}/mes-annonces`, { params: new HttpParams().set('page', page) });
   }

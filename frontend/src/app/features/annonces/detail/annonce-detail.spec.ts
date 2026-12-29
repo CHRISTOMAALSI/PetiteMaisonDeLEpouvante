@@ -9,7 +9,7 @@ import { TrocApiService } from '../troc-api.service';
 import { AnnonceDetail } from './annonce-detail';
 
 describe('AnnonceDetail', () => {
-  const api = { categories: vi.fn(), annonce: vi.fn(), retirer: vi.fn() };
+  const api = { categories: vi.fn(), annonce: vi.fn(), retirer: vi.fn(), urlPhoto: (id: string) => `/photos/${id}` };
   const estModerateur = signal(false);
 
   beforeEach(() => {
@@ -99,5 +99,20 @@ describe('AnnonceDetail', () => {
 
     expect(page.querySelector('#erreur-motif')?.textContent).toContain('droits');
     expect((page.querySelector('button[type="submit"]') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('affiche la photo de l’annonce, avec un texte alternatif (US13)', async () => {
+    api.annonce.mockReturnValue(of(uneAnnonce({ imageId: 'i1' })));
+    const { page } = await afficher();
+
+    const photo = page.querySelector('img.photo');
+    expect(photo?.getAttribute('src')).toBe('/photos/i1');
+    expect(photo?.getAttribute('alt')).toBe('Photo : Figurine de Nosferatu');
+  });
+
+  it('n’affiche aucune image pour une annonce sans photo', async () => {
+    const { page } = await afficher();
+
+    expect(page.querySelector('img')).toBeNull();
   });
 });

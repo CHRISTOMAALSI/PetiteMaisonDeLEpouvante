@@ -14,7 +14,7 @@ import { TrocApiService } from '../troc-api.service';
   styleUrl: './annonces.scss',
 })
 export class Annonces implements OnInit {
-  private readonly api = inject(TrocApiService);
+  protected readonly api = inject(TrocApiService);
 
   protected readonly categories = signal<Categorie[]>([]);
   protected readonly categorie = signal<string | null>(null);

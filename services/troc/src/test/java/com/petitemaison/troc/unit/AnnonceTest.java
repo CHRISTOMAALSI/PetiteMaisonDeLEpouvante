@@ -7,6 +7,7 @@ import com.petitemaison.troc.model.TypeAnnonce;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -83,6 +84,18 @@ class AnnonceTest {
 
         assertThatThrownBy(() -> annonce.retirer("Retrait après clôture", "id-moderateur", RETRAIT))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void seuleUneAnnoncePublieePeutRecevoirUnePhoto() {
+        Annonce annonce = annonce();
+        UUID photo = UUID.randomUUID();
+        annonce.changerPhoto(photo);
+        assertThat(annonce.getImageId()).isEqualTo(photo);
+
+        annonce.cloturer(RETRAIT);
+        assertThatThrownBy(() -> annonce.changerPhoto(UUID.randomUUID())).isInstanceOf(IllegalStateException.class);
+        assertThat(annonce.getImageId()).isEqualTo(photo);
     }
 
     @Test

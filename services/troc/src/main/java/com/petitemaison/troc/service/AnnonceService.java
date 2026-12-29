@@ -8,10 +8,14 @@ import com.petitemaison.troc.evenement.AnnoncePubliee;
 import com.petitemaison.troc.evenement.Outbox;
 import com.petitemaison.troc.exception.AnnonceIntrouvableException;
 import com.petitemaison.troc.exception.PasAuteurException;
+import com.petitemaison.troc.image.ImageTraitee;
+import com.petitemaison.troc.image.TraitementImage;
 import com.petitemaison.troc.model.Annonce;
 import com.petitemaison.troc.model.Categorie;
+import com.petitemaison.troc.model.ImageAnnonce;
 import com.petitemaison.troc.model.StatutAnnonce;
 import com.petitemaison.troc.repository.AnnonceRepository;
+import com.petitemaison.troc.repository.ImageAnnonceRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -28,11 +32,16 @@ public class AnnonceService {
     public static final int TAILLE_MAX = 50;
 
     private final AnnonceRepository repository;
+    private final ImageAnnonceRepository images;
+    private final TraitementImage traitement;
     private final Outbox outbox;
     private final Clock horloge;
 
-    public AnnonceService(AnnonceRepository repository, Outbox outbox, Clock horloge) {
+    public AnnonceService(AnnonceRepository repository, ImageAnnonceRepository images, TraitementImage traitement,
+                          Outbox outbox, Clock horloge) {
         this.repository = repository;
+        this.images = images;
+        this.traitement = traitement;
         this.outbox = outbox;
         this.horloge = horloge;
     }
@@ -101,6 +110,41 @@ public class AnnonceService {
             throw new PasAuteurException(id);
         }
         annonce.cloturer(maintenant());
+    }
+
+    /**
+     * CA13.1 à CA13.3 : seul l'auteur ajoute ou remplace la photo d'une annonce publiée
+     * (inexistante ou plus publiée = 404, annonce d'un autre membre = 403). Le fichier est
+     * vérifié et réencodé avant tout enregistrement ; l'ancienne photo est supprimée.
+     */
+    @Transactional
+    public AnnonceResponse changerPhoto(UUID id, String membreId, byte[] fichier) {
+        Annonce annonce = repository.findByIdAndStatut(id, StatutAnnonce.PUBLIEE)
+                .orElseThrow(() -> new AnnonceIntrouvableException(id));
+        if (!annonce.estDe(membreId)) {
+            throw new PasAuteurException(id);
+        }
+        ImageTraitee traitee = traitement.traiter(fichier);
+        ImageAnnonce nouvelle = images.save(new ImageAnnonce(traitee.typeContenu(), traitee.contenu(), maintenant()));
+        UUID ancienne = annonce.getImageId();
+        annonce.changerPhoto(nouvelle.getId());
+        repository.flush();
+        if (ancienne != null) {
+            images.deleteById(ancienne);
+        }
+        return AnnonceResponse.depuis(annonce);
+    }
+
+    /**
+     * CA13.4 : la photo d'une annonce retirée par la modération ou clôturée n'est plus servie,
+     * comme une photo inexistante. Elle reste en base avec l'annonce, pour la traçabilité.
+     */
+    @Transactional(readOnly = true)
+    public ImageAnnonce photo(UUID imageId) {
+        if (!repository.existsByImageIdAndStatut(imageId, StatutAnnonce.PUBLIEE)) {
+            throw new AnnonceIntrouvableException("Photo", imageId);
+        }
+        return images.findById(imageId).orElseThrow(() -> new AnnonceIntrouvableException("Photo", imageId));
     }
 
     private Instant maintenant() {

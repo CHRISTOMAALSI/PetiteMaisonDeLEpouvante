@@ -5,7 +5,8 @@ import { of } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 import { CATEGORIES, echec, unePage, unProduit } from '../../../testing/donnees';
 import { CatalogueApiService } from '../boutique/catalogue-api.service';
-import { GestionBoutique, TAILLE_PHOTO_MAX } from './gestion-boutique';
+import { TAILLE_PHOTO_MAX } from '../../shared/modeles';
+import { GestionBoutique } from './gestion-boutique';
 
 describe('GestionBoutique', () => {
   const api = {

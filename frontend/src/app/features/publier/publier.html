@@ -52,5 +52,20 @@
     </div>
   }
 
-  <button type="submit" class="bouton" [disabled]="envoiEnCours()">Publier l'annonce</button>
+  <div class="champ">
+    <label for="photo">Photo <span class="aide">(facultative : JPEG, PNG ou WebP, 5 Mo au plus)</span></label>
+    <input #champPhoto id="photo" type="file" accept="image/jpeg,image/png,image/webp"
+           aria-describedby="erreur-photo" [attr.aria-invalid]="!!erreurPhoto()"
+           (change)="choisirPhoto(champPhoto)" />
+    <p id="erreur-photo" class="erreur-champ">{{ erreurPhoto() }}</p>
+  </div>
+
+  @if (publieeSansPhoto(); as annonce) {
+    <p class="message erreur" role="alert">
+      Votre annonce est publiée, mais sans photo.
+      <a [routerLink]="['/annonces', annonce.id]">Voir l'annonce</a>
+    </p>
+  } @else {
+    <button type="submit" class="bouton" [disabled]="envoiEnCours()">Publier l'annonce</button>
+  }
 </form>

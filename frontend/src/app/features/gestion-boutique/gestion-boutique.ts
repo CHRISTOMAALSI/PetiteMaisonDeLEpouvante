@@ -4,11 +4,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { SessionService } from '../../core/auth/session.service';
 import { traduireErreur } from '../../shared/erreurs';
 import { EurosPipe } from '../../shared/euros.pipe';
-import { Categorie, Page, Produit } from '../../shared/modeles';
+import { Categorie, Page, Produit, TAILLE_PHOTO_MAX } from '../../shared/modeles';
 import { CatalogueApiService } from '../boutique/catalogue-api.service';
-
-/** Photo : 5 Mo au plus (ADR 003), JPEG, PNG ou WebP. Le serveur revérifie le contenu réel. */
-export const TAILLE_PHOTO_MAX = 5 * 1024 * 1024;
 
 /**
  * US7 : le gestionnaire crée les produits, envoie leur photo et règle leur stock.

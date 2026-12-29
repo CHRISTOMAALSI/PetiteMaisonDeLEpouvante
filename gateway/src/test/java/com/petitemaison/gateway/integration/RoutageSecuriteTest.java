@@ -65,11 +65,18 @@ class RoutageSecuriteTest {
         client.get().uri("/api/troc/categories").exchange().expectStatus().isOk();
         client.get().uri("/api/troc/annonces/0b5f1c2e-6f5a-4d1e-9a51-1d2b3c4d5e6f").exchange()
                 .expectStatus().isOk();
+        // US13 : les photos des annonces aussi
+        client.get().uri("/api/troc/images/0b5f1c2e-6f5a-4d1e-9a51-1d2b3c4d5e6f").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.cheminRecu").isEqualTo("/troc/images/0b5f1c2e-6f5a-4d1e-9a51-1d2b3c4d5e6f");
     }
 
     @Test
     void publierSansJetonEstBloqueParLaGateway() {
         client.post().uri("/api/troc/annonces").exchange()
+                .expectStatus().isUnauthorized();
+        client.put().uri("/api/troc/annonces/42/photo").exchange()
                 .expectStatus().isUnauthorized();
     }
 
