@@ -53,6 +53,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/troc/annonces/*/cloture").hasRole("MEMBRE")
                         // US13 : photo de son annonce (l'auteur est vérifié par le service)
                         .requestMatchers(HttpMethod.PUT, "/troc/annonces/*/photo").hasRole("MEMBRE")
+                        // US15 : messagerie (la participation à la conversation est vérifiée par le service)
+                        .requestMatchers(HttpMethod.POST, "/troc/annonces/*/conversations",
+                                "/troc/conversations/*/messages").hasRole("MEMBRE")
+                        .requestMatchers(HttpMethod.GET, "/troc/conversations", "/troc/conversations/non-lus",
+                                "/troc/conversations/*/messages").hasRole("MEMBRE")
                         // Tout le reste est fermé
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth2 -> oauth2

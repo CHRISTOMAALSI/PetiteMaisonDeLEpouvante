@@ -70,7 +70,7 @@ public class AnnonceController {
     @PostMapping("/annonces")
     public ResponseEntity<AnnonceResponse> publier(@Valid @RequestBody AnnonceRequest demande,
                                                    @AuthenticationPrincipal Jwt jwt) {
-        AnnonceResponse annonce = service.publier(demande, jwt.getSubject(), pseudo(jwt));
+        AnnonceResponse annonce = service.publier(demande, jwt.getSubject(), Pseudo.de(jwt));
         URI emplacement = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(annonce.id()).toUri();
         return ResponseEntity.created(emplacement).body(annonce);
@@ -116,11 +116,5 @@ public class AnnonceController {
                 .contentLength(photo.getTaille())
                 .cacheControl(CACHE_PHOTO)
                 .body(photo.getContenu());
-    }
-
-    /** Pseudo affiché : preferred_username de Keycloak (jamais l'identifiant interne). */
-    private static String pseudo(Jwt jwt) {
-        String pseudo = jwt.getClaimAsString("preferred_username");
-        return pseudo == null || pseudo.isBlank() ? "anonyme" : pseudo;
     }
 }

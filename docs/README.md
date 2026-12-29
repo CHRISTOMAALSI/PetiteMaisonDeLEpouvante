@@ -35,3 +35,4 @@ Choix techniques justifiés, au format ADR (Architecture Decision Record) :
 | [001](decisions/001-deploiement-argocd-image-updater.md) | Déploiement continu par Argo CD et Image Updater en mode pull request |
 | [002](decisions/002-saga-commande-choregraphiee.md) | Saga de commande chorégraphiée par événements Kafka (incrément 2) |
 | [003](decisions/003-images-en-base.md) | Images stockées dans la base de chaque service |
+| [004](decisions/004-messagerie-troc-par-interrogation.md) | Messagerie du troc par interrogation, avant le chat WebSocket |

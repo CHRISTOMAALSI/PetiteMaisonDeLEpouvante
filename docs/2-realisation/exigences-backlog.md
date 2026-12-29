@@ -368,6 +368,30 @@ Pour le prototype, les articles sont écrits dans le front (décidé le 29/12/20
 | Accueil : présentation de la maison, univers, nouveautés de la boutique, dernières annonces, derniers articles | Tout le monde | US14, US6, US1 |
 | Le journal : liste des articles et lecture d'un article | Tout le monde | US14 |
 
+### Après l'incrément 2 : US15, contacter l'auteur d'une annonce
+
+> **En tant que** membre intéressé par une annonce de troc, **je veux** écrire à son auteur, **afin de** nous organiser pour l'échange ou le don sans quitter la plateforme.
+
+Épopée E4 · Service : `troc` · Priorité : importante
+
+Les coordonnées sont interdites dans les annonces : les échanges doivent passer par la plateforme. Une messagerie privée par annonce, dans le service `troc`, sans temps réel, est décidée le 29/12/2026 ([ADR 004](../decisions/004-messagerie-troc-par-interrogation.md)). Le chat WebSocket reste prévu en V1.
+
+| # | Critère d'acceptation |
+| --- | --- |
+| CA15.1 | **Étant donné** une annonce publiée, **quand** un membre autre que son auteur la contacte avec un message, **alors** une conversation privée est créée avec ce message. S'il la recontacte, le message s'ajoute à la même conversation. Un visiteur ne peut pas contacter (401) |
+| CA15.2 | **Étant donné** l'auteur d'une annonce, **quand** il tente de se contacter lui-même, **alors** la demande est refusée (400). Une annonce inexistante, clôturée ou retirée ne peut pas être contactée (404) |
+| CA15.3 | **Étant donné** une conversation, **alors** ses deux membres la voient dans leurs conversations (la plus récente d'abord, avec l'annonce, l'autre membre, le début du dernier message et le nombre de messages non lus), lisent le fil et y répondent. Ouvrir le fil le marque comme lu ; le total des non-lus alimente la pastille de l'en-tête |
+| CA15.4 | **Étant donné** une conversation, **quand** un autre membre, même modérateur, tente de la lire ou d'y écrire, **alors** elle est introuvable (404) et n'apparaît pas dans ses conversations |
+| CA15.5 | **Étant donné** un message vide, de plus de 1 000 caractères ou contenant des coordonnées (e-mail, téléphone, lien), **alors** il est refusé (400) avec un message d'erreur |
+| CA15.6 | **Étant donné** une annonce clôturée ou retirée, **alors** ses conversations restent lisibles, mais on n'y répond plus (409) |
+
+Limites connues : pas de signalement des messages ni de modération (prévus avec le chat de la V1), et les messages d'un compte supprimé restent en base (voir US11).
+
+| Écran | Accès | User stories |
+| --- | --- | --- |
+| Détail d'une annonce : bouton « Contacter l'auteur » | Membre connecté (autre que l'auteur) | US15 |
+| Mes messages : liste des conversations et fil de la conversation choisie | Membre connecté | US15 |
+
 ### Versions suivantes
 
 | User story | Décision |
