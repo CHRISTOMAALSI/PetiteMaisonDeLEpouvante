@@ -2,6 +2,9 @@
 
 export type TypeAnnonce = 'ECHANGE' | 'DON';
 
+/** Photo d'un produit ou d'une annonce : 5 Mo au plus (ADR 003), JPEG, PNG ou WebP. Le serveur revérifie le contenu réel. */
+export const TAILLE_PHOTO_MAX = 5 * 1024 * 1024;
+
 export interface Categorie {
   code: string;
   libelle: string;
@@ -16,6 +19,8 @@ export interface Annonce {
   recherche: string | null;
   auteur: string;
   datePublication: string;
+  /** Photo facultative (US13), téléchargée à part */
+  imageId: string | null;
 }
 
 export type StatutAnnonce = 'PUBLIEE' | 'CLOTUREE' | 'RETIREE';

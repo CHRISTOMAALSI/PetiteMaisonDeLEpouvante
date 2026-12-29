@@ -11,6 +11,9 @@
       <span class="etiquette type">{{ a.type === 'DON' ? 'Don' : 'Échange' }}</span>
     </p>
     <p class="meta">Publiée par <strong>{{ a.auteur }}</strong> le {{ a.datePublication | date: "d MMMM y 'à' HH:mm" }}</p>
+    @if (a.imageId) {
+      <img [src]="api.urlPhoto(a.imageId)" [alt]="'Photo : ' + a.titre" class="photo" width="640" height="480" />
+    }
 
     <h2>Description</h2>
     <p class="description">{{ a.description }}</p>

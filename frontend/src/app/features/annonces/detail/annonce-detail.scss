@@ -16,3 +16,12 @@
     width: 100%;
   }
 }
+
+/* US13 : photo facultative de l'annonce */
+.photo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem 0;
+  border-radius: 0.5rem;
+}

@@ -47,6 +47,12 @@ spring:
         request.timeout.ms: 5000
         delivery.timeout.ms: 8000
 
+  servlet:
+    multipart:
+      # Photo d'une annonce : 5 Mo au plus (ADR 003). Au-delà, refus 413 avant toute lecture
+      max-file-size: 5MB
+      max-request-size: 6MB
+
   mvc:
     problemdetails:
       enabled: true             # erreurs au format standard RFC 9457

@@ -5,6 +5,7 @@ import com.petitemaison.troc.model.Annonce;
 import com.petitemaison.troc.model.Categorie;
 import com.petitemaison.troc.model.TypeAnnonce;
 import com.petitemaison.troc.repository.AnnonceRepository;
+import com.petitemaison.troc.repository.ImageAnnonceRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -33,9 +34,13 @@ abstract class AcceptationBase {
     @Autowired
     protected AnnonceRepository repository;
 
+    @Autowired
+    protected ImageAnnonceRepository images;
+
     @BeforeEach
     void viderLaBase() {
         repository.deleteAll();
+        images.deleteAll();
     }
 
     /** Annonce publiée directement en base (pour maîtriser dates et catégories). */

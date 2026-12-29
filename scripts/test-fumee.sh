@@ -86,6 +86,16 @@ for _ in $(seq 1 "$ATTENTE_KAFKA"); do
 done
 verifier "victor est notifié (événement transmis par Kafka)" '$NOTIFIE'
 
+# US13 : photo de l'annonce (image de test du service troc), réservée à son auteur
+PHOTO="$(dirname "$0")/../services/troc/src/test/resources/images/annonce.webp"
+verifier "un autre membre ne peut pas ajouter la photo (403)" '[[ $(code -X PUT "$API/troc/annonces/$ANNONCE/photo" \
+  -H "Authorization: Bearer $VICTOR" -F "photo=@$PHOTO") == 403 ]]'
+IMAGE=$(curl -s --max-time 30 -X PUT "$API/troc/annonces/$ANNONCE/photo" -H "Authorization: Bearer $LUCIE" \
+  -F "photo=@$PHOTO" | jq -r '.imageId // empty')
+verifier "lucie ajoute une photo à son annonce" '[[ -n $IMAGE ]]'
+verifier "photo publique, réencodée en JPEG" \
+  '[[ $(curl -s -o /dev/null -w "%{http_code} %{content_type}" --max-time 30 "$API/troc/images/$IMAGE") == "200 image/jpeg" ]]'
+
 echo "Modération"
 RETRAIT='{"motif":"Retrait par le test de fumée"}'
 verifier "un membre ne peut pas retirer une annonce (403)" '[[ $(code -X POST "$API/troc/annonces/$ANNONCE/retrait" \
@@ -93,6 +103,7 @@ verifier "un membre ne peut pas retirer une annonce (403)" '[[ $(code -X POST "$
 verifier "le modérateur retire l'annonce (204)" '[[ $(code -X POST "$API/troc/annonces/$ANNONCE/retrait" \
   -H "Authorization: Bearer $MODERATEUR" -H "Content-Type: application/json" -d "$RETRAIT") == 204 ]]'
 verifier "l'annonce retirée n'est plus visible (404)" '[[ -n $ANNONCE && $(code "$API/troc/annonces/$ANNONCE") == 404 ]]'
+verifier "sa photo n'est plus servie (404)" '[[ -n $IMAGE && $(code "$API/troc/images/$IMAGE") == 404 ]]'
 
 echo "Boutique : produit, commandes et saga (catalogue <-> commandes via Kafka)"
 verifier "produits publics (200)" '[[ $(code "$API/catalogue/produits") == 200 ]]'

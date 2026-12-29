@@ -68,6 +68,10 @@ public class Annonce {
     @Column(name = "date_cloture")
     private Instant dateCloture;
 
+    /** Photo facultative (US13), servie à part ; null si l'annonce n'en a pas. */
+    @Column(name = "image_id")
+    private UUID imageId;
+
     /** Verrou optimiste : deux retraits simultanés ne peuvent pas s'écraser. */
     @Version
     private Long version;
@@ -122,6 +126,18 @@ public class Annonce {
         }
         this.statut = StatutAnnonce.CLOTUREE;
         this.dateCloture = maintenant;
+    }
+
+    /**
+     * Nouvelle photo (US13), qui remplace la précédente.
+     *
+     * @throws IllegalStateException si l'annonce n'est plus publiée
+     */
+    public void changerPhoto(UUID nouvelleImageId) {
+        if (statut != StatutAnnonce.PUBLIEE) {
+            throw new IllegalStateException("Seule une annonce publiée peut recevoir une photo : " + id);
+        }
+        this.imageId = nouvelleImageId;
     }
 
     public boolean estDe(String membreId) {
@@ -186,5 +202,9 @@ public class Annonce {
 
     public Instant getDateCloture() {
         return dateCloture;
+    }
+
+    public UUID getImageId() {
+        return imageId;
     }
 }

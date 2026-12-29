@@ -47,9 +47,9 @@ public class SecurityConfig {
                 .authorizeExchange(exchange -> exchange
                         // Santé et métriques : servies uniquement sur le port technique
                         .pathMatchers(HttpMethod.GET, "/actuator/health/**", "/actuator/prometheus").permitAll()
-                        // US1 : les annonces sont consultables sans compte
+                        // US1 et US13 : les annonces et leurs photos sont consultables sans compte
                         .pathMatchers(HttpMethod.GET, "/api/troc/categories", "/api/troc/annonces",
-                                "/api/troc/annonces/*").permitAll()
+                                "/api/troc/annonces/*", "/api/troc/images/*").permitAll()
                         // US6 : la boutique (produits, catégories, photos) est consultable sans compte
                         .pathMatchers(HttpMethod.GET, "/api/catalogue/categories", "/api/catalogue/produits",
                                 "/api/catalogue/produits/*", "/api/catalogue/images/*").permitAll()
