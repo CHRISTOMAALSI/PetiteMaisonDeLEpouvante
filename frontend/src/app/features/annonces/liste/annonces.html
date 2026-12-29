@@ -1,5 +1,8 @@
 <h1>Annonces de troc et de dons</h1>
-<p class="intro">Les objets proposés par la communauté, à échanger ou à donner.</p>
+<p class="intro">
+  Les objets proposés par la communauté, à échanger ou à donner. Un coup de cœur ? Ouvrez l'annonce pour en savoir
+  plus.
+</p>
 
 @if (information(); as message) {
   <p class="message succes" role="status">{{ message }}</p>
@@ -19,7 +22,7 @@
   @if (erreur(); as message) {
     <p class="message erreur" role="alert">{{ message }}</p>
   } @else if (chargement() && !resultat()) {
-    <p>Chargement des annonces…</p>
+    <p class="chargement">Chargement des annonces</p>
   } @else if (resultat(); as page) {
     <p class="visuellement-cache">{{ page.totalElements }} annonce(s) trouvée(s)</p>
     @if (page.contenu.length === 0) {
@@ -30,11 +33,13 @@
           <li class="carte">
             @if (annonce.imageId) {
               <img [src]="api.urlPhoto(annonce.imageId)" alt="" class="photo" loading="lazy" width="320" height="240" />
+            } @else {
+              <app-illustration class="photo" [motif]="motif(annonce.categorie)" />
             }
             <h2><a [routerLink]="['/annonces', annonce.id]">{{ annonce.titre }}</a></h2>
             <p class="etiquettes">
               <span class="etiquette">{{ libelle(annonce.categorie) }}</span>
-              <span class="etiquette type">{{ annonce.type === 'DON' ? 'Don' : 'Échange' }}</span>
+              <span class="etiquette type" [class.don]="annonce.type === 'DON'">{{ annonce.type === 'DON' ? 'Don' : 'Échange' }}</span>
             </p>
             <p class="meta">
               Par <strong>{{ annonce.auteur }}</strong>, le {{ annonce.datePublication | date: 'd MMMM y' }}

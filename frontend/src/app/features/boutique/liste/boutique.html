@@ -15,7 +15,7 @@
   @if (erreur(); as message) {
     <p class="message erreur" role="alert">{{ message }}</p>
   } @else if (chargement() && !resultat()) {
-    <p>Chargement des produits…</p>
+    <p class="chargement">Chargement des produits</p>
   } @else if (resultat(); as page) {
     <p class="visuellement-cache">{{ page.totalElements }} produit(s) trouvé(s)</p>
     @if (page.contenu.length === 0) {
@@ -27,7 +27,7 @@
             @if (produit.imageId) {
               <img [src]="api.urlImage(produit.imageId)" alt="" class="photo" loading="lazy" width="320" height="240" />
             } @else {
-              <div class="photo sans-photo" aria-hidden="true">Pas de photo</div>
+              <app-illustration class="photo" [motif]="motif(produit.categorie)" />
             }
             <h2><a [routerLink]="['/boutique', produit.id]">{{ produit.nom }}</a></h2>
             <p class="etiquettes">
@@ -37,7 +37,9 @@
               }
             </p>
             <p class="prix">{{ produit.prixCentimes | euros }}</p>
-            <p class="meta">{{ produit.stock > 0 ? produit.stock + ' en stock' : 'Rupture de stock' }}</p>
+            <p class="meta stock" [class.rupture]="produit.stock === 0">
+              {{ produit.stock > 0 ? produit.stock + ' en stock' : 'Rupture de stock' }}
+            </p>
           </li>
         }
       </ul>

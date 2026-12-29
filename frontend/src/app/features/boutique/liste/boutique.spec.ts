@@ -45,7 +45,8 @@ describe('Boutique', () => {
 
     expect(page.textContent).toContain('Rupture de stock');
     expect(page.querySelector('img')).toBeNull();
-    expect(page.textContent).toContain('Pas de photo');
+    // Sans photo : l'illustration de la catégorie, décorative
+    expect(page.querySelector('app-illustration')?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('filtre par catégorie et revient à la première page', async () => {

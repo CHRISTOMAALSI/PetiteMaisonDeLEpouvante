@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { traduireErreur } from '../../../shared/erreurs';
+import { Illustration, motifCategorie } from '../../../shared/illustration/illustration';
 import { EurosPipe } from '../../../shared/euros.pipe';
 import { Categorie, Page, Produit } from '../../../shared/modeles';
 import { CatalogueApiService } from '../catalogue-api.service';
@@ -9,11 +10,14 @@ import { CatalogueApiService } from '../catalogue-api.service';
 /** US6 : produits de la boutique, filtrables par catégorie. */
 @Component({
   selector: 'app-boutique',
-  imports: [EurosPipe, RouterLink],
+  imports: [EurosPipe, RouterLink, Illustration],
   templateUrl: './boutique.html',
   styleUrl: './boutique.scss',
 })
 export class Boutique implements OnInit {
+  /** Illustration de la catégorie, pour une annonce ou un produit sans photo */
+  protected readonly motif = motifCategorie;
+
   protected readonly api = inject(CatalogueApiService);
 
   protected readonly categories = signal<Categorie[]>([]);

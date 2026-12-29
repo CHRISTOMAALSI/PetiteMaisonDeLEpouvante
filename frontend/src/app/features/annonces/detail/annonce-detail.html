@@ -1,31 +1,40 @@
-<p><a routerLink="/annonces">← Toutes les annonces</a></p>
+<p class="retour"><a routerLink="/annonces">← Toutes les annonces</a></p>
 
 @if (erreur(); as message) {
   <h1>Annonce indisponible</h1>
   <p class="message erreur" role="alert">{{ message }}</p>
 } @else if (annonce(); as a) {
-  <article>
-    <h1>{{ a.titre }}</h1>
-    <p class="etiquettes">
-      <span class="etiquette">{{ libelle(a.categorie) }}</span>
-      <span class="etiquette type">{{ a.type === 'DON' ? 'Don' : 'Échange' }}</span>
-    </p>
-    <p class="meta">Publiée par <strong>{{ a.auteur }}</strong> le {{ a.datePublication | date: "d MMMM y 'à' HH:mm" }}</p>
-    @if (a.imageId) {
-      <img [src]="api.urlPhoto(a.imageId)" [alt]="'Photo : ' + a.titre" class="photo" width="640" height="480" />
-    }
+  <article class="fiche">
+    <div class="visuel">
+      @if (a.imageId) {
+        <img [src]="api.urlPhoto(a.imageId)" [alt]="'Photo : ' + a.titre" class="photo" width="640" height="480" />
+      } @else {
+        <app-illustration class="photo" [motif]="motifIllustration(a.categorie)" />
+      }
+    </div>
 
-    <h2>Description</h2>
-    <p class="description">{{ a.description }}</p>
+    <div class="infos">
+      <p class="etiquettes">
+        <span class="etiquette">{{ libelle(a.categorie) }}</span>
+        <span class="etiquette type" [class.don]="a.type === 'DON'">{{ a.type === 'DON' ? 'Don' : 'Échange' }}</span>
+      </p>
+      <h1>{{ a.titre }}</h1>
+      <p class="meta">Publiée par <strong>{{ a.auteur }}</strong> le {{ a.datePublication | date: "d MMMM y 'à' HH:mm" }}</p>
 
-    @if (a.type === 'ECHANGE' && a.recherche) {
-      <h2>Recherché en échange</h2>
-      <p>{{ a.recherche }}</p>
-    }
+      <h2>Description</h2>
+      <p class="description">{{ a.description }}</p>
+
+      @if (a.type === 'ECHANGE' && a.recherche) {
+        <div class="panneau recherche">
+          <h2>Recherché en échange</h2>
+          <p>{{ a.recherche }}</p>
+        </div>
+      }
+    </div>
   </article>
 
   @if (session.estModerateur()) {
-    <section class="moderation" aria-labelledby="titre-moderation">
+    <section class="panneau moderation" aria-labelledby="titre-moderation">
       <h2 id="titre-moderation">Modération</h2>
       <form [formGroup]="formulaireRetrait" (ngSubmit)="retirer()" novalidate>
         <label for="motif">Motif du retrait</label>
@@ -44,5 +53,5 @@
     </section>
   }
 } @else {
-  <p aria-live="polite">Chargement de l'annonce…</p>
+  <p class="chargement" aria-live="polite">Chargement de l'annonce</p>
 }

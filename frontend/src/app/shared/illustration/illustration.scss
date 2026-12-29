@@ -1,0 +1,55 @@
+:host {
+  display: block;
+  overflow: hidden;
+  background: #0a090a;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.brume {
+  animation: deriver 14s ease-in-out infinite alternate;
+}
+
+.etoiles {
+  animation: scintiller 5s ease-in-out infinite alternate;
+}
+
+.fenetre {
+  animation: vaciller 4s steps(1) infinite;
+
+  &.lente {
+    animation-duration: 7s;
+  }
+}
+
+@keyframes deriver {
+  to {
+    transform: translateX(-30px);
+  }
+}
+
+@keyframes scintiller {
+  to {
+    opacity: 0.4;
+  }
+}
+
+/* Une lumière qui vacille de temps en temps, comme une bougie */
+@keyframes vaciller {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  92% {
+    opacity: 0.35;
+  }
+
+  95% {
+    opacity: 1;
+  }
+}

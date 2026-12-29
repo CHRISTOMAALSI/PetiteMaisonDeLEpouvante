@@ -86,5 +86,6 @@ describe('Annonces', () => {
     const cartes = page.querySelectorAll('.carte');
     expect(cartes[0].querySelector('img')?.getAttribute('src')).toBe('/photos/i1');
     expect(cartes[1].querySelector('img')).toBeNull();
+    expect(cartes[1].querySelector('app-illustration')).not.toBeNull();
   });
 });

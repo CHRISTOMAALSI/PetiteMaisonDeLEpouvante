@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { SessionService } from '../../core/auth/session.service';
 import { traduireErreur } from '../../shared/erreurs';
 import { EurosPipe } from '../../shared/euros.pipe';
+import { Illustration, motifCategorie } from '../../shared/illustration/illustration';
 import { Categorie, Page, Produit, TAILLE_PHOTO_MAX } from '../../shared/modeles';
 import { CatalogueApiService } from '../boutique/catalogue-api.service';
 
@@ -13,11 +14,14 @@ import { CatalogueApiService } from '../boutique/catalogue-api.service';
  */
 @Component({
   selector: 'app-gestion-boutique',
-  imports: [EurosPipe, ReactiveFormsModule],
+  imports: [EurosPipe, ReactiveFormsModule, Illustration],
   templateUrl: './gestion-boutique.html',
   styleUrl: './gestion-boutique.scss',
 })
 export class GestionBoutique implements OnInit {
+  /** Illustration de la catégorie, pour un produit sans photo */
+  protected readonly motif = motifCategorie;
+
   protected readonly api = inject(CatalogueApiService);
   protected readonly session = inject(SessionService);
 

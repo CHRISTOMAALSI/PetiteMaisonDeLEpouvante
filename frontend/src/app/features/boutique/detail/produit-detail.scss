@@ -1,23 +1,56 @@
 .produit {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  gap: 2rem;
+  gap: 2rem 3rem;
   align-items: start;
+
+  h1 {
+    margin-top: 0.75rem;
+  }
 }
 
 .photo {
+  display: block;
   width: 100%;
   height: auto;
-  border-radius: 0.5rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+}
+
+.exclusif {
+  border-color: var(--couleur-accent);
+  color: var(--couleur-accent);
 }
 
 .prix {
-  font-size: 1.5rem;
-  font-weight: bold;
+  margin: 0 0 0.5rem;
+  font-family: var(--police-titres);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--couleur-texte);
 }
 
 .meta {
   color: var(--couleur-aide);
+}
+
+/* Pastille de disponibilité : verte en stock, rouge en rupture */
+.stock::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: var(--couleur-succes);
+  vertical-align: 0.1em;
+}
+
+.stock.rupture::before {
+  background: var(--couleur-erreur);
 }
 
 .description {
@@ -26,12 +59,54 @@
 
 .commande {
   margin-top: 2rem;
-  padding: 1rem 1.25rem;
+
+  select {
+    margin: 0 0.75rem 0 0.5rem;
+  }
+}
+
+/* Fenêtre « Paiement en cours » : couvre la page pendant l'envoi de la commande */
+.voile {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 70%);
+}
+
+.fenetre-paiement {
+  max-width: 26rem;
+  padding: 1.5rem 2rem;
+  text-align: center;
   background: var(--couleur-surface);
   border: 1px solid var(--couleur-bordure);
   border-radius: 0.5rem;
 
-  select {
-    margin: 0 0.75rem 0 0.5rem;
+  &:focus {
+    outline: none;
+  }
+}
+
+.roue {
+  display: inline-block;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0.25rem solid var(--couleur-bordure);
+  border-top-color: currentcolor;
+  border-radius: 50%;
+  animation: tourner 0.9s linear infinite;
+}
+
+@keyframes tourner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roue {
+    animation-duration: 3s;
   }
 }

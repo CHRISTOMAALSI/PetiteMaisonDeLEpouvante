@@ -173,13 +173,15 @@ Service : `notifications` · Priorité : indispensable
 
 > **En tant que** membre, **je veux** modifier mon profil, changer mon mot de passe et pouvoir supprimer mon compte, **afin de** garder la maîtrise de mes données (droit à l'effacement du RGPD).
 
-Service : Keycloak (console de compte) · Priorité : importante
+Service : Keycloak, page « Mon compte » du front · Priorité : importante
+
+La page « Mon compte » est dans le site. Les modifications passent par les formulaires de Keycloak (actions initiées par l'application, paramètre `kc_action`), aux couleurs du site grâce au thème `petitemaison` : le mot de passe n'est jamais saisi dans l'application, et la connexion reste conforme à OAuth 2.1 (pas de formulaire de connexion dans le front). Décidé le 29/12/2026.
 
 | # | Critère d'acceptation |
 | --- | --- |
-| CA11.1 | **Étant donné** un membre connecté, **quand** il clique sur « Mon compte » dans l'en-tête, **alors** il arrive sur la console de compte Keycloak, avec un lien de retour vers la plateforme. Un visiteur ne voit pas ce lien |
-| CA11.2 | **Étant donné** un membre dans sa console de compte, **alors** il peut modifier son profil, changer son mot de passe et voir ses sessions ouvertes |
-| CA11.3 | **Étant donné** un membre qui demande la suppression de son compte, **quand** il s'authentifie à nouveau puis confirme, **alors** son compte est supprimé et il est déconnecté |
+| CA11.1 | **Étant donné** un membre connecté, **quand** il ouvre « Mon compte » depuis le menu de son compte, **alors** il voit dans le site son pseudo, son adresse e-mail (vérifiée ou non), son prénom, son nom et ses rôles. Un visiteur est envoyé vers la page de connexion |
+| CA11.2 | **Étant donné** un membre sur « Mon compte », **quand** il modifie son profil ou change son mot de passe, **alors** le formulaire de Keycloak, aux couleurs du site, s'ouvre puis le ramène sur « Mon compte » à jour. Un lien lui montre ses sessions ouvertes et ses appareils connectés (console de compte Keycloak) |
+| CA11.3 | **Étant donné** un membre qui demande la suppression de son compte, **quand** il confirme dans le site, s'authentifie à nouveau puis confirme dans Keycloak, **alors** son compte est supprimé et il est déconnecté |
 
 Limite connue : la suppression efface le compte dans Keycloak, mais pas encore les données des services. Les centres d'intérêt et les notifications du membre restent en base sans être rattachés à un compte, et ses annonces gardent son pseudo. Il faudra une purge, par exemple en écoutant les événements de suppression de Keycloak.
 
@@ -205,9 +207,9 @@ La clôture est distincte du retrait : le retrait est un acte de modération tra
 | Annonces : liste filtrable par catégorie et détail, avec la photo | Tout le monde | US1, US13, et le bouton « Retirer » pour un modérateur (US3) |
 | Publier une annonce, avec une photo facultative | Membre connecté | US2, US13 |
 | Mon espace : mes centres d'intérêt, mes notifications et mes annonces (avec clôture) | Membre connecté | US4, US5, US12 |
-| Mon compte : console de compte Keycloak (profil, mot de passe, sessions, suppression) | Membre connecté | US11 |
+| Mon compte : profil et rôles, modification du profil et du mot de passe, sessions, suppression du compte | Membre connecté | US11 |
 
-La connexion passe par Keycloak (OpenID Connect, Authorization Code + PKCE).
+La connexion passe par Keycloak (OpenID Connect, Authorization Code + PKCE), sur des pages aux couleurs du site (thème `petitemaison`).
 
 ## 5. Backlog de l'incrément 2 : la boutique
 
@@ -345,6 +347,26 @@ Mêmes exigences de sécurité que la photo d'un produit (ADR 003). La photo est
 | CA13.3 | **Étant donné** une annonce publiée, **quand** un autre membre tente d'y ajouter une photo, **alors** la demande est refusée (403) ; sans jeton, 401 ; pour une annonce retirée, clôturée ou inexistante, 404 |
 | CA13.4 | **Étant donné** une annonce avec photo, **quand** elle est retirée par la modération ou clôturée, **alors** sa photo n'est plus servie (404). Elle reste en base avec l'annonce, pour la traçabilité |
 | CA13.5 | **Étant donné** une annonce sans photo, **quand** elle est consultée, **alors** elle s'affiche normalement : la photo est facultative |
+
+### Après l'incrément 2 : US14, lire les actualités et les articles
+
+> **En tant qu'**internaute, **je veux** lire les actualités et les articles de fond de la maison, **afin de** suivre la vie de la communauté (festival, Evil Ed, fanzine) et découvrir son univers.
+
+Épopée E6 · Front uniquement · Priorité : importante
+
+Pour le prototype, les articles sont écrits dans le front (décidé le 29/12/2026) : un service éditorial avec back-office de rédaction n'apporterait rien de plus à la démonstration. Ce service viendra avec l'épopée E6 complète.
+
+| # | Critère d'acceptation |
+| --- | --- |
+| CA14.1 | **Étant donné** un internaute, connecté ou non, **quand** il ouvre le journal, **alors** il voit tous les articles, du plus récent au plus ancien, avec leur rubrique (actualité, dossier, conseils), leur date et leur durée de lecture |
+| CA14.2 | **Étant donné** un article, **quand** il est ouvert, **alors** il s'affiche en entier avec son auteur, et le titre de l'onglet reprend celui de l'article ; trois autres articles sont proposés à la suite |
+| CA14.3 | **Étant donné** une adresse d'article inconnue, **quand** elle est ouverte, **alors** la page l'indique et renvoie vers la liste des articles |
+| CA14.4 | **Étant donné** un internaute sur la page d'accueil, **alors** il voit la présentation de la maison, les trois derniers articles, et les dernières nouveautés de la boutique et du troc ; si un service ne répond pas, le reste de la page reste lisible |
+
+| Écran | Accès | User stories |
+| --- | --- | --- |
+| Accueil : présentation de la maison, univers, nouveautés de la boutique, dernières annonces, derniers articles | Tout le monde | US14, US6, US1 |
+| Le journal : liste des articles et lecture d'un article | Tout le monde | US14 |
 
 ### Versions suivantes
 

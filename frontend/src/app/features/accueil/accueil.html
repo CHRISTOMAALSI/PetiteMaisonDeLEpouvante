@@ -1,0 +1,188 @@
+<section class="heros" aria-labelledby="titre-accueil">
+  <app-illustration class="decor" motif="maison" />
+  <div class="heros-contenu">
+    <p class="surtitre">Boutique, troc et fanzine depuis bientôt dix ans</p>
+    <h1 id="titre-accueil">La Petite Maison de l'Épouvante</h1>
+    <p class="devise">Le lieu de rêve pour frissonner</p>
+    <p class="accroche">
+      Figurines exclusives, films rares, bandes dessinées et jeux de société : poussez la porte, la
+      maison est à vous.
+    </p>
+    <p class="actions">
+      <a class="bouton" routerLink="/boutique">Découvrir la boutique</a>
+      <a class="bouton secondaire" routerLink="/annonces">Parcourir les annonces</a>
+    </p>
+  </div>
+</section>
+
+<section class="bloc histoire" appApparition aria-labelledby="titre-histoire">
+  <div>
+    <h2 id="titre-histoire">Bienvenue dans la Maison</h2>
+    <p>
+      Tout a commencé avec un fanzine, imaginé par cinq passionnés du genre horrifique. Il s'est
+      ouvert au fantastique et à l'heroic fantasy, puis des magasins sont nés à Angoulême,
+      Aix-en-Provence et Lyon, avant Londres et
+      <span lang="en">The Little House of Thrill</span>.
+    </p>
+    <p>
+      Chaque année, le Petit Festival de l'Épouvante réunit la communauté autour de projections, de
+      masterclasses et de tournois de jeux de plateau. Et notre collectif Evil Ed produit des web
+      séries et restaure des films oubliés.
+    </p>
+    <p><a routerLink="/articles/notre-histoire">Lire notre histoire →</a></p>
+  </div>
+  <ul class="chiffres">
+    <li><strong>5</strong> fondateurs passionnés</li>
+    <li><strong>4</strong> magasins, dont un à Londres</li>
+    <li><strong>4</strong> numéros du fanzine par an</li>
+    <li><strong>5</strong> éditions du Petit Festival</li>
+  </ul>
+</section>
+
+<section class="bloc" appApparition aria-labelledby="titre-univers">
+  <h2 id="titre-univers">Un univers à explorer</h2>
+  <ul class="cartes univers">
+    <li class="carte">
+      <app-illustration class="vignette" motif="figurine" />
+      <h3><a routerLink="/boutique">La boutique</a></h3>
+      <p>
+        Les produits de nos magasins et les figurines exclusives d'Evil Ed, vendues en quantité
+        limitée.
+      </p>
+    </li>
+    <li class="carte">
+      <app-illustration class="vignette" motif="echange" />
+      <h3><a routerLink="/annonces">Le troc entre passionnés</a></h3>
+      <p>
+        Échangez ou donnez vos goodies, et soyez prévenu dès qu'une annonce correspond à vos centres
+        d'intérêt.
+      </p>
+    </li>
+    <li class="carte">
+      <app-illustration class="vignette" motif="pellicule" />
+      <h3><a routerLink="/articles">Le journal</a></h3>
+      <p>
+        Les actualités de la maison, du festival et d'Evil Ed, des dossiers et des conseils de
+        collection.
+      </p>
+    </li>
+  </ul>
+</section>
+
+<section class="bloc" appApparition aria-labelledby="titre-nouveautes">
+  <div class="titre-bloc">
+    <h2 id="titre-nouveautes">Nouveautés de la boutique</h2>
+    <a routerLink="/boutique">Toute la boutique →</a>
+  </div>
+  @if (produits() === 'erreur') {
+    <p class="vide">La boutique est momentanément indisponible.</p>
+  } @else if (liste(produits()); as liste) {
+    @if (liste.length === 0) {
+      <p class="vide">Les premiers produits arrivent bientôt.</p>
+    } @else {
+      <ul class="cartes">
+        @for (produit of liste; track produit.id) {
+          <li class="carte">
+            @if (produit.imageId) {
+              <img
+                [src]="catalogue.urlImage(produit.imageId)"
+                alt=""
+                class="photo"
+                loading="lazy"
+                width="320"
+                height="240"
+              />
+            } @else {
+              <app-illustration class="photo" [motif]="motif(produit.categorie)" />
+            }
+            <h3>
+              <a [routerLink]="['/boutique', produit.id]">{{ produit.nom }}</a>
+            </h3>
+            @if (produit.exclusif) {
+              <p class="etiquettes"><span class="etiquette type">Exclusif</span></p>
+            }
+            <p class="prix">{{ produit.prixCentimes | euros }}</p>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <p class="chargement">Chargement des nouveautés</p>
+  }
+</section>
+
+<section class="bloc" appApparition aria-labelledby="titre-annonces">
+  <div class="titre-bloc">
+    <h2 id="titre-annonces">Dernières annonces de troc</h2>
+    <a routerLink="/annonces">Toutes les annonces →</a>
+  </div>
+  @if (annonces() === 'erreur') {
+    <p class="vide">Les annonces sont momentanément indisponibles.</p>
+  } @else if (liste(annonces()); as liste) {
+    @if (liste.length === 0) {
+      <p class="vide">Aucune annonce pour le moment : publiez la première !</p>
+    } @else {
+      <ul class="cartes">
+        @for (annonce of liste; track annonce.id) {
+          <li class="carte">
+            @if (annonce.imageId) {
+              <img
+                [src]="troc.urlPhoto(annonce.imageId)"
+                alt=""
+                class="photo"
+                loading="lazy"
+                width="320"
+                height="240"
+              />
+            } @else {
+              <app-illustration class="photo" [motif]="motif(annonce.categorie)" />
+            }
+            <h3>
+              <a [routerLink]="['/annonces', annonce.id]">{{ annonce.titre }}</a>
+            </h3>
+            <p class="etiquettes">
+              <span class="etiquette type">{{ annonce.type === 'DON' ? 'Don' : 'Échange' }}</span>
+            </p>
+            <p class="meta">Par {{ annonce.auteur }}</p>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <p class="chargement">Chargement des annonces</p>
+  }
+</section>
+
+<section class="bloc" appApparition aria-labelledby="titre-journal">
+  <div class="titre-bloc">
+    <h2 id="titre-journal">Le journal de la Maison</h2>
+    <a routerLink="/articles">Tous les articles →</a>
+  </div>
+  <ul class="articles">
+    @for (article of articles; track article.slug) {
+      <li>
+        <p class="meta">
+          {{ article.rubrique }} ·
+          <time [attr.datetime]="article.date">{{ article.date | date: 'longDate' }}</time>
+        </p>
+        <h3>
+          <a [routerLink]="['/articles', article.slug]">{{ article.titre }}</a>
+        </h3>
+        <p>{{ article.chapo }}</p>
+      </li>
+    }
+  </ul>
+</section>
+
+@if (!session.connecte()) {
+  <section class="bloc invitation" appApparition aria-labelledby="titre-invitation">
+    <h2 id="titre-invitation">Rejoignez la communauté</h2>
+    <p>
+      Créez votre compte pour publier des annonces, être prévenu des objets qui vous intéressent et
+      commander dans la boutique.
+    </p>
+    <button type="button" class="bouton" (click)="session.seConnecter()">
+      Se connecter ou créer un compte
+    </button>
+  </section>
+}

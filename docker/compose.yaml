@@ -113,6 +113,8 @@ services:
       KC_METRICS_ENABLED: "true"
     volumes:
       - ../keycloak:/opt/keycloak/data/import:ro
+      # Thème des pages de connexion, partagé avec le cluster (k8s/keycloak/theme-petitemaison)
+      - ../k8s/keycloak/theme-petitemaison:/opt/keycloak/themes/petitemaison:ro
     ports:
       - "127.0.0.1:8280:8080"
     depends_on:

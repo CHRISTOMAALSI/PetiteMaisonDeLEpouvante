@@ -114,5 +114,6 @@ describe('AnnonceDetail', () => {
     const { page } = await afficher();
 
     expect(page.querySelector('img')).toBeNull();
+    expect(page.querySelector('app-illustration')).not.toBeNull();
   });
 });

@@ -1,6 +1,7 @@
 {
   "realm": "petitemaison",
   "displayName": "La Petite Maison de l'Épouvante",
+  "loginTheme": "petitemaison",
   "enabled": true,
   "sslRequired": "external",
   "registrationAllowed": true,

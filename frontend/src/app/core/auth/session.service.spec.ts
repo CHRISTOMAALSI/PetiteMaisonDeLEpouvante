@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { BehaviorSubject, of } from 'rxjs';
 
@@ -19,7 +20,16 @@ describe('SessionService', () => {
     authentification.next({ isAuthenticated: false });
     utilisateur.next({ userData: null });
     vi.clearAllMocks();
-    TestBed.configureTestingModule({ providers: [{ provide: OidcSecurityService, useValue: oidc }] });
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: '', children: [] },
+          { path: 'mon-compte', children: [] },
+        ]),
+        { provide: OidcSecurityService, useValue: oidc },
+      ],
+    });
   });
 
   it('considère un visiteur comme non connecté et sans rôle', () => {
@@ -32,7 +42,9 @@ describe('SessionService', () => {
   });
 
   it('expose le pseudo et reconnaît un modérateur grâce aux rôles du jeton d’accès', () => {
-    oidc.getPayloadFromAccessToken.mockReturnValue(of({ realm_access: { roles: ['MEMBRE', 'MODERATEUR'] } }));
+    oidc.getPayloadFromAccessToken.mockReturnValue(
+      of({ realm_access: { roles: ['MEMBRE', 'MODERATEUR'] } }),
+    );
     const session = TestBed.inject(SessionService);
 
     authentification.next({ isAuthenticated: true });
@@ -44,7 +56,9 @@ describe('SessionService', () => {
   });
 
   it('reconnaît un gestionnaire de la boutique grâce aux rôles du jeton d’accès', () => {
-    oidc.getPayloadFromAccessToken.mockReturnValue(of({ realm_access: { roles: ['MEMBRE', 'GESTIONNAIRE'] } }));
+    oidc.getPayloadFromAccessToken.mockReturnValue(
+      of({ realm_access: { roles: ['MEMBRE', 'GESTIONNAIRE'] } }),
+    );
     const session = TestBed.inject(SessionService);
 
     authentification.next({ isAuthenticated: true });
@@ -70,5 +84,78 @@ describe('SessionService', () => {
 
     expect(oidc.authorize).toHaveBeenCalled();
     expect(oidc.logoff).toHaveBeenCalled();
+  });
+
+  it('expose le profil du membre, lu dans ses informations d’identité', () => {
+    const session = TestBed.inject(SessionService);
+
+    expect(session.profil()).toEqual({
+      pseudo: '',
+      email: null,
+      emailVerifie: false,
+      prenom: null,
+      nom: null,
+    });
+
+    utilisateur.next({
+      userData: {
+        preferred_username: 'lucie',
+        email: 'lucie@exemple.fr',
+        email_verified: true,
+        given_name: 'Lucie',
+        family_name: '',
+      },
+    });
+
+    expect(session.profil()).toEqual({
+      pseudo: 'lucie',
+      email: 'lucie@exemple.fr',
+      emailVerifie: true,
+      prenom: 'Lucie',
+      nom: null,
+    });
+  });
+
+  it('lance une action de compte dans Keycloak et retient la page où revenir', () => {
+    const session = TestBed.inject(SessionService);
+
+    session.agirSurLeCompte('UPDATE_PASSWORD');
+
+    expect(oidc.authorize).toHaveBeenCalledWith(undefined, {
+      customParams: { kc_action: 'UPDATE_PASSWORD' },
+    });
+    expect(sessionStorage.getItem('petitemaison.retour-apres-action')).toBe('/mon-compte');
+  });
+
+  it('ne revient pas sur Mon compte après la suppression du compte', () => {
+    TestBed.inject(SessionService).agirSurLeCompte('delete_account');
+
+    expect(oidc.authorize).toHaveBeenCalledWith(undefined, {
+      customParams: { kc_action: 'delete_account' },
+    });
+    expect(sessionStorage.getItem('petitemaison.retour-apres-action')).toBeNull();
+  });
+
+  it('rouvre Mon compte au retour de Keycloak, une seule fois, après la première page affichée', async () => {
+    sessionStorage.setItem('petitemaison.retour-apres-action', '/mon-compte');
+    const session = TestBed.inject(SessionService);
+    const router = TestBed.inject(Router);
+
+    session.reprendreApresActionDeCompte();
+    expect(sessionStorage.getItem('petitemaison.retour-apres-action')).toBeNull();
+    await router.navigateByUrl('/');
+    await new Promise((r) => setTimeout(r));
+
+    expect(router.url).toBe('/mon-compte');
+  });
+
+  it('ne fait rien au démarrage sans action de compte en cours', async () => {
+    const session = TestBed.inject(SessionService);
+    const router = TestBed.inject(Router);
+
+    session.reprendreApresActionDeCompte();
+    await router.navigateByUrl('/');
+
+    expect(router.url).toBe('/');
   });
 });

@@ -1,31 +1,35 @@
-<p><a routerLink="/boutique">← Toute la boutique</a></p>
+<p class="retour"><a routerLink="/boutique">← Toute la boutique</a></p>
 
 @if (erreur(); as message) {
   <h1>Produit indisponible</h1>
   <p class="message erreur" role="alert">{{ message }}</p>
 } @else if (produit(); as p) {
   <article class="produit">
-    @if (p.imageId) {
-      <img [src]="api.urlImage(p.imageId)" [alt]="'Photo : ' + p.nom" class="photo" width="640" height="480" />
-    }
+    <div class="visuel">
+      @if (p.imageId) {
+        <img [src]="api.urlImage(p.imageId)" [alt]="'Photo : ' + p.nom" class="photo" width="640" height="480" />
+      } @else {
+        <app-illustration class="photo" [motif]="motif(p.categorie)" />
+      }
+    </div>
     <div>
-      <h1>{{ p.nom }}</h1>
       <p class="etiquettes">
         <span class="etiquette">{{ libelle(p.categorie) }}</span>
         @if (p.exclusif) {
-          <span class="etiquette type">Exclusif</span>
+          <span class="etiquette type exclusif">Exclusif</span>
         }
       </p>
+      <h1>{{ p.nom }}</h1>
       <p class="prix">{{ p.prixCentimes | euros }}</p>
       <p class="meta">
-        {{ p.stock > 0 ? p.stock + ' en stock' : 'Rupture de stock' }} ·
+        <span class="stock" [class.rupture]="p.stock === 0">{{ p.stock > 0 ? p.stock + ' en stock' : 'Rupture de stock' }}</span> ·
         {{ p.limiteParClient }} au maximum par client
       </p>
 
       <h2>Description</h2>
       <p class="description">{{ p.description }}</p>
 
-      <section class="commande" aria-labelledby="titre-commande">
+      <section class="panneau commande" aria-labelledby="titre-commande">
         <h2 id="titre-commande">Commander</h2>
         @if (p.stock === 0) {
           <p>Ce produit est en rupture de stock.</p>
@@ -48,5 +52,19 @@
     </div>
   </article>
 } @else {
-  <p aria-live="polite">Chargement du produit…</p>
+  <p class="chargement" aria-live="polite">Chargement du produit</p>
+}
+
+@if (envoiEnCours()) {
+  <div class="voile">
+    <div #fenetrePaiement class="fenetre-paiement" role="dialog" aria-modal="true" tabindex="-1"
+         aria-labelledby="titre-paiement" aria-describedby="detail-paiement">
+      <span class="roue" aria-hidden="true"></span>
+      <h2 id="titre-paiement">Paiement en cours…</h2>
+      <p id="detail-paiement">
+        Montant : <strong>{{ montant() | euros }}</strong>.<br />
+        Ne fermez pas cette page. Paiement simulé : aucune donnée bancaire n'est demandée.
+      </p>
+    </div>
+  </div>
 }

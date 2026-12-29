@@ -7,9 +7,19 @@
 .commande {
   margin-bottom: 1rem;
   padding: 1rem 1.25rem;
-  background: var(--couleur-surface);
+  background: linear-gradient(180deg, var(--couleur-surface-haute), var(--couleur-surface));
   border: 1px solid var(--couleur-bordure);
-  border-radius: 0.5rem;
+  border-left: 4px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  animation: apparaitre 300ms ease-out;
+
+  &:has(.confirmee) {
+    border-left-color: var(--couleur-succes);
+  }
+
+  &:has(.refusee) {
+    border-left-color: var(--couleur-erreur);
+  }
 
   p {
     margin: 0.25rem 0;
@@ -24,6 +34,9 @@
 }
 
 .statut {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0.1rem 0.6rem;
   border: 1px solid var(--couleur-bordure);
   border-radius: 1rem;
@@ -38,6 +51,25 @@
     color: var(--couleur-erreur);
     border-color: var(--couleur-erreur);
   }
+
+  /* Pastille : elle pulse tant que la commande est en attente de la saga */
+  &::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &.en_attente::before {
+    animation: pulser 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes pulser {
+  50% {
+    opacity: 0.25;
+  }
 }
 
 .meta {
@@ -48,10 +80,3 @@
   color: var(--couleur-erreur);
 }
 
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 2rem;
-}
