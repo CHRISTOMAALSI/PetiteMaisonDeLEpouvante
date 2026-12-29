@@ -111,7 +111,13 @@
                 </li>
               }
               <li>
-                <a class="lien-compte" [href]="lienCompte">Mon compte</a>
+                <a
+                  class="lien-compte"
+                  routerLink="/mon-compte"
+                  routerLinkActive="actif"
+                  ariaCurrentWhenActive="page"
+                  >Mon compte</a
+                >
               </li>
             </ul>
             <button

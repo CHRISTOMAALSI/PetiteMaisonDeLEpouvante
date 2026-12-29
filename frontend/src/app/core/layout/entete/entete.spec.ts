@@ -71,14 +71,12 @@ describe('Entete', () => {
     expect(session.seDeconnecter).toHaveBeenCalled();
   });
 
-  it('propose un lien vers la console de compte Keycloak à un membre connecté', async () => {
+  it('propose la page Mon compte du site à un membre connecté', async () => {
     session.connecte.set(true);
     const lien = (await afficher()).querySelector<HTMLAnchorElement>('a.lien-compte');
 
     expect(lien?.textContent).toContain('Mon compte');
-    expect(lien?.getAttribute('href')).toMatch(
-      /^http:\/\/idp\/account\?referrer=front&referrer_uri=/,
-    );
+    expect(lien?.getAttribute('href')).toBe('/mon-compte');
   });
 
   it('ne propose pas le lien Mon compte à un visiteur', async () => {

@@ -4,7 +4,6 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { filter } from 'rxjs';
 
 import { SessionService } from '../../auth/session.service';
-import { APP_CONFIG } from '../../config/app-config';
 import { CompteurNotificationsService } from '../../notifications/compteur-notifications.service';
 
 @Component({
@@ -65,14 +64,4 @@ export class Entete {
       this.compteOuvert.set(false);
     }
   }
-
-  /**
-   * Console de compte de Keycloak : profil, mot de passe, sessions et suppression du compte.
-   * Les paramètres referrer affichent un lien de retour vers la plateforme.
-   */
-  protected readonly lienCompte = (() => {
-    const { authority, clientId } = inject(APP_CONFIG).oidc;
-    const retour = encodeURIComponent(globalThis.location?.origin ?? '');
-    return `${authority}/account?referrer=${encodeURIComponent(clientId)}&referrer_uri=${retour}`;
-  })();
 }

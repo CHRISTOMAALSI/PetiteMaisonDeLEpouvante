@@ -92,6 +92,9 @@ spec:
             - name: realm
               mountPath: /opt/keycloak/data/import
               readOnly: true
+            - name: theme
+              mountPath: /opt/keycloak/themes/petitemaison
+              readOnly: true
           # Système de fichiers inscriptible : en mode « start », Keycloak construit sa
           # configuration au premier lancement (écriture dans /opt/keycloak)
           securityContext:
@@ -124,3 +127,17 @@ spec:
         - name: realm
           configMap:
             name: keycloak-realm
+        # Thème des pages de connexion (realm : loginTheme = petitemaison)
+        - name: theme
+          configMap:
+            name: keycloak-theme
+            items:
+              - { key: theme.properties, path: login/theme.properties }
+              - { key: messages_fr.properties, path: login/messages/messages_fr.properties }
+              - { key: messages_en.properties, path: login/messages/messages_en.properties }
+              - { key: petitemaison.css, path: login/resources/css/petitemaison.css }
+              - { key: logo.svg, path: login/resources/img/logo.svg }
+              - { key: inter.woff2, path: login/resources/fonts/inter.woff2 }
+              - { key: playfair-display.woff2, path: login/resources/fonts/playfair-display.woff2 }
+              - { key: LICENSE-inter.txt, path: login/resources/fonts/LICENSE-inter.txt }
+              - { key: LICENSE-playfair-display.txt, path: login/resources/fonts/LICENSE-playfair-display.txt }

@@ -8,6 +8,8 @@ import { SessionService } from './core/auth/session.service';
 import { CompteurNotificationsService } from './core/notifications/compteur-notifications.service';
 
 describe('App', () => {
+  const reprendreApresActionDeCompte = vi.fn();
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [App],
@@ -16,7 +18,12 @@ describe('App', () => {
         configTest,
         {
           provide: SessionService,
-          useValue: { connecte: signal(false), pseudo: signal(''), estModerateur: signal(false) },
+          useValue: {
+            connecte: signal(false),
+            pseudo: signal(''),
+            estModerateur: signal(false),
+            reprendreApresActionDeCompte,
+          },
         },
         { provide: CompteurNotificationsService, useValue: { nonLues: signal(0) } },
       ],
@@ -30,5 +37,11 @@ describe('App', () => {
 
     expect(page.querySelector('a.lien-evitement')?.getAttribute('href')).toBe('#contenu');
     expect(page.querySelector('main#contenu')).not.toBeNull();
+  });
+
+  it('reprend, au démarrage, une action de compte revenue de Keycloak', () => {
+    TestBed.createComponent(App);
+
+    expect(reprendreApresActionDeCompte).toHaveBeenCalled();
   });
 });

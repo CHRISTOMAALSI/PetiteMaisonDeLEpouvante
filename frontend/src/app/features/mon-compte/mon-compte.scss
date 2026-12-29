@@ -1,0 +1,42 @@
+section {
+  margin-bottom: 2rem;
+}
+
+.profil {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem 2rem;
+  margin: 0 0 1.5rem;
+
+  dt {
+    font-size: 0.85rem;
+    color: var(--couleur-aide);
+  }
+
+  dd {
+    margin: 0.15rem 0 0;
+    font-weight: 600;
+  }
+}
+
+.etiquette.verifiee {
+  background: transparent;
+  border: 1px solid var(--couleur-succes);
+  color: var(--couleur-succes);
+}
+
+.actions,
+.confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.zone-sensible {
+  border-color: var(--couleur-erreur);
+
+  h2 {
+    color: var(--couleur-erreur);
+  }
+}

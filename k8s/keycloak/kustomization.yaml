@@ -12,3 +12,16 @@ configMapGenerator:
   - name: keycloak-realm
     files:
       - realm-petitemaison.json
+  # Thème des pages de connexion aux couleurs du site (theme-petitemaison/). Une ConfigMap n'a pas
+  # de dossiers : les clés sont à plat et le volume les replace dans l'arborescence du thème.
+  - name: keycloak-theme
+    files:
+      - theme.properties=theme-petitemaison/login/theme.properties
+      - messages_fr.properties=theme-petitemaison/login/messages/messages_fr.properties
+      - messages_en.properties=theme-petitemaison/login/messages/messages_en.properties
+      - petitemaison.css=theme-petitemaison/login/resources/css/petitemaison.css
+      - logo.svg=theme-petitemaison/login/resources/img/logo.svg
+      - inter.woff2=theme-petitemaison/login/resources/fonts/inter.woff2
+      - playfair-display.woff2=theme-petitemaison/login/resources/fonts/playfair-display.woff2
+      - LICENSE-inter.txt=theme-petitemaison/login/resources/fonts/LICENSE-inter.txt
+      - LICENSE-playfair-display.txt=theme-petitemaison/login/resources/fonts/LICENSE-playfair-display.txt
