@@ -31,7 +31,8 @@ export const routes: Routes = [
   {
     path: 'annonces/:id',
     title: "Annonce | La Petite Maison de l'Épouvante",
-    loadComponent: () => import('./features/annonces/detail/annonce-detail').then((m) => m.AnnonceDetail),
+    loadComponent: () =>
+      import('./features/annonces/detail/annonce-detail').then((m) => m.AnnonceDetail),
   },
   {
     path: 'publier',
@@ -56,7 +57,15 @@ export const routes: Routes = [
     path: 'boutique/:id',
     title: "Produit | La Petite Maison de l'Épouvante",
     // Public ; commander demande d'être connecté (US8)
-    loadComponent: () => import('./features/boutique/detail/produit-detail').then((m) => m.ProduitDetail),
+    loadComponent: () =>
+      import('./features/boutique/detail/produit-detail').then((m) => m.ProduitDetail),
+  },
+  {
+    path: 'paiement/:id',
+    title: "Paiement | La Petite Maison de l'Épouvante",
+    // Paiement d'une commande : réservé aux membres connectés (US8)
+    canActivate: [autoLoginPartialRoutesGuard],
+    loadComponent: () => import('./features/paiement/paiement').then((m) => m.Paiement),
   },
   {
     path: 'mon-compte',
@@ -76,14 +85,16 @@ export const routes: Routes = [
     path: 'mes-commandes',
     title: "Mes commandes | La Petite Maison de l'Épouvante",
     canActivate: [autoLoginPartialRoutesGuard],
-    loadComponent: () => import('./features/mes-commandes/mes-commandes').then((m) => m.MesCommandes),
+    loadComponent: () =>
+      import('./features/mes-commandes/mes-commandes').then((m) => m.MesCommandes),
   },
   {
     path: 'gestion-boutique',
     title: "Gestion de la boutique | La Petite Maison de l'Épouvante",
     // Connexion exigée ; le rôle GESTIONNAIRE est vérifié par le service catalogue (US7)
     canActivate: [autoLoginPartialRoutesGuard],
-    loadComponent: () => import('./features/gestion-boutique/gestion-boutique').then((m) => m.GestionBoutique),
+    loadComponent: () =>
+      import('./features/gestion-boutique/gestion-boutique').then((m) => m.GestionBoutique),
   },
   { path: '**', redirectTo: '' },
 ];

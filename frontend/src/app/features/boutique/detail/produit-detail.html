@@ -7,7 +7,13 @@
   <article class="produit">
     <div class="visuel">
       @if (p.imageId) {
-        <img [src]="api.urlImage(p.imageId)" [alt]="'Photo : ' + p.nom" class="photo" width="640" height="480" />
+        <img
+          [src]="api.urlImage(p.imageId)"
+          [alt]="'Photo : ' + p.nom"
+          class="photo"
+          width="640"
+          height="480"
+        />
       } @else {
         <app-illustration class="photo" [motif]="motif(p.categorie)" />
       }
@@ -22,8 +28,10 @@
       <h1>{{ p.nom }}</h1>
       <p class="prix">{{ p.prixCentimes | euros }}</p>
       <p class="meta">
-        <span class="stock" [class.rupture]="p.stock === 0">{{ p.stock > 0 ? p.stock + ' en stock' : 'Rupture de stock' }}</span> ·
-        {{ p.limiteParClient }} au maximum par client
+        <span class="stock" [class.rupture]="p.stock === 0">{{
+          p.stock > 0 ? p.stock + ' en stock' : 'Rupture de stock'
+        }}</span>
+        · {{ p.limiteParClient }} au maximum par client
       </p>
 
       <h2>Description</h2>
@@ -39,13 +47,12 @@
         } @else {
           <form [formGroup]="formulaireCommande" (ngSubmit)="commander()" novalidate>
             <label for="quantite">Quantité</label>
-            <select id="quantite" formControlName="quantite" aria-describedby="erreur-commande">
+            <select id="quantite" formControlName="quantite">
               @for (q of quantites(); track q) {
                 <option [ngValue]="q">{{ q }}</option>
               }
             </select>
-            <p id="erreur-commande" class="erreur-champ" aria-live="polite">{{ erreurCommande() }}</p>
-            <button type="submit" class="bouton" [disabled]="envoiEnCours()">Commander</button>
+            <button type="submit" class="bouton">Commander</button>
           </form>
         }
       </section>
@@ -53,18 +60,4 @@
   </article>
 } @else {
   <p class="chargement" aria-live="polite">Chargement du produit</p>
-}
-
-@if (envoiEnCours()) {
-  <div class="voile">
-    <div #fenetrePaiement class="fenetre-paiement" role="dialog" aria-modal="true" tabindex="-1"
-         aria-labelledby="titre-paiement" aria-describedby="detail-paiement">
-      <span class="roue" aria-hidden="true"></span>
-      <h2 id="titre-paiement">Paiement en cours…</h2>
-      <p id="detail-paiement">
-        Montant : <strong>{{ montant() | euros }}</strong>.<br />
-        Ne fermez pas cette page. Paiement simulé : aucune donnée bancaire n'est demandée.
-      </p>
-    </div>
-  </div>
 }
