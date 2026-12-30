@@ -1,10 +1,6 @@
 <h1>Mes commandes</h1>
 <p class="intro">Le statut de vos commandes se met à jour tout seul, inutile de recharger la page.</p>
 
-@if (information(); as message) {
-  <p class="message succes" role="status">{{ message }}</p>
-}
-
 <div aria-live="polite">
   @if (erreur(); as message) {
     <p class="message erreur" role="alert">{{ message }}</p>

@@ -1,0 +1,522 @@
+/* Récapitulatif à gauche, moyen de paiement à droite ; l'un sous l'autre sur mobile */
+.paiement {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 1.5rem;
+  align-items: start;
+
+  @media (width <= 52rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.article {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.vignette {
+  display: block;
+  flex: none;
+  width: 6rem;
+  height: 4.5rem;
+  object-fit: cover;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  overflow: hidden;
+}
+
+.nom {
+  font-weight: 600;
+  color: var(--couleur-texte);
+}
+
+.montants {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--couleur-bordure);
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  .total {
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--couleur-bordure);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--couleur-texte);
+  }
+}
+
+/* Les quatre moyens de paiement, en tuiles */
+.moyens {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  @media (width <= 40rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.moyen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.9rem 0.5rem;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface-haute);
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--couleur-accent);
+    outline-offset: 2px;
+  }
+
+  &.choisi {
+    border-color: var(--couleur-accent);
+    box-shadow: 0 0 0 1px var(--couleur-accent);
+  }
+}
+
+.libelle {
+  font-size: 0.9rem;
+  color: var(--couleur-texte);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 4.2rem;
+  height: 2rem;
+  padding: 0 0.6rem;
+  border-radius: 0.35rem;
+  font-weight: 700;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.logo-carte {
+  color: var(--couleur-texte);
+}
+
+.logo-apple-pay {
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid #5a5a5a;
+}
+
+.logo-google-pay {
+  background: #ffffff;
+  color: #3c4043;
+}
+
+.logo-paypal {
+  background: #ffc439;
+}
+
+.g1 {
+  color: #4285f4;
+}
+
+.pp1 {
+  color: #003087;
+  font-style: italic;
+}
+
+.pp2 {
+  color: #009cde;
+  font-style: italic;
+}
+
+.infos-carte {
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  input {
+    width: 100%;
+    margin-bottom: 0.9rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+.ligne {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.redirection {
+  margin: 0 0 1rem;
+}
+
+.case {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0;
+  font-weight: 400;
+}
+
+.payer {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.8rem;
+  font-size: 1.05rem;
+}
+
+.cadenas {
+  margin: 0.6rem 0 0;
+  text-align: center;
+}
+
+/* --- Fenêtres de confirmation et de traitement --- */
+
+.voile {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 70%);
+  animation: apparaitre 200ms ease-out;
+}
+
+.fenetre {
+  box-sizing: border-box;
+  width: min(100%, 26rem);
+  padding: 1.5rem 1.75rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 50%);
+
+  &:focus {
+    outline: none;
+  }
+
+  h2 {
+    margin-top: 0;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.6rem 1rem;
+    margin: 1rem 0;
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+}
+
+/* Page de la banque (vérification du paiement par code) : claire, comme un site bancaire */
+.banque {
+  background: #f5f6f8;
+  color: #1d2430;
+
+  .entete-banque {
+    margin: -1.5rem -1.75rem 1rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: #1f3a5f;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  h2 {
+    color: #1d2430;
+  }
+
+  label {
+    color: #1d2430;
+  }
+
+  input {
+    width: 100%;
+    background: #ffffff;
+    color: #1d2430;
+    border-color: #b9c0cc;
+    font-size: 1.3rem;
+    letter-spacing: 0.4em;
+    text-align: center;
+  }
+
+  .erreur-champ {
+    color: #b3261e;
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+    margin-top: 1.25rem;
+  }
+
+  .bouton {
+    border-color: #1f3a5f;
+    background: #1f3a5f;
+  }
+
+  .secondaire {
+    background: transparent;
+    color: #1f3a5f;
+  }
+}
+
+/* Feuilles Apple Pay et Google Pay : montent du bas de l'écran */
+.voile:has(.feuille) {
+  align-items: flex-end;
+  padding: 0;
+}
+
+.feuille {
+  width: min(100%, 28rem);
+  border-radius: 1rem 1rem 0 0;
+  animation: monter 300ms ease-out;
+
+  .feuille-entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: inherit;
+    font-size: 1.3rem;
+  }
+
+  .fermer {
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .total {
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .confirmer {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.8rem;
+    border: 0;
+    border-radius: 0.6rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+.apple {
+  background: #1c1c1e;
+  color: #ffffff;
+
+  h2 {
+    color: #ffffff;
+  }
+
+  dt {
+    color: #8e8e93;
+  }
+
+  dl {
+    padding: 0.5rem 0;
+    border-block: 1px solid #3a3a3c;
+  }
+
+  .fermer {
+    color: #0a84ff;
+  }
+
+  .confirmer {
+    background: #ffffff;
+    color: #000000;
+  }
+}
+
+/* Pictogramme Face ID : un carré aux coins arrondis qui pulse */
+.face-id {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid currentColor;
+  border-radius: 0.3rem;
+  animation: pulser 1.2s ease-in-out infinite;
+}
+
+.google {
+  background: #ffffff;
+  color: #202124;
+
+  h2 {
+    color: #3c4043;
+  }
+
+  .compte {
+    margin: 0.5rem 0 0;
+    color: #5f6368;
+  }
+
+  .fermer {
+    color: #1a73e8;
+  }
+
+  .confirmer {
+    background: #1a73e8;
+    color: #ffffff;
+  }
+}
+
+.paypal {
+  background: #ffffff;
+  color: #2c2e2f;
+  text-align: center;
+
+  h2 {
+    font-family: inherit;
+    color: #2c2e2f;
+  }
+
+  .marque-paypal {
+    margin: 0 0 0.5rem;
+    font-size: 1.8rem;
+  }
+
+  dl {
+    text-align: left;
+  }
+
+  .aide {
+    color: #6c7378;
+  }
+
+  .confirmer {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.8rem;
+    border: 0;
+    border-radius: 2rem;
+    background: #0070ba;
+    color: #ffffff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .lien {
+    margin-top: 0.75rem;
+    border: 0;
+    background: none;
+    color: #0070ba;
+    font: inherit;
+    cursor: pointer;
+  }
+}
+
+.traitement {
+  text-align: center;
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+
+  #detail-traitement {
+    min-height: 1.5em;
+    color: var(--couleur-texte);
+  }
+}
+
+.roue {
+  display: inline-block;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0.25rem solid var(--couleur-bordure);
+  border-top-color: var(--couleur-accent);
+  border-radius: 50%;
+  animation: tourner 0.9s linear infinite;
+}
+
+/* Barre de progression en trois segments */
+.progression {
+  display: flex;
+  gap: 0.4rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    flex: 1;
+    height: 0.3rem;
+    border-radius: 0.2rem;
+    background: var(--couleur-bordure);
+    transition: background 400ms ease;
+
+    &.faite {
+      background: var(--couleur-succes);
+    }
+
+    &.active {
+      background: var(--couleur-accent);
+    }
+  }
+}
+
+@keyframes tourner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes monter {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes pulser {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roue {
+    animation-duration: 3s;
+  }
+
+  .feuille,
+  .face-id {
+    animation: none;
+  }
+}

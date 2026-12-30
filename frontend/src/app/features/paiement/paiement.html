@@ -1,0 +1,322 @@
+<p class="retour"><a [routerLink]="['/boutique', id()]">← Retour au produit</a></p>
+
+@if (erreur(); as message) {
+  <h1>Paiement impossible</h1>
+  <p class="message erreur" role="alert">{{ message }}</p>
+} @else if (produit(); as p) {
+  <h1>Paiement sécurisé</h1>
+
+  <div class="paiement">
+    <section class="panneau recapitulatif" aria-labelledby="titre-recapitulatif">
+      <h2 id="titre-recapitulatif">Votre commande</h2>
+      <div class="article">
+        @if (p.imageId) {
+          <img [src]="api.urlImage(p.imageId)" alt="" class="vignette" width="96" height="72" />
+        } @else {
+          <app-illustration class="vignette" [motif]="motif(p.categorie)" />
+        }
+        <div>
+          <p class="nom">{{ p.nom }}</p>
+          <p class="aide">Quantité : {{ nombre() }} · {{ p.prixCentimes | euros }} l'unité</p>
+        </div>
+      </div>
+      <dl class="montants">
+        <dt>Sous-total</dt>
+        <dd>{{ total() | euros }}</dd>
+        <dt>Livraison</dt>
+        <dd>Offerte</dd>
+        <dt class="total">Total</dt>
+        <dd class="total">{{ total() | euros }}</dd>
+      </dl>
+    </section>
+
+    <form
+      class="panneau"
+      [formGroup]="formulaire"
+      (ngSubmit)="payer()"
+      novalidate
+      aria-labelledby="titre-moyen"
+    >
+      <h2 id="titre-moyen">Moyen de paiement</h2>
+
+      <div class="moyens" role="radiogroup" aria-labelledby="titre-moyen">
+        @for (m of moyens; track m.code) {
+          <label class="moyen" [class.choisi]="moyen.value === m.code">
+            <input type="radio" formControlName="moyen" [value]="m.code" />
+            <span class="logo" [class]="'logo logo-' + m.code" aria-hidden="true">
+              @switch (m.code) {
+                @case ('carte') {
+                  <svg viewBox="0 0 32 22" width="32" height="22">
+                    <rect
+                      x="0.5"
+                      y="0.5"
+                      width="31"
+                      height="21"
+                      rx="3"
+                      fill="none"
+                      stroke="currentColor"
+                    />
+                    <rect y="5" width="32" height="4" fill="currentColor" />
+                    <rect x="4" y="14" width="10" height="2" rx="1" fill="currentColor" />
+                  </svg>
+                }
+                @case ('apple-pay') {
+                  <svg viewBox="0 0 14 17" width="13" height="16">
+                    <path
+                      fill="currentColor"
+                      d="M11.6 9c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.2.8s-1.7-.8-2.8-.7C3 4.2 1.7 5 1 6.3c-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.5 2.2 2.6 2.1 1-.1 1.4-.7 2.7-.7s1.6.7 2.7.7c1.1 0 1.8-1 2.5-2 .8-1.2 1.1-2.3 1.1-2.4 0 0-2.1-.8-2.1-3.5zM9.6 2.8c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.6.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"
+                    />
+                  </svg>
+                  <span>Pay</span>
+                }
+                @case ('google-pay') {
+                  <span><b class="g1">G</b> Pay</span>
+                }
+                @case ('paypal') {
+                  <span><b class="pp1">Pay</b><b class="pp2">Pal</b></span>
+                }
+              }
+            </span>
+            <span class="libelle">{{ m.libelle }}</span>
+          </label>
+        }
+      </div>
+
+      @if (moyen.value === 'carte') {
+        <fieldset class="infos-carte" [formGroup]="carte">
+          <legend class="visuellement-cache">Informations de la carte</legend>
+          <label for="numero">Numéro de carte</label>
+          <input
+            type="text"
+            id="numero"
+            formControlName="numero"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="1234 5678 9012 3456"
+            (input)="formaterNumero()"
+          />
+          <label for="titulaire">Titulaire de la carte</label>
+          <input
+            type="text"
+            id="titulaire"
+            formControlName="titulaire"
+            autocomplete="off"
+            placeholder="Prénom Nom"
+          />
+          <div class="ligne">
+            <div>
+              <label for="expiration">Date d'expiration</label>
+              <input
+                type="text"
+                id="expiration"
+                formControlName="expiration"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="MM/AA"
+                (input)="formaterExpiration()"
+              />
+            </div>
+            <div>
+              <label for="cryptogramme">Cryptogramme</label>
+              <input
+                type="text"
+                id="cryptogramme"
+                formControlName="cryptogramme"
+                inputmode="numeric"
+                autocomplete="off"
+                maxlength="4"
+                placeholder="123"
+              />
+            </div>
+          </div>
+          @if (envoye() && carte.invalid) {
+            <p class="erreur-champ" role="alert">Renseignez toutes les informations de la carte.</p>
+          }
+        </fieldset>
+      } @else {
+        <p class="aide redirection">
+          Vous confirmerez le paiement avec
+          {{
+            moyen.value === 'paypal'
+              ? 'votre compte PayPal'
+              : moyen.value === 'apple-pay'
+                ? 'Apple Pay'
+                : 'Google Pay'
+          }}
+          à l'étape suivante.
+        </p>
+      }
+
+      <label class="case">
+        <input type="checkbox" formControlName="cgv" />
+        J'accepte les conditions générales de vente
+      </label>
+      @if (envoye() && cgv.invalid) {
+        <p class="erreur-champ" role="alert">
+          Vous devez accepter les conditions générales de vente.
+        </p>
+      }
+      @if (erreurPaiement(); as message) {
+        <p class="message erreur" role="alert">{{ message }}</p>
+      }
+
+      <button type="submit" class="bouton payer">Payer {{ total() | euros }}</button>
+      <p class="aide cadenas">🔒 Paiement chiffré de bout en bout</p>
+    </form>
+  </div>
+
+  @if (etape() === 'confirmation') {
+    <div class="voile">
+      @switch (moyen.value) {
+        @case ('carte') {
+          <form
+            #fenetre
+            class="fenetre banque"
+            role="dialog"
+            aria-modal="true"
+            tabindex="-1"
+            aria-labelledby="titre-banque"
+            [formGroup]="formulaireCode"
+            (ngSubmit)="confirmer()"
+            novalidate
+          >
+            <p class="entete-banque">Banque de l'Épouvante · Vérification</p>
+            <h2 id="titre-banque">Confirmez votre paiement</h2>
+            <p>
+              Paiement de <strong>{{ total() | euros }}</strong> à La Petite Maison de l'Épouvante
+              avec la carte •••• {{ finCarte() }}.
+            </p>
+            <p>
+              Saisissez le code à 6 chiffres envoyé par SMS au numéro enregistré auprès de votre
+              banque.
+            </p>
+            <label for="code">Code de vérification</label>
+            <input
+              type="text"
+              id="code"
+              formControlName="code"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              placeholder="••••••"
+            />
+            @if (code.touched && code.invalid) {
+              <p class="erreur-champ" role="alert">Saisissez le code reçu par SMS.</p>
+            }
+            <div class="actions">
+              <button type="button" class="bouton secondaire" (click)="annuler()">Annuler</button>
+              <button type="submit" class="bouton">Valider</button>
+            </div>
+          </form>
+        }
+        @case ('apple-pay') {
+          <div
+            #fenetre
+            class="fenetre feuille apple"
+            role="dialog"
+            aria-modal="true"
+            tabindex="-1"
+            aria-labelledby="titre-apple"
+          >
+            <div class="feuille-entete">
+              <h2 id="titre-apple">Apple Pay</h2>
+              <button type="button" class="fermer" (click)="annuler()">Annuler</button>
+            </div>
+            <dl>
+              <dt>Carte</dt>
+              <dd>Visa •••• {{ finCarte() }}</dd>
+              <dt>Payer</dt>
+              <dd>La Petite Maison de l'Épouvante</dd>
+              <dt>Total</dt>
+              <dd class="total">{{ total() | euros }}</dd>
+            </dl>
+            <button type="button" class="confirmer" (click)="confirmer()">
+              <span class="face-id" aria-hidden="true"></span>
+              Confirmer avec Face ID
+            </button>
+          </div>
+        }
+        @case ('google-pay') {
+          <div
+            #fenetre
+            class="fenetre feuille google"
+            role="dialog"
+            aria-modal="true"
+            tabindex="-1"
+            aria-labelledby="titre-google"
+          >
+            <div class="feuille-entete">
+              <h2 id="titre-google"><b class="g1">G</b> Pay</h2>
+              <button type="button" class="fermer" (click)="annuler()">Annuler</button>
+            </div>
+            <p class="compte">{{ email() }}</p>
+            <dl>
+              <dt>Mastercard •••• {{ finCarte() }}</dt>
+              <dd class="total">{{ total() | euros }}</dd>
+            </dl>
+            <button type="button" class="confirmer" (click)="confirmer()">Continuer</button>
+          </div>
+        }
+        @case ('paypal') {
+          <div
+            #fenetre
+            class="fenetre paypal"
+            role="dialog"
+            aria-modal="true"
+            tabindex="-1"
+            aria-labelledby="titre-paypal"
+          >
+            <p class="marque-paypal" aria-hidden="true">
+              <b class="pp1">Pay</b><b class="pp2">Pal</b>
+            </p>
+            <h2 id="titre-paypal">Payer avec PayPal</h2>
+            <p class="compte">
+              Connecté en tant que <strong>{{ email() }}</strong>
+            </p>
+            <dl>
+              <dt>Solde PayPal</dt>
+              <dd>{{ total() | euros }}</dd>
+            </dl>
+            <p class="aide">
+              En cliquant sur « Payer maintenant », vous autorisez ce paiement à La Petite Maison de
+              l'Épouvante.
+            </p>
+            <button type="button" class="confirmer" (click)="confirmer()">Payer maintenant</button>
+            <button type="button" class="lien" (click)="annuler()">
+              Annuler et revenir sur le site
+            </button>
+          </div>
+        }
+      }
+    </div>
+  }
+
+  @if (etape() === 'traitement') {
+    <div class="voile">
+      <div
+        #fenetre
+        class="fenetre traitement"
+        role="dialog"
+        aria-modal="true"
+        tabindex="-1"
+        aria-labelledby="titre-traitement"
+        aria-describedby="detail-traitement"
+      >
+        <span class="roue" aria-hidden="true"></span>
+        <h2 id="titre-traitement">Paiement en cours</h2>
+        <p id="detail-traitement" aria-live="polite">{{ etapesTraitement[etapeTraitement()] }}</p>
+        <ol class="progression" aria-hidden="true">
+          @for (e of etapesTraitement; track $index) {
+            <li
+              [class.faite]="$index < etapeTraitement()"
+              [class.active]="$index === etapeTraitement()"
+            ></li>
+          }
+        </ol>
+        <p class="aide">Ne fermez pas cette page.</p>
+      </div>
+    </div>
+  }
+} @else {
+  <p class="chargement" aria-live="polite">Chargement du paiement</p>
+}
