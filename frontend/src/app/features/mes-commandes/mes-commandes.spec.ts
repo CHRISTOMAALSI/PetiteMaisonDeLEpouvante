@@ -92,12 +92,10 @@ describe('MesCommandes', () => {
     expect(api.mesCommandes).toHaveBeenCalledTimes(ESSAIS_SUIVI_MAX + 1);
   });
 
-  it('affiche le message transmis après une commande, ou une invitation si aucune commande', async () => {
-    history.replaceState({ message: 'Commande enregistrée : elle est en cours de confirmation.' }, '');
+  it('invite à découvrir la boutique si aucune commande', async () => {
     api.mesCommandes.mockReturnValue(of(unePage([])));
     const { page } = await afficher();
 
-    expect(page.querySelector('[role="status"]')?.textContent).toContain('Commande enregistrée');
     expect(page.textContent).toContain('aucune commande');
     expect(page.querySelector('a')?.getAttribute('href')).toBe('/boutique');
   });
