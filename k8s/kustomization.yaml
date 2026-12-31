@@ -34,7 +34,7 @@ images:
   - name: ghcr.io/christomaalsi/petitemaison-notifications
     newTag: sha-586853b
   - name: ghcr.io/christomaalsi/petitemaison-gateway
-    newTag: sha-586853b
+    newTag: sha-da15a36
   - name: ghcr.io/christomaalsi/petitemaison-frontend
     newTag: sha-586853b
   - name: ghcr.io/christomaalsi/petitemaison-catalogue
